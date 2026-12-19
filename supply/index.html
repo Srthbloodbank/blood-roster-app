@@ -114,6 +114,9 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
 .vr .vc{color:var(--mute);font-size:11px;white-space:nowrap}
 .vr .ve{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 7px;cursor:pointer;font-size:12px}
 .vr .ve:active{transform:scale(.95)}
+.bv-more{display:block;width:100%;border:0;background:color-mix(in srgb,var(--snack) 8%,var(--card));color:var(--snack);font-weight:700;font-size:13px;padding:10px;cursor:pointer;border-top:1px solid color-mix(in srgb,var(--snack) 20%,var(--line))}
+.bv-more:active{background:color-mix(in srgb,var(--snack) 16%,var(--card))}
+.snack-month-h{font-weight:700;font-size:13px;color:var(--acc);padding:10px 12px 4px;margin-top:8px}
 .rec{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);margin-bottom:12px}
 .rec .date{flex:none;width:58px;text-align:center;border-right:1px solid var(--line);padding-right:12px}
 .rec .date .d{font-size:22px;font-weight:800;line-height:1;color:var(--acc)}.rec .date .my{font-size:11.5px;color:var(--mute);margin-top:3px}
@@ -271,7 +274,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="hint" style="margin-top:10px">แตะที่ช่องในเอกสารเพื่อแก้ไขได้ · กด "ปริ้นต์ PDF" เพื่อพิมพ์หรือบันทึกเป็น PDF</div>
   </section>
 
-  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v29</div></div>
+  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v30</div></div>
   <div id="updateBar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--ok);color:#fff;text-align:center;padding:14px 16px;font-weight:700;cursor:pointer;box-shadow:0 -2px 12px rgba(0,0,0,.2)" onclick="location.reload()">🔄 มีเวอร์ชันใหม่! แตะเพื่ออัปเดต</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -285,6 +288,14 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="hstep"><div class="hic">☀️</div><div><b>ธีม & ติดตั้งแอป</b><span>ปุ่ม ◐ มุมขวาบน สลับโหมดสว่าง/มืด · เพิ่มลงจอโฮม (ปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม) ใช้เหมือนแอป เปิดออฟไลน์ได้</span></div></div>
     <div class="hstep"><div class="hic">💾</div><div><b>ข้อมูลใช้ร่วมกัน</b><span>ทุกการบันทึกเก็บใน Google Sheet “Supply BB” ทีมที่เปิดลิงก์เดียวกันเห็นข้อมูลชุดเดียวกัน</span></div></div>
     <button class="btn primary block" id="helpOk" style="margin-top:6px">เข้าใจแล้ว 🩷</button>
+  </div>
+</div>
+
+<div class="modal" id="snackModal" role="dialog" aria-modal="true" aria-label="ทวนสอบขนม">
+  <div class="modal-card" style="max-width:520px">
+    <div class="modal-h"><h2>🍪 ทวนสอบขนมรายเดือน</h2><button class="modal-x" id="snackClose" aria-label="ปิด">✕</button></div>
+    <div id="snackModalBody" style="max-height:70vh;overflow-y:auto;padding:0 2px"></div>
+    <button class="btn primary block" id="snackOk" style="margin-top:8px">ปิด</button>
   </div>
 </div>
 
@@ -342,6 +353,14 @@ $('#helpClose').addEventListener('click',closeHelp);
 $('#helpOk').addEventListener('click',closeHelp);
 $('#helpModal').addEventListener('click',function(e){if(e.target===this)closeHelp()});
 try{if(!localStorage.getItem('supplyHelpSeen')){setTimeout(openHelp,700);localStorage.setItem('supplyHelpSeen','1')}}catch(e){}
+function openSnackPopup(allRows){
+  var body=$('#snackModalBody');var byMonth={},order=[];
+  allRows.forEach(function(r){if(!byMonth[r.mk]){byMonth[r.mk]=[];order.push(r.mk)}byMonth[r.mk].push(r.html)});
+  var html='';order.forEach(function(mk){html+='<div class="snack-month-h">'+monthLabel(mk)+'</div><div class="billverify" style="margin:0 0 4px;border-radius:10px">'+byMonth[mk].join('')+'</div>'});
+  body.innerHTML=html;$('#snackModal').classList.add('show')}
+$('#snackClose').addEventListener('click',function(){$('#snackModal').classList.remove('show')});
+$('#snackOk').addEventListener('click',function(){$('#snackModal').classList.remove('show')});
+$('#snackModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show')});
 
 /* date dropdowns */
 (function(){var dd=$('#d_day'),mm=$('#d_mon'),yy=$('#d_year');
@@ -425,10 +444,13 @@ function renderHistory(){var wrap=$('#histWrap');wrap.innerHTML='';refreshPlaces
   if(stot>0||base!==0){
   var bc=el('div','billsum');bc.innerHTML='<div class="bs-h">🍪 สรุปบิลขนม (บิลละไม่เกิน '+thNum(BILL_CAP)+' ชิ้น)</div><div class="billrow"><span>ขนมรอบนี้ (ตั้งแต่เริ่มนับ)</span><b>'+thNum(round)+' ชิ้น</b></div><div class="billrow"><span>บิลปัจจุบัน (บิลที่ '+thNum(bi.current)+')</span><b>'+thNum(bi.rem)+' / '+thNum(BILL_CAP)+' ชิ้น</b></div><div class="billrow"><span>ขนมสะสมทั้งหมด (ทุกรอบ)</span><b>'+thNum(stot)+' ชิ้น</b></div><div class="billbtns"><button type="button" class="billbtn" id="billResetBtn2">🔄 เริ่มใหม่ (๐)</button><button type="button" class="billbtn" id="billSetBtn2">🔢 ใส่ยอดเริ่มต้น</button></div>';wrap.appendChild(bc);
   var rb2=bc.querySelector('#billResetBtn2');if(rb2)rb2.onclick=resetBill;var sb2=bc.querySelector('#billSetBtn2');if(sb2)sb2.onclick=setBillStart;}
-  if(snackRecs.length){var vwrap=el('div','billverify');var cum=0,rows='';
+  if(snackRecs.length){var vwrap=el('div','billverify');var cum=0,allRows=[];
     snackRecs.forEach(function(r){var s=num(r.snack);cum+=s;var billNo=Math.ceil(cum/BILL_CAP)||1;var pos=cum%BILL_CAP;if(pos===0)pos=BILL_CAP;var p=String(r.date).split('-');var dmy=thNum(+p[2]||0)+'/'+thNum(+p[1]||0);
-      rows+='<div class="vr"><span class="vd">'+dmy+'</span><span class="vp">'+esc(r.place||'(ไม่ระบุ)')+'</span><b class="vs">'+thNum(s)+' ชิ้น</b><span class="vc">บิล '+thNum(billNo)+' · '+thNum(pos)+'/'+thNum(BILL_CAP)+'</span><button class="ve" data-edit="'+r.id+'">✏️</button></div>'});
-    vwrap.innerHTML='<div class="bv-h">🔍 ทวนสอบขนมรายวัน ('+thNum(snackRecs.length)+' วัน)</div>'+rows;wrap.appendChild(vwrap)}
+      allRows.push({html:'<div class="vr"><span class="vd">'+dmy+'</span><span class="vp">'+esc(r.place||'(ไม่ระบุ)')+'</span><b class="vs">'+thNum(s)+' ชิ้น</b><span class="vc">บิล '+thNum(billNo)+' · '+thNum(pos)+'/'+thNum(BILL_CAP)+'</span></div>',mk:monthKey(r.date)})});
+    var preview=allRows.slice(-3).map(function(r){return r.html}).join('');
+    var more=allRows.length>3?'<button class="bv-more" id="openSnackModal">ดูทั้งหมด ('+thNum(allRows.length)+' รายการ) ▸</button>':'';
+    vwrap.innerHTML='<div class="bv-h">🍪 ทวนสอบขนม ('+thNum(snackRecs.length)+' วัน)</div>'+preview+more;wrap.appendChild(vwrap);
+    if(allRows.length>3){$('#openSnackModal').onclick=function(){openSnackPopup(allRows)}}}
   records.forEach(function(r){var rec=el('div','rec');var chips='';CATS.forEach(function(c){chips+='<span class="chip chip-'+c.key+'">'+c.icon+' '+c.name+' <b class="tnum">'+num(r[c.key])+'</b></span>'});(r.extra||[]).forEach(function(x){if(x.n)chips+='<span class="chip">📦 '+esc(x.n)+' <b class="tnum">'+num(x.q)+'</b></span>'});
     rec.innerHTML='<div class="date"><div class="d tnum">'+(String(r.date).split("-")[2]||"?")+'</div><div class="my">'+monthShort(r.date)+'</div></div>'+
       '<div class="body"><div class="place">📍 <span></span></div><div class="meta"></div><div class="chips">'+chips+'</div>'+
@@ -446,10 +468,12 @@ function confirmBox(id){var box=el('div','confirm');box.innerHTML='<span>ลบ�
 function doDelete(id){confirmId=null;records=records.filter(function(x){return x.id!==id});saveRecords();pushServer({action:'delete',id:id});toast('ลบแล้ว');renderHistory()}
 
 /* summary + memo */
+function currentMonthKey(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function buildMonthOptions(){var sel=$('#sumMonth'),cur=sumMonth;sel.innerHTML='';var mks={};records.forEach(function(r){var mk=monthKey(r.date);if(mk)mks[mk]=1});
+  var cm=currentMonthKey();if(!mks[cm])mks[cm]=1;
   var list=Object.keys(mks).sort().reverse();var a=document.createElement('option');a.value='all';a.textContent='ทั้งหมด';sel.appendChild(a);
   list.forEach(function(mk){var o=document.createElement('option');o.value=mk;o.textContent=monthLabel(mk);sel.appendChild(o)});
-  if(!cur)cur=list.length?list[0]:'all';if(cur!=='all'&&list.indexOf(cur)<0)cur=list.length?list[0]:'all';sumMonth=cur;sel.value=cur}
+  if(!cur)cur=cm;if(cur!=='all'&&list.indexOf(cur)<0)cur=cm;sumMonth=cur;sel.value=cur}
 $('#sumMonth').addEventListener('change',function(){sumMonth=this.value;renderSummary();var bm=$('#m_bodymonth');if(bm)bm.value=monthLabelTH(sumMonth)});
 function filteredRecords(){var rs=records.slice();if(sumMonth&&sumMonth!=='all')rs=rs.filter(function(r){return monthKey(r.date)===sumMonth});
   rs.sort(function(a,b){return String(a.date).localeCompare(String(b.date))||String(a.createdAt).localeCompare(String(b.createdAt))});return rs}
@@ -722,9 +746,22 @@ function pushServer(payload,cb){if(!API_URL){cb&&cb(new Error('no api'));return}
     .then(function(r){return r.text().catch(function(){return ''})}).then(function(){syncStatus('✅ บันทึกลง Google Sheet แล้ว');cb&&cb(null)})
     .catch(function(e){syncStatus('⚠️ บันทึกในเครื่องแล้ว · ยังไม่ซิงค์ชีต (จะลองใหม่เมื่อรีเฟรช)');cb&&cb(e)})}
 
+/* auto-purge records older than 2 months */
+function purgeOld(){
+  var d=new Date();d.setMonth(d.getMonth()-2);d.setDate(1);
+  var cutoff=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';
+  var before=records.length;
+  var old=records.filter(function(r){return String(r.date)<cutoff});
+  if(!old.length)return;
+  records=records.filter(function(r){return String(r.date)>=cutoff});
+  saveRecords();
+  old.forEach(function(r){pushServer({action:'delete',id:r.id})});
+  toast('ลบข้อมูลเก่า '+old.length+' รายการ (เกิน 2 เดือน)')}
+
 /* boot */
 loadAll();
 try{var sc=JSON.parse(localStorage.getItem('supplyServerCache')||'null');if(sc){if(sc.units)SERVER_UNITS=sc.units;if(sc.plan)ROSTER_PLAN=sc.plan}}catch(e){}
+purgeOld();
 refreshPlaces();updateBillStatus();onDateChange();pullServer();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){reg.addEventListener('updatefound',function(){var nw=reg.installing;if(nw)nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller){var bar=$('#updateBar');if(bar)bar.style.display='block'}})});if(reg.waiting&&navigator.serviceWorker.controller){var bar=$('#updateBar');if(bar)bar.style.display='block'}}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()})})}
 </script>
