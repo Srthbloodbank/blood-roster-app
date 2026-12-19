@@ -117,6 +117,20 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
 .bv-more{display:block;width:100%;border:0;background:color-mix(in srgb,var(--snack) 8%,var(--card));color:var(--snack);font-weight:700;font-size:13px;padding:10px;cursor:pointer;border-top:1px solid color-mix(in srgb,var(--snack) 20%,var(--line))}
 .bv-more:active{background:color-mix(in srgb,var(--snack) 16%,var(--card))}
 .snack-month-h{font-weight:700;font-size:13px;color:var(--acc);padding:10px 12px 4px;margin-top:8px}
+.est-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.est-tbl th{background:var(--head);font-weight:700;padding:8px 6px;text-align:center;border:1px solid var(--line);position:sticky;top:0;z-index:1}
+.est-tbl td{border:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
+.est-tbl td.place-td{text-align:left;max-width:140px}
+.est-tbl input{border:0;background:transparent;width:100%;font:inherit;color:var(--ink);text-align:center;padding:8px 4px;min-height:38px}
+.est-tbl td.place-td input{text-align:left;padding-left:6px}
+.est-tbl input:focus{outline:1px solid var(--acc);background:var(--field);border-radius:0}
+.est-tbl .rowdel{border:0;background:transparent;color:#c0392b;font-size:14px;cursor:pointer;padding:4px 8px}
+.est-tbl tr.weekend{background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.est-tbl tr.today-row{background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.est-tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.est-tot .tot-box{text-align:center;padding:8px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.est-tot .tot-box b{display:block;font-size:20px;color:var(--acc)}
+.est-tot .tot-box span{font-size:12px;color:var(--mute)}
 .rec{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);margin-bottom:12px}
 .rec .date{flex:none;width:58px;text-align:center;border-right:1px solid var(--line);padding-right:12px}
 .rec .date .d{font-size:22px;font-weight:800;line-height:1;color:var(--acc)}.rec .date .my{font-size:11.5px;color:var(--mute);margin-top:3px}
@@ -225,8 +239,9 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
   </div>
   <nav><div class="inner" id="tabs">
     <button data-tab="entry" class="on"><span class="ic">➕</span>บันทึก</button>
+    <button data-tab="estimate"><span class="ic">📊</span>แผน</button>
     <button data-tab="history"><span class="ic">📋</span>ประวัติ</button>
-    <button data-tab="summary"><span class="ic">📄</span>สรุปงาน</button>
+    <button data-tab="summary"><span class="ic">📄</span>สรุป</button>
     <button data-tab="food"><span class="ic">🍱</span>อาหาร</button>
   </div></nav>
 </div>
@@ -252,6 +267,15 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     </div>
   </section>
 
+  <section id="view-estimate" hidden>
+    <div class="sec-h"><span class="dot"></span><h2>แผนประมาณการออกหน่วย</h2></div>
+    <div class="monthsel"><label for="estMonth">เลือกเดือน</label><select id="estMonth"></select></div>
+    <div class="toolrow"><button class="btn" id="estAddBtn">➕ เพิ่มหน่วย</button><button class="btn primary" id="estCopyBtn">📋 คัดลอก</button></div>
+    <div id="estWrap" style="overflow-x:auto"></div>
+    <div id="estTotals" class="card pad" style="margin-top:10px"></div>
+    <div class="hint" style="margin-top:10px">แตะที่ช่องเพื่อแก้ไข · ข้อมูลจะไปแสดงในหน้าบันทึกและหน้าเบิกอาหารอัตโนมัติ</div>
+  </section>
+
   <section id="view-history" hidden>
     <div class="sec-h"><span class="dot"></span><h2>ประวัติการเบิก</h2></div>
     <div id="histWrap"></div>
@@ -272,9 +296,10 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="toolrow"><button class="btn" id="foodPullBtn">↺ ดึงจากรายการล่าสุด</button><button class="btn primary" id="foodPrintBtn">🖨️ ปริ้นต์ PDF</button><button class="btn" id="foodWordBtn">📝 Word</button><button class="btn" id="foodCopyBtn">📋 คัดลอก</button></div>
     <div id="foodHost"></div>
     <div class="hint" style="margin-top:10px">แตะที่ช่องในเอกสารเพื่อแก้ไขได้ · กด "ปริ้นต์ PDF" เพื่อพิมพ์หรือบันทึกเป็น PDF</div>
+    <div id="foodEstList"></div>
   </section>
 
-  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v30</div></div>
+  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v31</div></div>
   <div id="updateBar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--ok);color:#fff;text-align:center;padding:14px 16px;font-weight:700;cursor:pointer;box-shadow:0 -2px 12px rgba(0,0,0,.2)" onclick="location.reload()">🔄 มีเวอร์ชันใหม่! แตะเพื่ออัปเดต</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -369,7 +394,11 @@ $('#snackModal').addEventListener('click',function(e){if(e.target===this)this.cl
   var cy=new Date().getFullYear()+543;for(var y=cy+1;y>=cy-2;y--){var o2=document.createElement('option');o2.value=y;o2.textContent='พ.ศ. '+y;yy.appendChild(o2)}
   setDateDropdowns(todayISO());})();
 ['d_day','d_mon','d_year'].forEach(function(id){document.getElementById(id).addEventListener('change',onDateChange)});
-function onDateChange(){if(editingId)return;var iso=getDateISO();var p=ROSTER_PLAN[iso];var h=$('#planHint');if(p){$('#f_place').value=p;if(h)h.textContent='📅 ตามแผนเวรแพทย์: '+p}else{if(h)h.textContent=''}}
+function onDateChange(){if(editingId)return;var iso=getDateISO();var est=getEstForDate(iso);var p=ROSTER_PLAN[iso];var h=$('#planHint');
+  if(est&&est.place){$('#f_place').value=est.place;
+    if(est.snack)document.getElementById('q_snack').value=est.snack;if(est.water)document.getElementById('q_water').value=est.water;if(est.rice)document.getElementById('q_rice').value=est.rice;
+    if(h)h.textContent='📊 ตามแผนประมาณการ: '+est.place+' (ยอด '+est.donors+' คน · ขนม '+est.snack+' · น้ำ '+est.water+' · ข้าว '+est.rice+')';liveTotal()
+  }else if(p){$('#f_place').value=p;if(h)h.textContent='📅 ตามแผนเวรแพทย์: '+p}else{if(h)h.textContent=''}}
 function setDateDropdowns(iso){var p=String(iso).split('-');$('#d_day').value=+p[2];$('#d_mon').value=+p[1];$('#d_year').value=(+p[0])+543}
 function getDateISO(){var d=+$('#d_day').value,m=+$('#d_mon').value,y=(+$('#d_year').value)-543;return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 
@@ -406,8 +435,8 @@ function decNote(s){s=String(s||'');if(s.charAt(0)==='{'){try{var o=JSON.parse(s
 /* tabs */
 $('#tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(!b)return;switchTab(b.dataset.tab)});
 function switchTab(t){view=t;[].forEach.call($('#tabs').children,function(x){x.classList.toggle('on',x.dataset.tab===t)});
-  $('#view-entry').hidden=t!=='entry';$('#view-history').hidden=t!=='history';$('#view-summary').hidden=t!=='summary';$('#view-food').hidden=t!=='food';
-  if(t==='entry')updateBillStatus();if(t==='history')renderHistory();if(t==='summary')renderSummary();if(t==='food')renderFood()}
+  $('#view-entry').hidden=t!=='entry';$('#view-estimate').hidden=t!=='estimate';$('#view-history').hidden=t!=='history';$('#view-summary').hidden=t!=='summary';$('#view-food').hidden=t!=='food';
+  if(t==='entry')updateBillStatus();if(t==='estimate')renderEstimate();if(t==='history')renderHistory();if(t==='summary')renderSummary();if(t==='food')renderFood()}
 
 /* entry */
 $('#saveBtn').addEventListener('click',saveEntry);
@@ -601,13 +630,91 @@ function copyText(txt,ok){if(navigator.clipboard&&navigator.clipboard.writeText)
 function fb(txt,ok){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast(ok)}catch(e){toast('คัดลอกไม่สำเร็จ')}}
 function emptyBox(b,h,s){var d=el('div','empty');d.innerHTML='<div class="big">'+b+'</div><h3></h3><div></div>';d.querySelector('h3').textContent=h;d.querySelector('div:last-child').textContent=s;return d}
 
+/* ---- Estimation / Plan (แผนประมาณการ) ---- */
+var TH_DAY=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+var estMonth='',estRows=[],estSaveT=null;
+var EST_SEED_2027_01=[
+  {date:'2027-01-05',place:'ห้างเซ็นทรัล',donors:60,snack:60,water:25,rice:15},
+  {date:'2027-01-07',place:'ห้างโคลีเซี่ยม',donors:60,snack:60,water:25,rice:15},
+  {date:'2027-01-08',place:'บ.ซีพีแรม',donors:80,snack:80,water:50,rice:15},
+  {date:'2027-01-11',place:'โรงเรียนสุราษฎร์ธานี',donors:80,snack:80,water:50,rice:15},
+  {date:'2027-01-12',place:'ที่ว่าการอำเภอท่าฉาง',donors:120,snack:120,water:50,rice:17},
+  {date:'2027-01-14',place:'โรงเรียนสุราษฎร์ธานี 2',donors:80,snack:80,water:50,rice:15},
+  {date:'2027-01-15',place:'ที่ว่าการอำเภอบ้านตาขุน',donors:100,snack:100,water:50,rice:16},
+  {date:'2027-01-18',place:'โรงเรียนไชยาวิทยาคม',donors:100,snack:100,water:50,rice:16},
+  {date:'2027-01-19',place:'โรงเรียนเตรียมอุดมศึกษาพัฒนาการ',donors:100,snack:100,water:50,rice:16},
+  {date:'2027-01-20',place:'ศูนย์ฝึกอบรมตำรวจภูธรภาค 8',donors:100,snack:100,water:50,rice:16},
+  {date:'2027-01-21',place:'ที่ว่าการอำเภอชัยบุรี',donors:120,snack:120,water:50,rice:17},
+  {date:'2027-01-22',place:'บ.สิริสินแสงเพชร',donors:80,snack:80,water:50,rice:15},
+  {date:'2027-01-23',place:'โรงแรมวังใต้',donors:60,snack:60,water:25,rice:15},
+  {date:'2027-01-25',place:'โรงเรียนเมืองสุราษฎร์ธานี',donors:80,snack:80,water:50,rice:15},
+  {date:'2027-01-26',place:'ที่ว่าการอำเภอวิภาวดี',donors:100,snack:100,water:50,rice:16},
+  {date:'2027-01-27',place:'วิทยาลัยอาชีวศึกษา',donors:100,snack:100,water:50,rice:16},
+  {date:'2027-01-28',place:'มหาวิทยาลัยราชภัฎสุราษฎร์ธานี',donors:100,snack:100,water:50,rice:16},
+  {date:'2027-01-29',place:'ศาลเวียงสระ',donors:80,snack:80,water:80,rice:50}
+];
+function estKey(mk){return 'supplyEst_'+mk}
+function loadEstRows(mk){try{var s=JSON.parse(localStorage.getItem(estKey(mk))||'null');if(s&&s.length)return s}catch(e){}
+  if(mk==='2027-01')return EST_SEED_2027_01.map(function(r){return JSON.parse(JSON.stringify(r))});return []}
+function saveEstRows(){try{localStorage.setItem(estKey(estMonth),JSON.stringify(estRows))}catch(e){}}
+function estDirtySave(){clearTimeout(estSaveT);estSaveT=setTimeout(saveEstRows,500)}
+function buildEstMonthOptions(){var sel=$('#estMonth');sel.innerHTML='';
+  var mks={};records.forEach(function(r){var mk=monthKey(r.date);if(mk)mks[mk]=1});
+  var cm=currentMonthKey();mks[cm]=1;mks['2027-01']=1;
+  var list=Object.keys(mks).sort().reverse();
+  list.forEach(function(mk){var o=document.createElement('option');o.value=mk;o.textContent=monthLabel(mk);sel.appendChild(o)});
+  if(!estMonth)estMonth=cm;if(list.indexOf(estMonth)<0)estMonth=cm;sel.value=estMonth}
+function renderEstimate(){buildEstMonthOptions();estRows=loadEstRows(estMonth);renderEstTable()}
+$('#estMonth').addEventListener('change',function(){estMonth=this.value;estRows=loadEstRows(estMonth);renderEstTable()});
+$('#estAddBtn').addEventListener('click',function(){estRows.push({date:'',place:'',donors:0,snack:0,water:0,rice:0});saveEstRows();renderEstTable();
+  var inps=$('#estWrap').querySelectorAll('tr:last-child input');if(inps.length>1)inps[1].focus()});
+$('#estCopyBtn').addEventListener('click',function(){
+  var lines=['แผนประมาณการออกหน่วย '+monthLabel(estMonth),'','วันที่\tสถานที่\tยอด\tขนม\tน้ำหวาน\tข้าว'];
+  estRows.forEach(function(r){if(!r.place)return;var p=(r.date||'').split('-');var d=p.length>=3?(+p[2]):'';var day=r.date?TH_DAY[new Date(r.date).getDay()]:'';
+    lines.push(d+' '+day+'\t'+r.place+'\t'+r.donors+'\t'+r.snack+'\t'+r.water+'\t'+r.rice)});
+  var ts=0,tw=0,tsn=0,tr=0;estRows.forEach(function(r){ts+=num(r.donors);tw+=num(r.water);tsn+=num(r.snack);tr+=num(r.rice)});
+  lines.push('','รวม\t'+estRows.filter(function(r){return r.place}).length+' หน่วย\t'+ts+'\t'+tsn+'\t'+tw+'\t'+tr);
+  copyText(lines.join('\n'),'คัดลอกแผนประมาณการแล้ว ✓')});
+function renderEstTable(){var wrap=$('#estWrap'),totDiv=$('#estTotals');
+  var today=todayISO();
+  var html='<table class="est-tbl"><thead><tr><th style="width:28px">#</th><th style="width:36px">วัน</th><th style="width:30px">ที่</th><th>สถานที่</th><th style="width:50px">ยอด</th><th style="width:50px">ขนม</th><th style="width:50px">น้ำ</th><th style="width:46px">ข้าว</th><th class="noprint" style="width:28px"></th></tr></thead><tbody>';
+  estRows.forEach(function(r,i){var p=(r.date||'').split('-');var d=p.length>=3?(+p[2]):'';var dayName='';
+    if(r.date){var dt=new Date(r.date);dayName=TH_DAY[dt.getDay()]||''}
+    var cls=(r.date===today)?'today-row':'';
+    if(r.date){var dw=new Date(r.date).getDay();if(dw===0||dw===6)cls+=' weekend'}
+    html+='<tr class="'+cls+'">'+'<td>'+(i+1)+'</td>'+'<td><input data-i="'+i+'" data-f="day" value="'+esc(dayName)+'" readonly style="color:var(--mute);font-size:12px;padding:4px 2px"></td>'+'<td><input data-i="'+i+'" data-f="date" value="'+esc(d)+'" inputmode="numeric" style="font-size:13px;padding:4px 2px"></td>'+'<td class="place-td"><input data-i="'+i+'" data-f="place" value="'+esc(r.place||'')+'" list="placelist"></td>'+'<td><input data-i="'+i+'" data-f="donors" value="'+(r.donors||'')+'" inputmode="numeric"></td>'+'<td><input data-i="'+i+'" data-f="snack" value="'+(r.snack||'')+'" inputmode="numeric"></td>'+'<td><input data-i="'+i+'" data-f="water" value="'+(r.water||'')+'" inputmode="numeric"></td>'+'<td><input data-i="'+i+'" data-f="rice" value="'+(r.rice||'')+'" inputmode="numeric"></td>'+'<td class="noprint"><button class="rowdel" data-del="'+i+'" title="ลบ">✕</button></td>'+'</tr>'});
+  html+='</tbody></table>';wrap.innerHTML=html;
+  var tDonors=0,tSnack=0,tWater=0,tRice=0,units=0;
+  estRows.forEach(function(r){if(r.place){units++;tDonors+=num(r.donors);tSnack+=num(r.snack);tWater+=num(r.water);tRice+=num(r.rice)}});
+  totDiv.innerHTML='<div class="est-tot"><div class="tot-box"><b>'+thNum(units)+'</b><span>หน่วย</span></div><div class="tot-box"><b>'+thNum(tDonors)+'</b><span>ยอดรวม (คน)</span></div><div class="tot-box"><b>'+thNum(tSnack)+'</b><span>🍪 ขนม</span></div><div class="tot-box"><b>'+thNum(tWater)+'</b><span>💧 น้ำหวาน</span></div><div class="tot-box"><b>'+thNum(tRice)+'</b><span>🍚 ข้าว</span></div></div>';
+  wrap.querySelector('tbody').addEventListener('input',function(e){var inp=e.target.closest('input[data-f]');if(!inp)return;var i=+inp.dataset.i,f=inp.dataset.f;if(!estRows[i])return;
+    if(f==='date'){var v=num(inp.value);if(v>0&&v<=31){var base=estMonth+'-'+String(v).padStart(2,'0');estRows[i].date=base;var dt=new Date(base);var dayInp=inp.closest('tr').querySelector('[data-f="day"]');if(dayInp)dayInp.value=TH_DAY[dt.getDay()]||''}else{estRows[i].date=''}
+    }else if(f==='place'){estRows[i].place=inp.value}else{estRows[i][f]=num(inp.value)}
+    estDirtySave();updateEstTotals()});
+  wrap.querySelector('tbody').addEventListener('click',function(e){var b=e.target.closest('button[data-del]');if(!b)return;estRows.splice(+b.dataset.del,1);saveEstRows();renderEstTable()})}
+function updateEstTotals(){var totDiv=$('#estTotals');var tD=0,tS=0,tW=0,tR=0,u=0;
+  estRows.forEach(function(r){if(r.place){u++;tD+=num(r.donors);tS+=num(r.snack);tW+=num(r.water);tR+=num(r.rice)}});
+  totDiv.innerHTML='<div class="est-tot"><div class="tot-box"><b>'+thNum(u)+'</b><span>หน่วย</span></div><div class="tot-box"><b>'+thNum(tD)+'</b><span>ยอดรวม (คน)</span></div><div class="tot-box"><b>'+thNum(tS)+'</b><span>🍪 ขนม</span></div><div class="tot-box"><b>'+thNum(tW)+'</b><span>💧 น้ำหวาน</span></div><div class="tot-box"><b>'+thNum(tR)+'</b><span>🍚 ข้าว</span></div></div>'}
+function getEstForDate(iso){var mk=monthKey(iso);var rows=loadEstRows(mk);return rows.find(function(r){return r.date===iso})||null}
+
 /* ---- Food Requisition (ใบเบิกอาหาร) ---- */
 var foodBuilt=false,foodCfg={};
 function loadFoodCfg(){try{foodCfg=JSON.parse(localStorage.getItem('supplyFoodCfg')||'{}')||{}}catch(e){foodCfg={}}}
 function saveFoodCfg(){try{localStorage.setItem('supplyFoodCfg',JSON.stringify(foodCfg))}catch(e){}}
 function renderFood(){loadFoodCfg();buildFoodForm();populateFoodRecSel()}
 function populateFoodRecSel(){var sel=$('#foodRecSel');if(!sel)return;sel.innerHTML='<option value="">— เลือก หรือ กรอกเอง —</option>';
-  records.forEach(function(r){var o=document.createElement('option');o.value=r.id;o.textContent=thDate(r.date)+' · '+r.place+' ('+num(r.donors)+' คน)';sel.appendChild(o)})}
+  var cm=currentMonthKey(),estList=loadEstRows(cm);
+  if(estList.length){var grp=document.createElement('optgroup');grp.label='📊 แผนประมาณการ — '+monthLabel(cm);
+    estList.forEach(function(r,i){if(!r.place)return;var o=document.createElement('option');o.value='est_'+i;o.textContent=thDate(r.date)+' · '+r.place+' (ยอด '+r.donors+' คน)';grp.appendChild(o)});sel.appendChild(grp)}
+  if(records.length){var grp2=document.createElement('optgroup');grp2.label='💾 บันทึกจริง';
+    records.forEach(function(r){var o=document.createElement('option');o.value=r.id;o.textContent=thDate(r.date)+' · '+r.place+' ('+num(r.donors)+' คน)';grp2.appendChild(o)});sel.appendChild(grp2)}
+  renderFoodEstList(estList)}
+function renderFoodEstList(estList){var host=$('#foodEstList');if(!host)return;if(!estList||!estList.length){host.innerHTML='';return}
+  var html='<div class="sec-h" style="margin-top:16px"><span class="dot"></span><h2>รายการหน่วยทั้งเดือน ('+monthLabel(currentMonthKey())+' · '+estList.filter(function(r){return r.place}).length+' หน่วย)</h2></div>';
+  html+='<div style="overflow-x:auto"><table class="est-tbl"><thead><tr><th>#</th><th>วัน</th><th>ที่</th><th>สถานที่</th><th>ยอด</th><th>ขนม</th><th>น้ำ</th><th>ข้าว</th></tr></thead><tbody>';
+  estList.forEach(function(r,i){if(!r.place)return;var p=(r.date||'').split('-');var d=p.length>=3?(+p[2]):'';var day=r.date?TH_DAY[new Date(r.date).getDay()]:'';
+    html+='<tr><td>'+(i+1)+'</td><td style="font-size:12px;color:var(--mute)">'+day+'</td><td>'+d+'</td><td style="text-align:left;padding:4px 6px">'+esc(r.place)+'</td><td>'+r.donors+'</td><td>'+r.snack+'</td><td>'+r.water+'</td><td>'+r.rice+'</td></tr>'});
+  html+='</tbody></table></div>';host.innerHTML=html}
 function buildFoodForm(){if(foodBuilt)return;var host=$('#foodHost');
   host.innerHTML='<div class="memoscroll"><div class="foodform" id="foodPage">'+
     '<div class="ft">บันทึกการเบิกอาหารของฝ่ายโภชนาการ</div>'+
@@ -638,7 +745,9 @@ function buildFoodForm(){if(foodBuilt)return;var host=$('#foodHost');
   var meals=foodCfg.meals||{};
   document.querySelectorAll('.foodform .chk').forEach(function(c){var m=c.dataset.meal;if(meals[m])c.textContent='✓',c.classList.add('on');
     c.addEventListener('click',function(){var on=this.classList.toggle('on');this.textContent=on?'✓':'';meals[m]=on;foodCfg.meals=meals;saveFoodCfg()})});
-  $('#foodRecSel').addEventListener('change',function(){var id=this.value;if(!id)return;var r=records.find(function(x){return x.id===id});if(!r)return;fillFoodFromRecord(r)});
+  $('#foodRecSel').addEventListener('change',function(){var id=this.value;if(!id)return;
+    if(id.indexOf('est_')===0){var idx=+id.slice(4);var estList=loadEstRows(currentMonthKey());if(estList[idx])fillFoodFromRecord(estList[idx]);return}
+    var r=records.find(function(x){return x.id===id});if(!r)return;fillFoodFromRecord(r)});
   $('#foodPrintBtn').addEventListener('click',foodPrintPDF);
   $('#foodWordBtn').addEventListener('click',foodExportWord);
   $('#foodCopyBtn').addEventListener('click',foodCopy);
@@ -723,7 +832,7 @@ function foodCopy(){
   copyText(lines.join('\n'),'คัดลอกข้อความใบเบิกอาหารแล้ว ✓')}
 
 /* ---- Google Sheet sync ---- */
-function renderCurrent(){if(view==='history')renderHistory();else if(view==='summary')renderSummary();else if(view==='food')renderFood()}
+function renderCurrent(){if(view==='history')renderHistory();else if(view==='estimate')renderEstimate();else if(view==='summary')renderSummary();else if(view==='food')renderFood()}
 function syncStatus(m){var e=$('#syncLine');if(e)e.textContent=m}
 function normDate(v){v=String(v||'');var m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];var d=new Date(v);if(!isNaN(d))return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return v}
 function jsonp(url,cb){var s=document.createElement('script');var name='__cb'+Date.now()+Math.floor(Math.random()*1e4);var done=false;
