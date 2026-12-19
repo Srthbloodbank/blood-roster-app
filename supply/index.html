@@ -156,6 +156,24 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
 .memo .rowdel{border:0;background:transparent;color:#c0392b;font-size:15px;cursor:pointer;line-height:1;padding:2px 4px}
 .memo.cap .fin,.memo.cap td input{border-bottom-color:transparent}
 .memo.cap .noprint{display:none!important}
+.foodform{width:780px;margin:0 auto;background:#fff;color:#000;font-family:"Sarabun","TH Sarabun New",serif;font-size:16px;line-height:1.6;padding:40px 54px 36px}
+.foodform .ft{text-align:center;font-weight:700;font-size:22px;margin-bottom:14px}
+.foodform .frow{display:flex;gap:6px;margin:4px 0;align-items:flex-end;flex-wrap:wrap}
+.foodform .frow .lab{font-weight:700;white-space:nowrap}
+.foodform .fin{flex:1;border:0;border-bottom:1px dotted #9aa;background:transparent;color:#000;font:inherit;padding:0 2px 1px;border-radius:0;min-width:40px}
+.foodform .fin:focus-visible{outline:1px solid var(--acc);background:#fff7f8;border-radius:3px}
+.foodform .meal{margin:3px 0;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.foodform .meal .chk{flex:none;width:22px;height:22px;border:1.5px solid #000;border-radius:3px;display:grid;place-items:center;cursor:pointer;font-size:16px;line-height:1;user-select:none;margin-bottom:2px}
+.foodform .meal .chk.on{background:#e8f5e9}
+.foodform .sign-block{margin-top:18px}
+.foodform .sign-right{width:330px;margin-left:auto;text-align:center}
+.foodform .director{margin-top:22px;text-align:center}
+.foodform .director .dtitle{font-weight:700;margin-bottom:4px}
+.foodform .nutr{margin-top:22px}
+.foodform .note{margin-top:14px;font-size:14px}
+.foodform .note u{font-weight:700}
+.foodform.cap .fin{border-bottom-color:transparent}
+.foodform.cap .noprint{display:none!important}
 .memo .sign{margin-top:14px}
 .memo .sign .line1{text-indent:46px;margin-bottom:34px}
 .memo .sb{width:330px;margin-left:auto;text-align:center}
@@ -183,7 +201,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
   @page{size:A4;margin:14mm}
   html,body{background:#fff!important}
   body::before{display:none!important}
-  .topbar,nav,.sec-h,.monthsel,.toolrow,.hint,.banner,#toast,#view-entry,#view-history{display:none!important}
+  .topbar,nav,.sec-h,.monthsel,.toolrow,.hint,.banner,#toast,#view-entry,#view-history,#view-food{display:none!important}
   main{padding:0!important;max-width:none!important}
   .memoscroll{overflow:visible!important;border:0!important;box-shadow:none!important;background:#fff!important}
   .memo{width:100%!important;padding:0!important;color:#000!important;font-size:15px}
@@ -205,6 +223,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <button data-tab="entry" class="on"><span class="ic">➕</span>บันทึกเบิก</button>
     <button data-tab="history"><span class="ic">📋</span>ประวัติ</button>
     <button data-tab="summary"><span class="ic">📄</span>ใบสรุปงาน</button>
+    <button data-tab="food"><span class="ic">🍱</span>ใบเบิกอาหาร</button>
   </div></nav>
 </div>
 
@@ -241,6 +260,14 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="toolrow"><button class="btn" id="addRowBtn">➕ เพิ่มแถว</button><button class="btn" id="pullBtn">↺ ดึงจากที่บันทึก</button><button class="btn primary" id="printBtn">🖨️ ปริ้นต์ PDF</button><button class="btn" id="wordBtn">📝 Word (แก้ไขได้)</button><button class="btn" id="copyMemoBtn">📋 คัดลอก</button></div>
     <div id="memoHost"></div>
     <div class="hint" style="margin-top:10px">แตะที่ช่องในเอกสารเพื่อแก้ไขได้ · ระบบจำค่าให้อัตโนมัติ · กด “ปริ้นต์เอกสาร” เพื่อพิมพ์หรือบันทึกเป็น PDF</div>
+  </section>
+
+  <section id="view-food" hidden>
+    <div class="sec-h"><span class="dot"></span><h2>ใบเบิกอาหาร (ฝ่ายโภชนาการ)</h2></div>
+    <div class="field"><label>เลือกรายการที่บันทึกไว้ (เพื่อกรอกอัตโนมัติ)</label><select id="foodRecSel"><option value="">— เลือก หรือ กรอกเอง —</option></select></div>
+    <div class="toolrow"><button class="btn primary" id="foodPrintBtn">🖨️ ปริ้นต์ PDF</button><button class="btn" id="foodWordBtn">📝 Word</button><button class="btn" id="foodCopyBtn">📋 คัดลอก</button></div>
+    <div id="foodHost"></div>
+    <div class="hint" style="margin-top:10px">แตะที่ช่องในเอกสารเพื่อแก้ไขได้ · กด "ปริ้นต์ PDF" เพื่อพิมพ์หรือบันทึกเป็น PDF</div>
   </section>
 
   <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี</div>
@@ -357,8 +384,8 @@ function decNote(s){s=String(s||'');if(s.charAt(0)==='{'){try{var o=JSON.parse(s
 /* tabs */
 $('#tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(!b)return;switchTab(b.dataset.tab)});
 function switchTab(t){view=t;[].forEach.call($('#tabs').children,function(x){x.classList.toggle('on',x.dataset.tab===t)});
-  $('#view-entry').hidden=t!=='entry';$('#view-history').hidden=t!=='history';$('#view-summary').hidden=t!=='summary';
-  if(t==='entry')updateBillStatus();if(t==='history')renderHistory();if(t==='summary')renderSummary()}
+  $('#view-entry').hidden=t!=='entry';$('#view-history').hidden=t!=='history';$('#view-summary').hidden=t!=='summary';$('#view-food').hidden=t!=='food';
+  if(t==='entry')updateBillStatus();if(t==='history')renderHistory();if(t==='summary')renderSummary();if(t==='food')renderFood()}
 
 /* entry */
 $('#saveBtn').addEventListener('click',saveEntry);
@@ -547,8 +574,124 @@ function copyText(txt,ok){if(navigator.clipboard&&navigator.clipboard.writeText)
 function fb(txt,ok){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast(ok)}catch(e){toast('คัดลอกไม่สำเร็จ')}}
 function emptyBox(b,h,s){var d=el('div','empty');d.innerHTML='<div class="big">'+b+'</div><h3></h3><div></div>';d.querySelector('h3').textContent=h;d.querySelector('div:last-child').textContent=s;return d}
 
+/* ---- Food Requisition (ใบเบิกอาหาร) ---- */
+var foodBuilt=false,foodCfg={};
+function loadFoodCfg(){try{foodCfg=JSON.parse(localStorage.getItem('supplyFoodCfg')||'{}')||{}}catch(e){foodCfg={}}}
+function saveFoodCfg(){try{localStorage.setItem('supplyFoodCfg',JSON.stringify(foodCfg))}catch(e){}}
+function renderFood(){loadFoodCfg();buildFoodForm();populateFoodRecSel()}
+function populateFoodRecSel(){var sel=$('#foodRecSel');if(!sel)return;sel.innerHTML='<option value="">— เลือก หรือ กรอกเอง —</option>';
+  records.forEach(function(r){var o=document.createElement('option');o.value=r.id;o.textContent=thDate(r.date)+' · '+r.place+' ('+num(r.donors)+' คน)';sel.appendChild(o)})}
+function buildFoodForm(){if(foodBuilt)return;var host=$('#foodHost');
+  host.innerHTML='<div class="memoscroll"><div class="foodform" id="foodPage">'+
+    '<div class="ft">บันทึกการเบิกอาหารของฝ่ายโภชนาการ</div>'+
+    '<div class="frow" style="justify-content:flex-end"><span class="lab">วันที่</span><input class="fin" id="fd_day" style="max-width:40px;text-align:center"><span class="lab">เดือน</span><input class="fin" id="fd_mon" style="max-width:120px;text-align:center"><span class="lab">พ.ศ.</span><input class="fin" id="fd_yr" style="max-width:60px;text-align:center"></div>'+
+    '<div class="frow"><span class="lab">ข้าพเจ้า</span><input class="fin" id="fd_name"><span class="lab">ตำแหน่ง</span><input class="fin" id="fd_pos"></div>'+
+    '<div class="frow"><span>มีความประสงค์จะออกหน่วยรับบริจาคโลหิต ในวันที่</span><input class="fin" id="fd_oday" style="max-width:40px;text-align:center"><span class="lab">เดือน</span><input class="fin" id="fd_omon" style="max-width:120px;text-align:center"><span class="lab">พ.ศ.</span><input class="fin" id="fd_oyr" style="max-width:60px;text-align:center"></div>'+
+    '<div class="frow"><span>ถึงวันที่</span><input class="fin" id="fd_eday" style="max-width:60px;text-align:center"><span class="lab">เดือน</span><input class="fin" id="fd_emon" style="max-width:120px;text-align:center"><span class="lab">พ.ศ.</span><input class="fin" id="fd_eyr" style="max-width:60px;text-align:center"><span>ระหว่างเวลา</span><input class="fin" id="fd_tstart" style="max-width:70px;text-align:center"><span>ถึงเวลา</span><input class="fin" id="fd_tend" style="max-width:70px;text-align:center"></div>'+
+    '<div class="frow"><span>จำนวนที่บริจาคโลหิต</span><input class="fin" id="fd_donors" style="max-width:70px;text-align:center"><span>คน ณ</span><input class="fin" id="fd_place"></div>'+
+    '<div style="margin-top:10px">'+
+    '<div class="meal"><div class="chk" data-meal="breakfast" id="fc_breakfast"></div><span>อาหารเช้า</span><span style="margin-left:auto">จำนวน</span><input class="fin" id="fd_m1qty" style="max-width:70px;text-align:center"><span>คน</span><span>เวลา</span><input class="fin" id="fd_m1time" style="max-width:80px;text-align:center"></div>'+
+    '<div class="meal"><div class="chk" data-meal="snack_am" id="fc_snack_am"></div><span>อาหารว่างเช้า</span><span style="margin-left:auto">จำนวน</span><input class="fin" id="fd_m2qty" style="max-width:70px;text-align:center"><span>คน</span><span>เวลา</span><input class="fin" id="fd_m2time" style="max-width:80px;text-align:center"><span>(ขอน้ำหวาน</span><input class="fin" id="fd_m2drink" style="max-width:50px;text-align:center"><span>)</span></div>'+
+    '<div class="meal"><div class="chk" data-meal="lunch" id="fc_lunch"></div><span>อาหารกลางวัน</span><span style="margin-left:auto">จำนวน</span><input class="fin" id="fd_m3qty" style="max-width:70px;text-align:center"><span>คน</span><span>เวลา</span><input class="fin" id="fd_m3time" style="max-width:80px;text-align:center"></div>'+
+    '<div class="meal"><div class="chk" data-meal="snack_pm" id="fc_snack_pm"></div><span>อาหารว่างบ่าย</span><span style="margin-left:auto">จำนวน</span><input class="fin" id="fd_m4qty" style="max-width:70px;text-align:center"><span>คน</span><span>เวลา</span><input class="fin" id="fd_m4time" style="max-width:80px;text-align:center"></div>'+
+    '<div class="meal"><div class="chk" data-meal="dinner" id="fc_dinner"></div><span>อาหารเย็น</span><span style="margin-left:auto">จำนวน</span><input class="fin" id="fd_m5qty" style="max-width:70px;text-align:center"><span>คน</span><span>เวลา</span><input class="fin" id="fd_m5time" style="max-width:80px;text-align:center"></div>'+
+    '</div>'+
+    '<p style="text-indent:46px;margin:14px 0 4px">จึงเรียนมาเพื่อโปรดพิจารณา</p>'+
+    '<div class="sign-block"><div class="sign-right"><div>ลงชื่อ ...............................................</div><div>ผู้ขอเบิก</div><div>( <input class="fin" id="fd_signer" style="text-align:center;max-width:260px"> )</div></div></div>'+
+    '<div class="director"><div class="dtitle">ความคิดเห็นผู้อำนวยการ</div><div>..…………………………….</div><div>..…………………………….</div><div style="margin-top:8px">ลงชื่อ .............................................ผู้อนุมัติ</div><div>ผู้อำนวยการ</div></div>'+
+    '<div class="nutr"><div><b>โภชนากรผู้รับใบเบิก</b></div><div>ลงชื่อ .....................................................</div><div class="frow"><span>วันที่</span><input class="fin" id="fd_nday" style="max-width:40px;text-align:center"><span>เดือน</span><input class="fin" id="fd_nmon" style="max-width:120px;text-align:center"><span>พ.ศ.</span><input class="fin" id="fd_nyr" style="max-width:60px;text-align:center"></div></div>'+
+    '<div class="note"><u>หมายเหตุ</u> : อาหารว่าง = ขนม + เครื่องดื่ม</div>'+
+    '</div></div>';
+  foodBuilt=true;
+  var fields=['fd_name','fd_pos','fd_signer','fd_tstart','fd_tend'];
+  fields.forEach(function(id){var inp=document.getElementById(id);if(inp){inp.value=foodCfg[id]||'';inp.addEventListener('input',function(){foodCfg[id]=this.value;saveFoodCfg()})}});
+  if(!foodCfg.fd_name){$('#fd_name').value=cfg.signer||'';foodCfg.fd_name=cfg.signer||''}
+  if(!foodCfg.fd_pos){$('#fd_pos').value=cfg.position||'';foodCfg.fd_pos=cfg.position||''}
+  if(!foodCfg.fd_signer){$('#fd_signer').value=cfg.signer||'';foodCfg.fd_signer=cfg.signer||''}
+  var meals=foodCfg.meals||{};
+  document.querySelectorAll('.foodform .chk').forEach(function(c){var m=c.dataset.meal;if(meals[m])c.textContent='✓',c.classList.add('on');
+    c.addEventListener('click',function(){var on=this.classList.toggle('on');this.textContent=on?'✓':'';meals[m]=on;foodCfg.meals=meals;saveFoodCfg()})});
+  $('#foodRecSel').addEventListener('change',function(){var id=this.value;if(!id)return;var r=records.find(function(x){return x.id===id});if(!r)return;fillFoodFromRecord(r)});
+  $('#foodPrintBtn').addEventListener('click',foodPrintPDF);
+  $('#foodWordBtn').addEventListener('click',foodExportWord);
+  $('#foodCopyBtn').addEventListener('click',foodCopy);
+}
+function fillFoodFromRecord(r){if(!r)return;
+  var p=(r.date||'').split('-');var d=+p[2]||'',m=+p[1]?TH_MFULL[(+p[1])-1]:'',y=p[0]?String((+p[0])+543):'';
+  $('#fd_oday').value=d;$('#fd_omon').value=m;$('#fd_oyr').value=y;
+  $('#fd_day').value=d;$('#fd_mon').value=m;$('#fd_yr').value=y;
+  $('#fd_donors').value=num(r.donors)||'';$('#fd_place').value=r.place||'';
+  var snackQty=num(r.snack),waterQty=num(r.water);
+  if(snackQty||waterQty){var c=$('#fc_snack_am');if(c&&!c.classList.contains('on'))c.click();$('#fd_m2qty').value=snackQty||'';$('#fd_m2drink').value=waterQty||'';if(!$('#fd_m2time').value)$('#fd_m2time').value='8.00 น.'}
+  var riceQty=num(r.rice);
+  if(riceQty){var c2=$('#fc_lunch');if(c2&&!c2.classList.contains('on'))c2.click();$('#fd_m3qty').value=riceQty||''}
+}
+function foodPrintPDF(){
+  var src=$('#foodPage');if(!src){toast('ยังไม่มีเอกสาร');return}
+  if(!window.html2canvas||!(window.jspdf&&window.jspdf.jsPDF)){window.print();return}
+  var btn=$('#foodPrintBtn'),old=btn.textContent;btn.textContent='⏳ กำลังสร้าง…';btn.disabled=true;
+  var clone=src.cloneNode(true);
+  Array.prototype.forEach.call(clone.querySelectorAll('input'),function(inp){var sp=document.createElement('span');sp.textContent=inp.value;sp.style.textAlign=getComputedStyle(inp).textAlign;sp.style.display='inline-block';if(inp.style.maxWidth)sp.style.minWidth=inp.style.maxWidth;inp.parentNode.replaceChild(sp,inp)});
+  Array.prototype.forEach.call(clone.querySelectorAll('.noprint'),function(e){if(e.parentNode)e.parentNode.removeChild(e)});
+  clone.style.position='fixed';clone.style.left='-10000px';clone.style.top='0';clone.style.width='780px';clone.style.background='#fff';
+  document.body.appendChild(clone);
+  var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+  ready.then(function(){return html2canvas(clone,{scale:2,backgroundColor:'#ffffff',width:780,windowWidth:820})}).then(function(canvas){
+    var pdf=new window.jspdf.jsPDF('p','mm','a4'),pw=210,ph=297,iw=pw,ih=canvas.height*pw/canvas.width;
+    if(ih>ph){ih=ph;iw=canvas.width*ph/canvas.height}
+    pdf.addImage(canvas.toDataURL('image/png'),'PNG',(pw-iw)/2,0,iw,ih);
+    var place=$('#fd_place')?$('#fd_place').value:'';
+    pdf.save('ใบเบิกอาหาร-'+(place||'โภชนาการ')+'.pdf');toast('บันทึก PDF แล้ว ✓');
+  }).catch(function(){toast('สร้าง PDF ไม่ได้ ลองใหม่')}).finally(function(){if(clone.parentNode)clone.parentNode.removeChild(clone);btn.textContent=old;btn.disabled=false})}
+function foodBuildWordHTML(){
+  var v=function(id){return esc((document.getElementById(id)||{}).value||'')};
+  var chk=function(id){var c=document.getElementById(id);return c&&c.classList.contains('on')};
+  var mk=function(on){return on?'(✓)':'(  )'};
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">'+
+    '<style>@page{size:A4;margin:1.3cm 1.6cm} body,p,td,th,span{font-family:"TH SarabunPSK","TH Sarabun New","Sarabun",sans-serif;font-size:16pt} p{margin:3pt 0} .ct{text-align:center} .b{font-weight:bold} .t{text-align:center;font-weight:bold;font-size:20pt;margin:6pt 0 10pt} .ind{text-indent:1.3cm}</style></head><body>'+
+    '<p class="t">บันทึกการเบิกอาหารของฝ่ายโภชนาการ</p>'+
+    '<p style="text-align:right">วันที่ '+v('fd_day')+' เดือน '+v('fd_mon')+' พ.ศ. '+v('fd_yr')+'</p>'+
+    '<p class="ind">ข้าพเจ้า '+v('fd_name')+' ตำแหน่ง '+v('fd_pos')+'</p>'+
+    '<p>มีความประสงค์จะออกหน่วยรับบริจาคโลหิต ในวันที่ '+v('fd_oday')+' เดือน '+v('fd_omon')+' พ.ศ. '+v('fd_oyr')+'</p>'+
+    '<p>ถึงวันที่ '+v('fd_eday')+' เดือน '+v('fd_emon')+' พ.ศ. '+v('fd_eyr')+' ระหว่างเวลา '+v('fd_tstart')+' ถึงเวลา '+v('fd_tend')+'</p>'+
+    '<p>จำนวนที่บริจาคโลหิต '+v('fd_donors')+' คน ณ '+v('fd_place')+'</p>'+
+    '<p>'+mk(chk('fc_breakfast'))+' อาหารเช้า จำนวน '+v('fd_m1qty')+' คน เวลา '+v('fd_m1time')+'</p>'+
+    '<p>'+mk(chk('fc_snack_am'))+' อาหารว่างเช้า จำนวน '+v('fd_m2qty')+' คน เวลา '+v('fd_m2time')+' (ขอน้ำหวาน '+v('fd_m2drink')+')</p>'+
+    '<p>'+mk(chk('fc_lunch'))+' อาหารกลางวัน จำนวน '+v('fd_m3qty')+' คน เวลา '+v('fd_m3time')+'</p>'+
+    '<p>'+mk(chk('fc_snack_pm'))+' อาหารว่างบ่าย จำนวน '+v('fd_m4qty')+' คน เวลา '+v('fd_m4time')+'</p>'+
+    '<p>'+mk(chk('fc_dinner'))+' อาหารเย็น จำนวน '+v('fd_m5qty')+' คน เวลา '+v('fd_m5time')+'</p>'+
+    '<p class="ind" style="margin-top:14pt">จึงเรียนมาเพื่อโปรดพิจารณา</p>'+
+    '<p class="ct" style="margin-top:30pt">ลงชื่อ ............................................ ผู้ขอเบิก</p>'+
+    '<p class="ct">( '+v('fd_signer')+' )</p>'+
+    '<p class="ct" style="margin-top:30pt"><b>ความคิดเห็นผู้อำนวยการ</b></p><p class="ct">..…………………………….</p><p class="ct">..…………………………….</p>'+
+    '<p class="ct" style="margin-top:14pt">ลงชื่อ ............................................ ผู้อนุมัติ</p><p class="ct">ผู้อำนวยการ</p>'+
+    '<p style="margin-top:20pt"><b>โภชนากรผู้รับใบเบิก</b></p><p>ลงชื่อ .....................................................</p>'+
+    '<p>วันที่ '+v('fd_nday')+' เดือน '+v('fd_nmon')+' พ.ศ. '+v('fd_nyr')+'</p>'+
+    '<p style="margin-top:10pt"><u><b>หมายเหตุ</b></u> : อาหารว่าง = ขนม + เครื่องดื่ม</p>'+
+    '</body></html>'
+}
+function foodExportWord(){
+  try{var html=foodBuildWordHTML();var blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);var place=$('#fd_place')?$('#fd_place').value:'';a.download='ใบเบิกอาหาร-'+(place||'โภชนาการ')+'.doc';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);toast('บันทึกไฟล์ Word แล้ว ✓')}catch(e){toast('สร้างไฟล์ Word ไม่ได้')}}
+function foodCopy(){
+  var v=function(id){return (document.getElementById(id)||{}).value||''};
+  var chk=function(id){var c=document.getElementById(id);return c&&c.classList.contains('on')};
+  var mk=function(on){return on?'(✓)':'(  )'};
+  var lines=['บันทึกการเบิกอาหารของฝ่ายโภชนาการ','','วันที่ '+v('fd_day')+' เดือน '+v('fd_mon')+' พ.ศ. '+v('fd_yr'),
+    'ข้าพเจ้า '+v('fd_name')+' ตำแหน่ง '+v('fd_pos'),
+    'ออกหน่วยรับบริจาคโลหิต วันที่ '+v('fd_oday')+' เดือน '+v('fd_omon')+' พ.ศ. '+v('fd_oyr'),
+    'จำนวนผู้บริจาค '+v('fd_donors')+' คน ณ '+v('fd_place'),'',
+    mk(chk('fc_breakfast'))+' อาหารเช้า '+v('fd_m1qty')+' คน เวลา '+v('fd_m1time'),
+    mk(chk('fc_snack_am'))+' อาหารว่างเช้า '+v('fd_m2qty')+' คน เวลา '+v('fd_m2time')+' (น้ำหวาน '+v('fd_m2drink')+')',
+    mk(chk('fc_lunch'))+' อาหารกลางวัน '+v('fd_m3qty')+' คน เวลา '+v('fd_m3time'),
+    mk(chk('fc_snack_pm'))+' อาหารว่างบ่าย '+v('fd_m4qty')+' คน เวลา '+v('fd_m4time'),
+    mk(chk('fc_dinner'))+' อาหารเย็น '+v('fd_m5qty')+' คน เวลา '+v('fd_m5time'),'',
+    'ผู้ขอเบิก: '+v('fd_signer')];
+  copyText(lines.join('\n'),'คัดลอกข้อความใบเบิกอาหารแล้ว ✓')}
+
 /* ---- Google Sheet sync ---- */
-function renderCurrent(){if(view==='history')renderHistory();else if(view==='summary')renderSummary()}
+function renderCurrent(){if(view==='history')renderHistory();else if(view==='summary')renderSummary();else if(view==='food')renderFood()}
 function syncStatus(m){var e=$('#syncLine');if(e)e.textContent=m}
 function normDate(v){v=String(v||'');var m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];var d=new Date(v);if(!isNaN(d))return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return v}
 function jsonp(url,cb){var s=document.createElement('script');var name='__cb'+Date.now()+Math.floor(Math.random()*1e4);var done=false;
