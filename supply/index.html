@@ -477,7 +477,7 @@ function buildHistMonthOptions(){var sel=$('#histMonth');sel.innerHTML='';
   list.forEach(function(mk){var o=document.createElement('option');o.value=mk;o.textContent=monthLabel(mk);sel.appendChild(o)});
   if(!histMonth)histMonth=cm;if(histMonth!=='all'&&list.indexOf(histMonth)<0)histMonth=cm;sel.value=histMonth}
 function histFiltered(){var rs=records.slice();if(histMonth&&histMonth!=='all')rs=rs.filter(function(r){return monthKey(r.date)===histMonth});
-  rs.sort(function(a,b){return String(a.date).localeCompare(String(b.date))||String(a.createdAt).localeCompare(String(b.createdAt))});return rs}
+  rs.sort(function(a,b){return String(b.date).localeCompare(String(a.date))||String(b.createdAt).localeCompare(String(a.createdAt))});return rs}
 function renderHistInfo(){var info=$('#histInfo');if(!info)return;
   var today=todayISO(),todayEst=getEstForDate(today),cm=histMonth||currentMonthKey();
   var monthEst=loadEstRows(cm),monthRecs=records.filter(function(r){return monthKey(r.date)===cm});
