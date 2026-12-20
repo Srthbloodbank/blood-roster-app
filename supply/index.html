@@ -281,7 +281,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="field" style="margin-bottom:12px"><label style="color:var(--acc)">วันที่ของเอกสาร (บันทึกข้อความ)</label><div class="drow"><select id="dd_day" aria-label="วัน"></select><select id="dd_mon" aria-label="เดือน"></select><select id="dd_year" aria-label="ปี พ.ศ."></select></div></div>
     <div class="toolrow"><button class="btn" id="addRowBtn">➕ เพิ่มแถว</button><button class="btn" id="pullBtn">↺ ดึงจากที่บันทึก</button><button class="btn primary" id="printBtn">🖨️ ปริ้นต์ PDF</button><button class="btn" id="wordBtn">📝 Word (แก้ไขได้)</button><button class="btn" id="copyMemoBtn">📋 คัดลอก</button></div>
     <div id="memoHost"></div>
-    <div class="hint" style="margin-top:10px">แตะที่ช่องในเอกสารเพื่อแก้ไขได้ · ระบบจำค่าให้อัตโนมัติ · กด “ปริ้นต์เอกสาร” เพื่อพิมพ์หรือบันทึกเป็น PDF</div>
+    <div class="hint" style="margin-top:10px">แตะที่ช่องในเอกสารเพื่อแก้ไขได้ · ระบบจำค่าให้อัตโนมัติ · กด "ปริ้นต์เอกสาร" เพื่อพิมพ์หรือบันทึกเป็น PDF</div>
   </section>
 
   <section id="view-food" hidden>
@@ -301,7 +301,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="hint" style="margin-top:10px">แตะที่ช่องเพื่อแก้ไข · กด "ดึงจากเวรแพทย์" เพื่อดึงข้อมูลรายหน่วยจาก Google Sheet</div>
   </section>
 
-  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v35</div></div>
+  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v36</div></div>
   <div id="updateBar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--ok);color:#fff;text-align:center;padding:14px 16px;font-weight:700;cursor:pointer;box-shadow:0 -2px 12px rgba(0,0,0,.2)" onclick="location.reload()">🔄 มีเวอร์ชันใหม่! แตะเพื่ออัปเดต</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -309,11 +309,11 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
 <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="วิธีใช้งาน">
   <div class="modal-card">
     <div class="modal-h"><h2>📖 วิธีใช้งาน</h2><button class="modal-x" id="helpClose" aria-label="ปิด">✕</button></div>
-    <div class="hstep"><div class="hic">➕</div><div><b>บันทึกเบิก</b><span>เลือกวันที่ (หน่วย/สถานที่จะขึ้นให้เองตามแผนเวรแพทย์) → ใส่จำนวนผู้บริจาค และจำนวน ขนม/น้ำหวาน/ข้าว → ถ้ามีของเพิ่มกด “เพิ่มรายการอื่น” → กด “บันทึกการเบิก” (เก็บลง Google Sheet อัตโนมัติ)</span></div></div>
-    <div class="hstep"><div class="hic">📋</div><div><b>ประวัติ</b><span>ดูรายการย้อนหลังทั้งหมด · กดปุ่ม “💬 LINE” เพื่อคัดลอกข้อความส่งไลน์ · กดแก้ไข/ลบรายการได้</span></div></div>
-    <div class="hstep"><div class="hic">📄</div><div><b>ใบสรุปงาน</b><span>เลือกเดือน → เอกสารบันทึกข้อความราชการขึ้นให้อัตโนมัติ · แตะแก้ช่องต่างๆ ได้ (เลขที่/วันที่/ชื่อผู้ลงนาม/ตัวเลขในตาราง) · กด “🖨️ ปริ้นต์เอกสาร” ได้ไฟล์ PDF ส่ง/พิมพ์ได้ · “📋 คัดลอก” คัดลอกเป็นข้อความ</span></div></div>
+    <div class="hstep"><div class="hic">➕</div><div><b>บันทึกเบิก</b><span>เลือกวันที่ (หน่วย/สถานที่จะขึ้นให้เองตามแผนเวรแพทย์) → ใส่จำนวนผู้บริจาค และจำนวน ขนม/น้ำหวาน/ข้าว → ถ้ามีของเพิ่มกด "เพิ่มรายการอื่น" → กด "บันทึกการเบิก" (เก็บลง Google Sheet อัตโนมัติ)</span></div></div>
+    <div class="hstep"><div class="hic">📋</div><div><b>ประวัติ</b><span>ดูรายการย้อนหลังทั้งหมด · กดปุ่ม "💬 LINE" เพื่อคัดลอกข้อความส่งไลน์ · กดแก้ไข/ลบรายการได้</span></div></div>
+    <div class="hstep"><div class="hic">📄</div><div><b>ใบสรุปงาน</b><span>เลือกเดือน → เอกสารบันทึกข้อความราชการขึ้นให้อัตโนมัติ · แตะแก้ช่องต่างๆ ได้ (เลขที่/วันที่/ชื่อผู้ลงนาม/ตัวเลขในตาราง) · กด "🖨️ ปริ้นต์เอกสาร" ได้ไฟล์ PDF ส่ง/พิมพ์ได้ · "📋 คัดลอก" คัดลอกเป็นข้อความ</span></div></div>
     <div class="hstep"><div class="hic">☀️</div><div><b>ธีม & ติดตั้งแอป</b><span>ปุ่ม ◐ มุมขวาบน สลับโหมดสว่าง/มืด · เพิ่มลงจอโฮม (ปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม) ใช้เหมือนแอป เปิดออฟไลน์ได้</span></div></div>
-    <div class="hstep"><div class="hic">💾</div><div><b>ข้อมูลใช้ร่วมกัน</b><span>ทุกการบันทึกเก็บใน Google Sheet “Supply BB” ทีมที่เปิดลิงก์เดียวกันเห็นข้อมูลชุดเดียวกัน</span></div></div>
+    <div class="hstep"><div class="hic">💾</div><div><b>ข้อมูลใช้ร่วมกัน</b><span>ทุกการบันทึกเก็บใน Google Sheet "Supply BB" ทีมที่เปิดลิงก์เดียวกันเห็นข้อมูลชุดเดียวกัน</span></div></div>
     <button class="btn primary block" id="helpOk" style="margin-top:6px">เข้าใจแล้ว 🩷</button>
   </div>
 </div>
@@ -419,7 +419,7 @@ function billBaseGet(){try{return num(localStorage.getItem('bb_billbase'))}catch
 function billBaseSet(v){try{localStorage.setItem('bb_billbase',String(Math.round(v)))}catch(e){}}
 function liveSnackTotal(){return snackSumExcluding(editingId)+num((document.getElementById('q_snack')||{}).value)}
 function resetBill(){var tot=liveSnackTotal();if(!confirm('เริ่มนับบิลขนมใหม่?\nยอดรอบนี้จะกลับไปเป็น ๐ ชิ้น (ข้อมูลที่บันทึกไว้ทั้งหมดยังอยู่ครบ)'))return;billBaseSet(tot);updateBillStatus();renderHistory()}
-function setBillStart(){var tot=liveSnackTotal();var cur=Math.max(0,tot-billBaseGet());var inp=prompt('ใส่ยอดขนม “เริ่มต้น” ของรอบนี้ (ชิ้น)\nเช่น บิลนี้มีอยู่แล้ว 500 ชิ้น ให้พิมพ์ 500 แล้วระบบจะนับต่อจากยอดนี้',String(cur));if(inp===null)return;var n=Math.max(0,num(inp));billBaseSet(tot-n);updateBillStatus();renderHistory()}
+function setBillStart(){var tot=liveSnackTotal();var cur=Math.max(0,tot-billBaseGet());var inp=prompt('ใส่ยอดขนม "เริ่มต้น" ของรอบนี้ (ชิ้น)\nเช่น บิลนี้มีอยู่แล้ว 500 ชิ้น ให้พิมพ์ 500 แล้วระบบจะนับต่อจากยอดนี้',String(cur));if(inp===null)return;var n=Math.max(0,num(inp));billBaseSet(tot-n);updateBillStatus();renderHistory()}
 function updateBillStatus(){var box=$('#billBox');if(!box)return;var base=billBaseGet();var round=Math.max(0,liveSnackTotal()-base);var info=billInfo(round);
   box.innerHTML='<div class="billrow"><span>🍪 ยอดขนมรอบนี้</span><b>'+thNum(round)+' ชิ้น</b></div><div class="billrow"><span>บิลปัจจุบัน (บิลที่ '+thNum(info.current)+')</span><b>'+thNum(info.rem)+' / '+thNum(BILL_CAP)+' ชิ้น</b></div><div class="billbtns"><button type="button" class="billbtn" id="billResetBtn">🔄 เริ่มใหม่ (๐)</button><button type="button" class="billbtn" id="billSetBtn">🔢 ใส่ยอดเริ่มต้น</button></div>';
   var rb=$('#billResetBtn');if(rb)rb.onclick=resetBill;var sb=$('#billSetBtn');if(sb)sb.onclick=setBillStart;}
@@ -482,33 +482,33 @@ function renderHistInfo(){var info=$('#histInfo');if(!info)return;
   var today=todayISO(),todayEst=getEstForDate(today),cm=histMonth||currentMonthKey();
   var monthEst=loadEstRows(cm),monthRecs=records.filter(function(r){return monthKey(r.date)===cm});
   var done=monthRecs.length,plan=monthEst.filter(function(r){return r.place}).length;
-  var html='<div style=”display:flex;flex-wrap:wrap;gap:10px;align-items:center”>';
-  html+='<div class=”tot-box”><b>'+thNum(plan)+'</b><span>แผน</span></div>';
-  html+='<div class=”tot-box”><b>'+thNum(done)+'</b><span>บันทึกแล้ว</span></div>';
-  html+='<div class=”tot-box”><b>'+thNum(Math.max(0,plan-done))+'</b><span>เหลือ</span></div>';
-  if(todayEst&&todayEst.place)html+='<div style=”flex:1;min-width:200px;padding:6px 10px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:10px;font-size:13px”><b>วันนี้:</b> '+esc(todayEst.place)+' (ยอด '+todayEst.donors+' คน · ขนม '+todayEst.snack+' · น้ำ '+todayEst.water+' · ข้าว '+todayEst.rice+')</div>';
+  var html='<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">';
+  html+='<div class="tot-box"><b>'+thNum(plan)+'</b><span>แผน</span></div>';
+  html+='<div class="tot-box"><b>'+thNum(done)+'</b><span>บันทึกแล้ว</span></div>';
+  html+='<div class="tot-box"><b>'+thNum(Math.max(0,plan-done))+'</b><span>เหลือ</span></div>';
+  if(todayEst&&todayEst.place)html+='<div style="flex:1;min-width:200px;padding:6px 10px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:10px;font-size:13px"><b>วันนี้:</b> '+esc(todayEst.place)+' (ยอด '+todayEst.donors+' คน · ขนม '+todayEst.snack+' · น้ำ '+todayEst.water+' · ข้าว '+todayEst.rice+')</div>';
   html+='</div>';info.innerHTML=html}
 function renderHistory(){buildHistMonthOptions();renderHistInfo();var wrap=$('#histWrap');wrap.innerHTML='';refreshPlaces();
   var filtered=histFiltered();
-  if(!filtered.length){wrap.appendChild(emptyBox('🗂️','ยังไม่มีประวัติการเบิก'+(histMonth!=='all'?' เดือนนี้':''),'กดแท็บ “บันทึก” เพื่อเพิ่มรายการ'));return}
+  if(!filtered.length){wrap.appendChild(emptyBox('🗂️','ยังไม่มีประวัติการเบิก'+(histMonth!=='all'?' เดือนนี้':''),'กดแท็บ "บันทึก" เพื่อเพิ่มรายการ'));return}
   var stot=0;records.forEach(function(r){stot+=num(r.snack)});var base=billBaseGet();var round=Math.max(0,stot-base);var bi=billInfo(round);
   var snackRecs=records.filter(function(r){return num(r.snack)>0}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))||String(a.createdAt).localeCompare(String(b.createdAt))});
   if(stot>0||base!==0){
-  var bc=el('div','billsum');bc.innerHTML='<div class=”bs-h”>🍪 สรุปบิลขนม (บิลละไม่เกิน '+thNum(BILL_CAP)+' ชิ้น)</div><div class=”billrow”><span>ขนมรอบนี้ (ตั้งแต่เริ่มนับ)</span><b>'+thNum(round)+' ชิ้น</b></div><div class=”billrow”><span>บิลปัจจุบัน (บิลที่ '+thNum(bi.current)+')</span><b>'+thNum(bi.rem)+' / '+thNum(BILL_CAP)+' ชิ้น</b></div><div class=”billrow”><span>ขนมสะสมทั้งหมด (ทุกรอบ)</span><b>'+thNum(stot)+' ชิ้น</b></div><div class=”billbtns”><button type=”button” class=”billbtn” id=”billResetBtn2”>🔄 เริ่มใหม่ (๐)</button><button type=”button” class=”billbtn” id=”billSetBtn2”>🔢 ใส่ยอดเริ่มต้น</button></div>';wrap.appendChild(bc);
+  var bc=el('div','billsum');bc.innerHTML='<div class="bs-h">🍪 สรุปบิลขนม (บิลละไม่เกิน '+thNum(BILL_CAP)+' ชิ้น)</div><div class="billrow"><span>ขนมรอบนี้ (ตั้งแต่เริ่มนับ)</span><b>'+thNum(round)+' ชิ้น</b></div><div class="billrow"><span>บิลปัจจุบัน (บิลที่ '+thNum(bi.current)+')</span><b>'+thNum(bi.rem)+' / '+thNum(BILL_CAP)+' ชิ้น</b></div><div class="billrow"><span>ขนมสะสมทั้งหมด (ทุกรอบ)</span><b>'+thNum(stot)+' ชิ้น</b></div><div class="billbtns"><button type="button" class="billbtn" id="billResetBtn2">🔄 เริ่มใหม่ (๐)</button><button type="button" class="billbtn" id="billSetBtn2">🔢 ใส่ยอดเริ่มต้น</button></div>';wrap.appendChild(bc);
   var rb2=bc.querySelector('#billResetBtn2');if(rb2)rb2.onclick=resetBill;var sb2=bc.querySelector('#billSetBtn2');if(sb2)sb2.onclick=setBillStart;}
   if(snackRecs.length){var vwrap=el('div','billverify');var cum=0,allRows=[];
     snackRecs.forEach(function(r){var s=num(r.snack);cum+=s;var billNo=Math.ceil(cum/BILL_CAP)||1;var pos=cum%BILL_CAP;if(pos===0)pos=BILL_CAP;var p=String(r.date).split('-');var dmy=thNum(+p[2]||0)+'/'+thNum(+p[1]||0);
-      allRows.push({html:'<div class=”vr”><span class=”vd”>'+dmy+'</span><span class=”vp”>'+esc(r.place||'(ไม่ระบุ)')+'</span><b class=”vs”>'+thNum(s)+' ชิ้น</b><span class=”vc”>บิล '+thNum(billNo)+' · '+thNum(pos)+'/'+thNum(BILL_CAP)+'</span></div>',mk:monthKey(r.date)})});
+      allRows.push({html:'<div class="vr"><span class="vd">'+dmy+'</span><span class="vp">'+esc(r.place||'(ไม่ระบุ)')+'</span><b class="vs">'+thNum(s)+' ชิ้น</b><span class="vc">บิล '+thNum(billNo)+' · '+thNum(pos)+'/'+thNum(BILL_CAP)+'</span></div>',mk:monthKey(r.date)})});
     var preview=allRows.slice(-3).map(function(r){return r.html}).join('');
-    var more=allRows.length>3?'<button class=”bv-more” id=”openSnackModal”>ดูทั้งหมด ('+thNum(allRows.length)+' รายการ) ▸</button>':'';
-    vwrap.innerHTML='<div class=”bv-h”>🍪 ทวนสอบขนม ('+thNum(snackRecs.length)+' วัน)</div>'+preview+more;wrap.appendChild(vwrap);
+    var more=allRows.length>3?'<button class="bv-more" id="openSnackModal">ดูทั้งหมด ('+thNum(allRows.length)+' รายการ) ▸</button>':'';
+    vwrap.innerHTML='<div class="bv-h">🍪 ทวนสอบขนม ('+thNum(snackRecs.length)+' วัน)</div>'+preview+more;wrap.appendChild(vwrap);
     if(allRows.length>3){$('#openSnackModal').onclick=function(){openSnackPopup(allRows)}}}
-  filtered.forEach(function(r){var rec=el('div','rec');var chips='';CATS.forEach(function(c){chips+='<span class=”chip chip-'+c.key+'”>'+c.icon+' '+c.name+' <b class=”tnum”>'+num(r[c.key])+'</b></span>'});(r.extra||[]).forEach(function(x){if(x.n)chips+='<span class=”chip”>📦 '+esc(x.n)+' <b class=”tnum”>'+num(x.q)+'</b></span>'});
+  filtered.forEach(function(r){var rec=el('div','rec');var chips='';CATS.forEach(function(c){chips+='<span class="chip chip-'+c.key+'">'+c.icon+' '+c.name+' <b class="tnum">'+num(r[c.key])+'</b></span>'});(r.extra||[]).forEach(function(x){if(x.n)chips+='<span class="chip">📦 '+esc(x.n)+' <b class="tnum">'+num(x.q)+'</b></span>'});
     var isToday=r.date===todayISO();
-    rec.innerHTML='<div class=”date'+(isToday?' today-hl':'')+'”><div class=”d tnum”>'+(String(r.date).split(“-”)[2]||”?”)+'</div><div class=”my”>'+monthShort(r.date)+'</div></div>'+
-      '<div class=”body”><div class=”place”>📍 <span></span></div><div class=”meta”></div><div class=”chips”>'+chips+'</div>'+
-      '<div class=”acts”><button class=”iconbtn line” data-line=”'+r.id+'”>💬 LINE</button><button class=”iconbtn” data-edit=”'+r.id+'”>✏️ แก้ไข</button><button class=”iconbtn danger” data-del=”'+r.id+'”>🗑️ ลบ</button></div><div class=”confirm-slot”></div></div>'+
-      '<div class=”tot”><div class=”n tnum”>'+recTotal(r)+'</div><div class=”l”>ชิ้นรวม</div></div>';
+    rec.innerHTML='<div class="date'+(isToday?' today-hl':'')+'"><div class="d tnum">'+(String(r.date).split("-")[2]||"?")+'</div><div class="my">'+monthShort(r.date)+'</div></div>'+
+      '<div class="body"><div class="place">📍 <span></span></div><div class="meta"></div><div class="chips">'+chips+'</div>'+
+      '<div class="acts"><button class="iconbtn line" data-line="'+r.id+'">💬 LINE</button><button class="iconbtn" data-edit="'+r.id+'">✏️ แก้ไข</button><button class="iconbtn danger" data-del="'+r.id+'">🗑️ ลบ</button></div><div class="confirm-slot"></div></div>'+
+      '<div class="tot"><div class="n tnum">'+recTotal(r)+'</div><div class="l">ชิ้นรวม</div></div>';
     rec.querySelector('.place span').textContent=r.place||'(ไม่ระบุสถานที่)';
     var meta='ผู้บริจาค '+num(r.donors)+' คน';if(r.note)meta+=' · '+r.note;rec.querySelector('.meta').textContent=meta;
     if(confirmId===r.id)rec.querySelector('.confirm-slot').appendChild(confirmBox(r.id));wrap.appendChild(rec)})}
