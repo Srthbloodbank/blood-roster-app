@@ -301,7 +301,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="hint" style="margin-top:10px">แตะที่ช่องเพื่อแก้ไข · กด "ดึงจากเวรแพทย์" เพื่อดึงข้อมูลรายหน่วยจาก Google Sheet</div>
   </section>
 
-  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v34</div></div>
+  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v35</div></div>
   <div id="updateBar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--ok);color:#fff;text-align:center;padding:14px 16px;font-weight:700;cursor:pointer;box-shadow:0 -2px 12px rgba(0,0,0,.2)" onclick="location.reload()">🔄 มีเวอร์ชันใหม่! แตะเพื่ออัปเดต</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -685,8 +685,22 @@ function loadEstRows(mk){try{var s=JSON.parse(localStorage.getItem(estKey(mk))||
   Object.keys(ROSTER_PLAN).forEach(function(d){var p=d.split('-');if(+p[0]===yy&&+p[1]===mm)auto.push({date:d,place:ROSTER_PLAN[d],donors:0,snack:0,water:0,rice:0})});
   auto.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
   return auto}
-function saveEstRows(){try{localStorage.setItem(estKey(estMonth),JSON.stringify(estRows))}catch(e){}}
-function estDirtySave(){clearTimeout(estSaveT);estSaveT=setTimeout(saveEstRows,500)}
+function saveEstRows(){try{localStorage.setItem(estKey(estMonth),JSON.stringify(estRows))}catch(e){};pushEstToServer(estMonth,estRows)}
+function estDirtySave(){clearTimeout(estSaveT);estSaveT=setTimeout(saveEstRows,800)}
+function pushEstToServer(mk,rows){if(!mk||!rows)return;
+  pushServer({action:'save',record:{id:'EST_'+mk,date:mk+'-01',place:'__EST__',donors:0,water:0,snack:0,rice:0,note:JSON.stringify(rows),createdAt:new Date().toISOString()}})}
+function loadEstFromServer(serverRecords){
+  var estRecs=serverRecords.filter(function(r){return r.place==='__EST__'&&String(r.id).indexOf('EST_')===0});
+  var serverMks={};
+  estRecs.forEach(function(r){
+    var mk=String(r.id).replace('EST_','');if(!mk)return;serverMks[mk]=1;
+    try{var rows=JSON.parse(r.note);if(Array.isArray(rows)&&rows.length){localStorage.setItem(estKey(mk),JSON.stringify(rows))}}catch(e){}});
+  syncLocalEstToServer(serverMks);
+  return serverRecords.filter(function(r){return r.place!=='__EST__'})}
+function syncLocalEstToServer(serverMks){
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('supplyEst_')===0){
+    var mk=k.replace('supplyEst_','');if(serverMks[mk])continue;
+    try{var rows=JSON.parse(localStorage.getItem(k));if(Array.isArray(rows)&&rows.length)pushEstToServer(mk,rows)}catch(e){}}}}
 function buildEstMonthOptions(){var sel=$('#estMonth');sel.innerHTML='';
   var mks={};records.forEach(function(r){var mk=monthKey(r.date);if(mk)mks[mk]=1});
   Object.keys(ROSTER_PLAN).forEach(function(d){var mk=monthKey(d);if(mk)mks[mk]=1});
@@ -871,7 +885,9 @@ function jsonp(url,cb){var s=document.createElement('script');var name='__cb'+Da
 function pullServer(){if(!API_URL)return;syncStatus('⏳ กำลังซิงค์กับ Google Sheet…');
   jsonp(API_URL,function(err,data){
     if(err||!data||!data.ok){syncStatus('⚠️ ยังไม่ได้ซิงค์ — ใช้ข้อมูลในเครื่องไปก่อน');return}
-    if(Array.isArray(data.records)){records=data.records.map(function(r){r.date=normDate(r.date);var dn=decNote(r.note);r.note=dn.note;r.extra=dn.extra;return r});sortRecords();saveRecords()}
+    if(Array.isArray(data.records)){var allRecs=data.records.map(function(r){r.date=normDate(r.date);return r});
+      var realRecs=loadEstFromServer(allRecs);
+      records=realRecs.map(function(r){var dn=decNote(r.note);r.note=dn.note;r.extra=dn.extra;return r});sortRecords();saveRecords()}
     if(Array.isArray(data.units)&&data.units.length)SERVER_UNITS=data.units;
     if(data.plan&&typeof data.plan==='object')ROSTER_PLAN=data.plan;
     try{localStorage.setItem('supplyServerCache',JSON.stringify({units:SERVER_UNITS,plan:ROSTER_PLAN}))}catch(e){}
