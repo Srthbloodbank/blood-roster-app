@@ -567,7 +567,7 @@ function buildMemo(){if(memoBuilt)return;var host=$('#memoHost');var cols=MEMO_C
 function updateMemoBody(){if(!memoBuilt)return;var bm=$('#m_bodymonth');if(bm&&!bm.value)bm.value=monthLabelTH(sumMonth)}
 function memoKey(){return 'supplyMemoRows_'+(sumMonth||'all')}
 function rowsFromRecords(){return filteredRecords().map(function(r){var w=num(r.water),s=num(r.snack),ri=num(r.rice),dn=num(r.donors);return {d:thDateTbl(r.date),place:r.place||'',water:w?thNum(w):'',snack:s?thNum(s):'',rice:ri?thNum(ri):'',donors:dn?thNum(dn):''}})}
-function loadMemoRows(){var saved=null;try{saved=JSON.parse(localStorage.getItem(memoKey())||'null')}catch(e){}memoRows=(saved&&saved.length!=null)?saved:rowsFromRecords()}
+function loadMemoRows(forceFromRecords){var saved=null;if(!forceFromRecords)try{saved=JSON.parse(localStorage.getItem(memoKey())||'null')}catch(e){}memoRows=(saved&&saved.length)?saved:rowsFromRecords()}
 function saveMemoRows(){try{localStorage.setItem(memoKey(),JSON.stringify(memoRows))}catch(e){}}
 function memoRowsDirtySave(){clearTimeout(memoSaveT);memoSaveT=setTimeout(saveMemoRows,500)}
 function renderMemoRows(){var tb=$('#m_rows');if(!tb)return;tb.innerHTML='';
@@ -887,7 +887,8 @@ function pullServer(){if(!API_URL)return;syncStatus('⏳ กำลังซิ�
     if(err||!data||!data.ok){syncStatus('⚠️ ยังไม่ได้ซิงค์ — ใช้ข้อมูลในเครื่องไปก่อน');return}
     if(Array.isArray(data.records)){var allRecs=data.records.map(function(r){r.date=normDate(r.date);return r});
       var realRecs=loadEstFromServer(allRecs);
-      records=realRecs.map(function(r){var dn=decNote(r.note);r.note=dn.note;r.extra=dn.extra;return r});sortRecords();saveRecords()}
+      records=realRecs.map(function(r){var dn=decNote(r.note);r.note=dn.note;r.extra=dn.extra;return r});sortRecords();saveRecords();
+      try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('supplyMemoRows_')===0)localStorage.removeItem(k)})}catch(e){}}
     if(Array.isArray(data.units)&&data.units.length)SERVER_UNITS=data.units;
     if(data.plan&&typeof data.plan==='object')ROSTER_PLAN=data.plan;
     try{localStorage.setItem('supplyServerCache',JSON.stringify({units:SERVER_UNITS,plan:ROSTER_PLAN}))}catch(e){}
