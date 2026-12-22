@@ -6,6 +6,7 @@
 <title>ลงทะเบียนรับเสื้อผู้บริจาคโลหิต</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👕</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;min-height:100vh}
@@ -206,26 +207,12 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
 </div>
 
 <script>
-// === CONFIG ===
-var API_URL = 'https://script.google.com/macros/s/AKfycbxuTrB4fRYOqE8SJZ-hn9uFDKCpG6obT6olGH5XNa9CaZ-BsEr3CLR9O2clyaSTJpyWDQ/exec';
+// === SUPABASE CONFIG ===
+var SUPABASE_URL = 'https://ggetillzewdnzkreggii.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdnZXRpbGx6ZXdkbnprcmVnZ2lpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxNDQzMDgsImV4cCI6MjEwOTcyMDMwOH0.LQK6UhSxh83U5g_cvCSWRgcUHjBQe91wBvc9hkzVSk8';
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 var selectedSize = '';
-
-// === API helpers ===
-function apiGet(action, params) {
-  var url = API_URL + '?api=1&action=' + action;
-  if (params) Object.keys(params).forEach(function(k) { url += '&' + k + '=' + encodeURIComponent(params[k]); });
-  return fetch(url, { redirect: 'follow' }).then(function(r) { return r.json(); });
-}
-
-function apiPost(body) {
-  return fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify(body),
-    redirect: 'follow'
-  }).then(function(r) { return r.json(); });
-}
 
 // === Tab switching ===
 function showTab(tab) {
@@ -244,28 +231,43 @@ function pickSize(el) {
 }
 
 // === Load stats ===
-function loadStats() {
-  apiGet('stats').then(function(r) {
-    document.getElementById('s-total').textContent = r.total || 0;
-    document.getElementById('s-confirmed').textContent = r.confirmed || 0;
-    document.getElementById('s-received').textContent = r.received || 0;
-  }).catch(function() {
+async function loadStats() {
+  try {
+    // Total donors
+    var { count: total } = await sb.from('donors').select('*', { count: 'exact', head: true });
+    // Confirmed (has location)
+    var { count: confirmed } = await sb.from('donors').select('*', { count: 'exact', head: true }).not('location', 'is', null).neq('location', '');
+    // Received
+    var { count: received } = await sb.from('donors').select('*', { count: 'exact', head: true }).eq('received', true);
+
+    document.getElementById('s-total').textContent = total || 0;
+    document.getElementById('s-confirmed').textContent = confirmed || 0;
+    document.getElementById('s-received').textContent = received || 0;
+  } catch(e) {
     document.getElementById('s-total').textContent = '?';
-  });
+  }
 }
 
 // === Check deadline ===
-function checkDeadline() {
-  var now = new Date();
-  var deadline = new Date(2026, 11, 31, 23, 59, 59);
-  if (now > deadline) {
-    document.getElementById('register-form').classList.add('hidden');
-    document.getElementById('register-locked').classList.remove('hidden');
+async function checkDeadline() {
+  try {
+    var { data } = await sb.from('admin_config').select('value').eq('key', 'deadline').single();
+    var deadline = data ? new Date(data.value) : new Date(2026, 11, 31, 23, 59, 59);
+    if (new Date() > deadline) {
+      document.getElementById('register-form').classList.add('hidden');
+      document.getElementById('register-locked').classList.remove('hidden');
+    }
+  } catch(e) {
+    // Fallback deadline
+    if (new Date() > new Date(2026, 11, 31, 23, 59, 59)) {
+      document.getElementById('register-form').classList.add('hidden');
+      document.getElementById('register-locked').classList.remove('hidden');
+    }
   }
 }
 
 // === Register ===
-function doRegister() {
+async function doRegister() {
   var name = document.getElementById('r-name').value.trim();
   var phone = document.getElementById('r-phone').value.trim();
   var donor = document.getElementById('r-donor').value.trim();
@@ -281,24 +283,32 @@ function doRegister() {
   btn.innerHTML = '<span class="loading"></span> กำลังลงทะเบียน...';
   errEl.innerHTML = '';
 
-  apiPost({
-    action: 'register',
-    data: { name: name, phone: phone, donorId: donor, size: selectedSize, pickupLocation: location }
-  }).then(function(r) {
+  try {
+    var { data, error } = await sb.from('new_registrations').insert({
+      name: name,
+      phone: phone,
+      donor_id: donor || null,
+      size: selectedSize,
+      location: location || null
+    }).select().single();
+
     btn.disabled = false;
     btn.textContent = 'ลงทะเบียน';
-    if (r.error) {
-      errEl.innerHTML = '<div class="error-msg">' + r.error + '</div>';
+
+    if (error) {
+      errEl.innerHTML = '<div class="error-msg">' + escHtml(error.message) + '</div>';
       return;
     }
+
     // Show success modal with QR
-    document.getElementById('modal-name').textContent = r.name;
+    document.getElementById('modal-name').textContent = name;
     var qrCanvas = document.getElementById('qr-canvas');
     qrCanvas.innerHTML = '';
-    var qrData = 'SHIRT:' + (r.name || name) + '|' + (r.donorId || donor) + '|' + (r.phone || phone);
+    var qrData = 'SHIRT:' + name + '|' + (donor || '-') + '|' + phone;
     new QRCode(qrCanvas, { text: qrData, width: 180, height: 180, colorDark: '#0d9488', colorLight: '#ffffff' });
     document.getElementById('success-modal').classList.add('show');
     loadStats();
+
     // Reset form
     document.getElementById('r-name').value = '';
     document.getElementById('r-phone').value = '';
@@ -306,60 +316,77 @@ function doRegister() {
     document.getElementById('r-location').value = '';
     selectedSize = '';
     document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); });
-  }).catch(function(e) {
+  } catch(e) {
     btn.disabled = false;
     btn.textContent = 'ลงทะเบียน';
     errEl.innerHTML = '<div class="error-msg">เกิดข้อผิดพลาด กรุณาลองใหม่</div>';
-  });
+  }
 }
 
 // === Search ===
-function doSearch() {
+async function doSearch() {
   var q = document.getElementById('search-input').value.trim();
   var box = document.getElementById('search-results');
   if (!q || q.length < 2) { box.innerHTML = '<div class="error-msg">กรุณาใส่อย่างน้อย 2 ตัวอักษร</div>'; return; }
 
   box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="loading"></span></div>';
 
-  apiGet('search', { q: q }).then(function(r) {
-    if (r.error) { box.innerHTML = '<div class="error-msg">' + r.error + '</div>'; return; }
-    if (!r.results || r.results.length === 0) {
+  try {
+    // Search by name, phone, or donor_id using ilike
+    var { data, error } = await sb.from('donors')
+      .select('id, name, phone, size, donor_id, received, location, receive_date')
+      .or('name.ilike.%' + q + '%,phone.ilike.%' + q + '%,donor_id.ilike.%' + q + '%')
+      .limit(20);
+
+    if (error) { box.innerHTML = '<div class="error-msg">' + escHtml(error.message) + '</div>'; return; }
+    if (!data || data.length === 0) {
       box.innerHTML = '<div class="result-card" style="text-align:center"><div style="font-size:2rem">😔</div><p>ไม่พบรายชื่อ</p></div>';
       return;
     }
+
     var html = '';
-    r.results.forEach(function(d, i) {
+    data.forEach(function(d, i) {
+      // Mask phone for PDPA
+      var maskedPhone = d.phone ? d.phone.substring(0, 3) + '****' + d.phone.substring(d.phone.length - 3) : '-';
       html += '<div class="result-card">';
       html += '<div class="name">' + escHtml(d.name) + '</div>';
-      html += '<div class="info">📱 ' + escHtml(d.phone) + ' &nbsp; 👕 ไซส์ ' + escHtml(d.size) + '</div>';
-      if (d.donorId) html += '<div class="info">🆔 ' + escHtml(d.donorId) + '</div>';
+      html += '<div class="info">📱 ' + escHtml(maskedPhone) + ' &nbsp; 👕 ไซส์ ' + escHtml(d.size || '-') + '</div>';
+      if (d.donor_id) html += '<div class="info">🆔 ' + escHtml(d.donor_id) + '</div>';
       if (d.received) {
         html += '<span class="badge badge-green">✅ รับเสื้อแล้ว</span>';
-        if (d.receiveDate) html += ' <span style="font-size:.8rem;color:#64748b">' + escHtml(d.receiveDate) + '</span>';
+        if (d.receive_date) html += ' <span style="font-size:.8rem;color:#64748b">' + formatDate(d.receive_date) + '</span>';
       } else {
-        if (d.pickupLocation) {
-          html += '<span class="badge badge-yellow">📍 ' + escHtml(d.pickupLocation) + '</span>';
+        if (d.location) {
+          html += '<span class="badge badge-yellow">📍 ' + escHtml(d.location) + '</span>';
         }
         html += '<div id="qr-search-' + i + '" class="qr-box" style="margin-top:.5rem"></div>';
       }
       html += '</div>';
     });
     box.innerHTML = html;
-    // Generate QR codes
-    r.results.forEach(function(d, i) {
+
+    // Generate QR codes for unreceived
+    data.forEach(function(d, i) {
       if (!d.received) {
         var el = document.getElementById('qr-search-' + i);
         if (el) {
-          new QRCode(el, { text: d.qrUrl || ('SHIRT:' + d.name), width: 160, height: 160, colorDark: '#0d9488', colorLight: '#ffffff' });
+          var qrData = 'SHIRT_DB:' + d.id;
+          new QRCode(el, { text: qrData, width: 160, height: 160, colorDark: '#0d9488', colorLight: '#ffffff' });
           var p = document.createElement('p');
           p.textContent = '📸 แคปหน้าจอเก็บไว้สำหรับรับเสื้อ';
           el.appendChild(p);
         }
       }
     });
-  }).catch(function() {
+  } catch(e) {
     box.innerHTML = '<div class="error-msg">เกิดข้อผิดพลาด กรุณาลองใหม่</div>';
-  });
+  }
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  var dt = new Date(d);
+  return dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function escHtml(s) {
