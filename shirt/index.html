@@ -7,86 +7,268 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👕</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;min-height:100vh}
-.hero{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;padding:2rem 1rem;text-align:center}
-.hero h1{font-size:1.5rem;margin-bottom:.3rem}
-.hero p{opacity:.9;font-size:.95rem}
-.container{max-width:600px;margin:0 auto;padding:1rem}
-.stats-row{display:flex;gap:.5rem;margin:1rem 0}
-.stat-card{flex:1;background:#fff;border-radius:12px;padding:.8rem;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.stat-card .num{font-size:1.6rem;font-weight:700;color:#0d9488}
-.stat-card .lbl{font-size:.75rem;color:#64748b;margin-top:.2rem}
-.card{background:#fff;border-radius:16px;padding:1.5rem;margin:1rem 0;box-shadow:0 2px 12px rgba(0,0,0,.08)}
-.card h2{font-size:1.1rem;color:#0d9488;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+body{font-family:'Sarabun','Prompt',sans-serif;background:#f0f9ff;color:#1e293b;min-height:100vh;overflow-x:hidden}
+
+/* === HERO === */
+.hero{
+  position:relative;
+  background:linear-gradient(135deg,#0d9488 0%,#0891b2 50%,#0284c7 100%);
+  color:#fff;padding:2.5rem 1rem 3rem;text-align:center;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle at 30% 70%,rgba(255,255,255,.08) 0%,transparent 50%),
+             radial-gradient(circle at 70% 30%,rgba(255,255,255,.06) 0%,transparent 50%);
+  animation:heroShimmer 8s ease-in-out infinite alternate;
+}
+@keyframes heroShimmer{from{transform:translate(0,0)}to{transform:translate(-3%,3%)}}
+
+/* Floating decoration */
+.hero-deco{position:absolute;opacity:.12;pointer-events:none}
+.hero-deco.d1{top:10%;left:5%;font-size:2.5rem;animation:float1 6s ease-in-out infinite}
+.hero-deco.d2{top:20%;right:8%;font-size:2rem;animation:float2 7s ease-in-out infinite}
+.hero-deco.d3{bottom:15%;left:12%;font-size:1.8rem;animation:float1 5s ease-in-out infinite .5s}
+.hero-deco.d4{bottom:10%;right:5%;font-size:2.2rem;animation:float2 6.5s ease-in-out infinite .3s}
+@keyframes float1{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-15px) rotate(5deg)}}
+@keyframes float2{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(-5deg)}}
+
+.hero-content{position:relative;z-index:1}
+.hero-icon{
+  width:80px;height:80px;margin:0 auto .8rem;
+  background:rgba(255,255,255,.18);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(10px);border:2px solid rgba(255,255,255,.25);
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.3)}50%{transform:scale(1.05);box-shadow:0 0 20px 5px rgba(255,255,255,.1)}}
+
+.hero h1{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.3rem;text-shadow:0 2px 10px rgba(0,0,0,.15)}
+.hero .subtitle{opacity:.92;font-size:.95rem;font-weight:300}
+.hero .org{font-size:.8rem;opacity:.7;margin-top:.3rem;font-weight:300}
+
+/* Wave divider */
+.wave-divider{position:relative;margin-top:-1px}
+.wave-divider svg{display:block;width:100%}
+
+/* === CONTAINER === */
+.container{max-width:600px;margin:0 auto;padding:0 1rem 2rem}
+
+/* === STATS === */
+.stats-row{display:flex;gap:.6rem;margin:-1.5rem 0 1rem;position:relative;z-index:2}
+.stat-card{
+  flex:1;background:#fff;border-radius:16px;padding:.8rem .5rem;text-align:center;
+  box-shadow:0 4px 20px rgba(0,0,0,.06);border:1px solid rgba(13,148,136,.08);
+  transition:transform .2s;
+}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-icon{font-size:1.3rem;margin-bottom:.2rem}
+.stat-card .num{font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,#0d9488,#0284c7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-card .lbl{font-size:.7rem;color:#94a3b8;margin-top:.1rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+
+/* === TAB BAR === */
+#tab-bar{display:flex;gap:.5rem;margin-bottom:1rem;background:#fff;border-radius:14px;padding:4px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+#tab-bar button{flex:1;padding:.65rem;border:none;border-radius:11px;background:transparent;cursor:pointer;font-weight:700;font-size:.85rem;transition:all .25s;color:#94a3b8;font-family:inherit}
+#tab-bar button.active{background:linear-gradient(135deg,#0d9488,#0891b2);color:#fff;box-shadow:0 4px 15px rgba(13,148,136,.3)}
+
+/* === CARD === */
+.card{
+  background:#fff;border-radius:20px;padding:1.5rem;margin:1rem 0;
+  box-shadow:0 4px 24px rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.04);
+  position:relative;overflow:hidden;
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#0d9488,#0891b2,#0284c7);opacity:0;transition:opacity .3s}
+.card:hover::before{opacity:1}
+.card h2{font-size:1.1rem;font-weight:700;color:#0f172a;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.card h2 .h2-icon{
+  width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;
+  background:linear-gradient(135deg,#f0fdfa,#e0f2fe);flex-shrink:0;
+}
+
+/* === FORM === */
 .form-group{margin-bottom:1rem}
-.form-group label{display:block;font-size:.85rem;font-weight:600;margin-bottom:.3rem;color:#334155}
-.form-group input,.form-group select{width:100%;padding:.7rem;border:2px solid #e2e8f0;border-radius:10px;font-size:1rem;transition:border-color .2s}
-.form-group input:focus,.form-group select:focus{outline:none;border-color:#0d9488}
+.form-group label{display:block;font-size:.85rem;font-weight:700;margin-bottom:.4rem;color:#334155}
+.form-group input,.form-group select{
+  width:100%;padding:.75rem 1rem;border:2px solid #e2e8f0;border-radius:12px;font-size:1rem;
+  transition:all .25s;background:#f8fafc;font-family:inherit;
+}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#0d9488;background:#fff;box-shadow:0 0 0 4px rgba(13,148,136,.1)}
+.form-group input::placeholder{color:#cbd5e1}
+
+/* Size grid */
 .size-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
-.size-btn{padding:.6rem;border:2px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .2s}
-.size-btn.active{border-color:#0d9488;background:#f0fdfa;color:#0d9488}
-.btn{width:100%;padding:.8rem;border:none;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s}
-.btn-primary{background:#0d9488;color:#fff}.btn-primary:hover{background:#0f766e}
+.size-btn{
+  padding:.65rem;border:2px solid #e2e8f0;border-radius:12px;background:#f8fafc;cursor:pointer;
+  font-size:.9rem;font-weight:700;transition:all .25s;font-family:inherit;color:#64748b;
+}
+.size-btn:hover{border-color:#0d9488;background:#f0fdfa}
+.size-btn.active{border-color:#0d9488;background:linear-gradient(135deg,#f0fdfa,#e0f2fe);color:#0d9488;box-shadow:0 2px 8px rgba(13,148,136,.15)}
+
+/* Buttons */
+.btn{width:100%;padding:.85rem;border:none;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .25s;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,#0d9488,#0891b2);color:#fff;box-shadow:0 4px 15px rgba(13,148,136,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(13,148,136,.4)}
+.btn-primary:active{transform:translateY(0)}
 .btn-secondary{background:#f1f5f9;color:#334155}.btn-secondary:hover{background:#e2e8f0}
-.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* Search */
 .search-box{display:flex;gap:.5rem;margin:1rem 0}
-.search-box input{flex:1;padding:.7rem;border:2px solid #e2e8f0;border-radius:10px;font-size:1rem}
-.search-box input:focus{outline:none;border-color:#0d9488}
-.search-box button{padding:.7rem 1.2rem;background:#0d9488;color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer}
-.result-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1rem;margin:.5rem 0}
+.search-box input{flex:1;padding:.75rem 1rem;border:2px solid #e2e8f0;border-radius:12px;font-size:1rem;background:#f8fafc;font-family:inherit}
+.search-box input:focus{outline:none;border-color:#0d9488;background:#fff;box-shadow:0 0 0 4px rgba(13,148,136,.1)}
+.search-box button{padding:.75rem 1.3rem;background:linear-gradient(135deg,#0d9488,#0891b2);color:#fff;border:none;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+
+/* Results */
+.result-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:1rem;margin:.5rem 0;transition:all .2s}
+.result-card:hover{border-color:#0d9488;box-shadow:0 2px 12px rgba(13,148,136,.08)}
 .result-card .name{font-size:1.1rem;font-weight:700;color:#0f172a}
 .result-card .info{font-size:.85rem;color:#64748b;margin:.3rem 0}
-.badge{display:inline-block;padding:.2rem .6rem;border-radius:20px;font-size:.75rem;font-weight:600}
+.badge{display:inline-block;padding:.25rem .7rem;border-radius:20px;font-size:.75rem;font-weight:700}
 .badge-green{background:#dcfce7;color:#166534}
 .badge-yellow{background:#fef9c3;color:#854d0e}
-.badge-blue{background:#dbeafe;color:#1e40af}
-.qr-box{text-align:center;margin:1rem 0;padding:1rem;background:#f0fdfa;border-radius:12px;border:2px dashed #0d9488}
-.qr-box p{font-size:.8rem;color:#0d9488;margin-top:.5rem}
-.timeline{padding:1rem 0}
-.timeline-item{display:flex;gap:1rem;padding:.8rem 0;border-left:3px solid #0d9488;margin-left:.5rem;padding-left:1rem;position:relative}
-.timeline-item::before{content:'';position:absolute;left:-7px;top:1rem;width:12px;height:12px;background:#0d9488;border-radius:50%;border:2px solid #fff}
+
+/* QR */
+.qr-box{text-align:center;margin:1rem 0;padding:1.2rem;background:linear-gradient(135deg,#f0fdfa,#e0f2fe);border-radius:16px;border:2px dashed #0d9488}
+.qr-box p{font-size:.8rem;color:#0d9488;margin-top:.5rem;font-weight:600}
+
+/* Timeline */
+.timeline{padding:.5rem 0}
+.timeline-item{display:flex;gap:1rem;padding:.8rem 0;border-left:3px solid transparent;border-image:linear-gradient(to bottom,#0d9488,#0284c7) 1;margin-left:.5rem;padding-left:1rem;position:relative}
+.timeline-item::before{
+  content:'';position:absolute;left:-8px;top:1rem;width:13px;height:13px;
+  background:linear-gradient(135deg,#0d9488,#0891b2);border-radius:50%;border:3px solid #fff;
+  box-shadow:0 2px 6px rgba(13,148,136,.3);
+}
 .timeline-item .step{font-weight:700;color:#0d9488;font-size:.85rem}
 .timeline-item .desc{font-size:.85rem;color:#64748b}
+
+/* FAQ */
 .faq-item{border-bottom:1px solid #f1f5f9;padding:.8rem 0}
-.faq-q{font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-.faq-a{display:none;padding:.5rem 0;font-size:.9rem;color:#64748b}
-.faq-item.open .faq-a{display:block}
-.pdpa{background:#fef3c7;border-radius:12px;padding:1rem;margin:1rem 0;font-size:.8rem;color:#92400e}
-.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.faq-q{font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#334155;transition:color .2s}
+.faq-q:hover{color:#0d9488}
+.faq-q span{transition:transform .3s;font-size:.8rem;color:#94a3b8}
+.faq-item.open .faq-q span{transform:rotate(90deg)}
+.faq-a{display:none;padding:.5rem 0;font-size:.9rem;color:#64748b;line-height:1.6}
+.faq-item.open .faq-a{display:block;animation:fadeSlide .3s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+/* PDPA */
+.pdpa{background:linear-gradient(135deg,#fef3c7,#fefce8);border-radius:16px;padding:1rem 1.2rem;margin:1rem 0;font-size:.8rem;color:#92400e;border:1px solid #fde68a;display:flex;gap:.6rem;align-items:flex-start}
+.pdpa-icon{font-size:1.2rem;flex-shrink:0;margin-top:-.1rem}
+
+/* Admin link */
+.admin-link{text-align:center;padding:2rem 0 1rem;font-size:.85rem}
+.admin-link a{color:#94a3b8;text-decoration:none;transition:color .2s;font-weight:600}
+.admin-link a:hover{color:#0d9488}
+
+/* Illustration banner */
+.illus-banner{
+  position:relative;background:linear-gradient(135deg,#f0fdfa,#e0f2fe);
+  border-radius:20px;padding:1.5rem;margin:1rem 0;text-align:center;
+  border:1px solid rgba(13,148,136,.1);overflow:hidden;
+}
+.illus-banner::after{
+  content:'';position:absolute;top:-30%;right:-20%;width:60%;height:160%;
+  background:radial-gradient(circle,rgba(13,148,136,.06) 0%,transparent 70%);pointer-events:none;
+}
+.illus-banner svg{position:relative;z-index:1}
+.illus-text{position:relative;z-index:1;margin-top:.8rem;font-size:.9rem;color:#0d9488;font-weight:600;line-height:1.5}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .modal-overlay.show{display:flex}
-.modal{background:#fff;border-radius:20px;padding:2rem;max-width:400px;width:90%;text-align:center;animation:popIn .3s}
+.modal{background:#fff;border-radius:24px;padding:2rem;max-width:400px;width:90%;text-align:center;animation:popIn .3s}
 @keyframes popIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
-.modal .icon{font-size:3rem;margin-bottom:.5rem}
-.admin-link{text-align:center;padding:2rem 0;font-size:.85rem}
-.admin-link a{color:#94a3b8;text-decoration:none}
+.modal .icon{font-size:3.5rem;margin-bottom:.5rem}
+
+/* Loading */
 .loading{display:inline-block;width:20px;height:20px;border:3px solid #e2e8f0;border-top-color:#0d9488;border-radius:50%;animation:spin .6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.error-msg{background:#fef2f2;color:#dc2626;padding:.8rem;border-radius:10px;margin:.5rem 0;font-size:.9rem;text-align:center}
-.poster-img{width:100%;border-radius:12px;margin:1rem 0}
-#tab-bar{display:flex;gap:.5rem;margin-bottom:1rem}
-#tab-bar button{flex:1;padding:.6rem;border:2px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;font-weight:600;font-size:.85rem;transition:all .2s}
-#tab-bar button.active{border-color:#0d9488;background:#f0fdfa;color:#0d9488}
+.error-msg{background:#fef2f2;color:#dc2626;padding:.8rem;border-radius:12px;margin:.5rem 0;font-size:.9rem;text-align:center;border:1px solid #fecaca}
+
+/* Footer */
+.footer{text-align:center;padding:1rem;color:#cbd5e1;font-size:.75rem}
+
 .hidden{display:none!important}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
+<!-- Hero -->
 <div class="hero">
-  <div style="font-size:2.5rem">👕</div>
-  <h1>ลงทะเบียนรับเสื้อผู้บริจาคโลหิต</h1>
-  <p>โครงการบริจาคโลหิตครบ 3 ครั้ง ประจำปี 2569</p>
-  <p style="font-size:.8rem;opacity:.7">งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</p>
+  <div class="hero-deco d1">🩸</div>
+  <div class="hero-deco d2">👕</div>
+  <div class="hero-deco d3">❤️</div>
+  <div class="hero-deco d4">🩸</div>
+  <div class="hero-content">
+    <div class="hero-icon">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <path d="M8 14C8 10 12 8 14 8H26C28 8 32 10 32 14V18L28 32H12L8 18V14Z" fill="rgba(255,255,255,.9)" stroke="white" stroke-width="1.5"/>
+        <path d="M14 8L16 14H24L26 8" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M20 20V28M16 24H24" stroke="#0d9488" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>ลงทะเบียนรับเสื้อผู้บริจาคโลหิต</h1>
+    <p class="subtitle">โครงการบริจาคโลหิตครบ 3 ครั้ง ประจำปี 2569</p>
+    <p class="org">งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</p>
+  </div>
+</div>
+
+<!-- Wave -->
+<div class="wave-divider">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" style="height:40px">
+    <path d="M0,0 C360,80 1080,0 1440,60 L1440,0 L0,0Z" fill="#0284c7"/>
+    <path d="M0,0 C480,70 960,10 1440,50 L1440,0 L0,0Z" fill="#0891b2" opacity=".5"/>
+    <path d="M0,0 C320,60 1120,20 1440,40 L1440,0 L0,0Z" fill="#f0f9ff"/>
+  </svg>
 </div>
 
 <div class="container">
   <!-- Stats -->
   <div class="stats-row">
-    <div class="stat-card"><div class="num" id="s-total">-</div><div class="lbl">ผู้มีสิทธิ์ทั้งหมด</div></div>
-    <div class="stat-card"><div class="num" id="s-confirmed">-</div><div class="lbl">ยืนยันแล้ว</div></div>
-    <div class="stat-card"><div class="num" id="s-received">-</div><div class="lbl">รับเสื้อแล้ว</div></div>
+    <div class="stat-card">
+      <div class="stat-icon">📋</div>
+      <div class="num" id="s-total">-</div>
+      <div class="lbl">ผู้มีสิทธิ์</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="num" id="s-confirmed">-</div>
+      <div class="lbl">ยืนยันแล้ว</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">👕</div>
+      <div class="num" id="s-received">-</div>
+      <div class="lbl">รับเสื้อแล้ว</div>
+    </div>
+  </div>
+
+  <!-- Illustration Banner -->
+  <div class="illus-banner">
+    <svg width="200" height="90" viewBox="0 0 200 90" fill="none">
+      <!-- Blood drop -->
+      <path d="M40 20C40 20 25 42 25 55C25 63.3 31.7 70 40 70C48.3 70 55 63.3 55 55C55 42 40 20 40 20Z" fill="#ef4444" opacity=".85"/>
+      <path d="M37 50C37 50 33 55 33 58C33 60.2 34.8 62 37 62C39.2 62 41 60.2 41 58C41 55 37 50 37 50Z" fill="white" opacity=".4"/>
+      <!-- T-shirt -->
+      <g transform="translate(80,10)">
+        <path d="M10 15C10 11 14 8 18 8H42C46 8 50 11 50 15V22L44 55H16L10 22V15Z" fill="#0d9488" opacity=".9"/>
+        <path d="M18 8L22 18H38L42 8" fill="#0f766e" opacity=".6"/>
+        <path d="M30 28V42M24 35H36" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <!-- Heart -->
+      <path d="M160 30C160 26 164 22 168 22C172 22 176 26 176 30C176 26 180 22 184 22C188 22 192 26 192 30C192 40 176 52 176 52C176 52 160 40 160 30Z" fill="#f43f5e" opacity=".8"/>
+      <!-- Plus signs -->
+      <g stroke="#0d9488" stroke-width="1.5" opacity=".3" stroke-linecap="round">
+        <path d="M12 10V16M9 13H15"/>
+        <path d="M150 12V18M147 15H153"/>
+        <path d="M180 65V71M177 68H183"/>
+        <path d="M70 75V81M67 78H73"/>
+      </g>
+    </svg>
+    <div class="illus-text">🩸 บริจาคโลหิตครบ 3 ครั้ง รับเสื้อฟรี!</div>
   </div>
 
   <!-- Tab bar -->
@@ -97,7 +279,7 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
 
   <!-- Register Tab -->
   <div id="tab-register" class="card">
-    <h2>📝 กรอกข้อมูลเพื่อลงทะเบียน</h2>
+    <h2><span class="h2-icon">📝</span> กรอกข้อมูลเพื่อลงทะเบียน</h2>
     <p style="font-size:.85rem;color:#64748b;margin-bottom:1rem">หมดเขต 31 ธันวาคม 2569</p>
     <div id="register-form">
       <div class="form-group">
@@ -136,18 +318,18 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
         </select>
       </div>
       <div id="register-error"></div>
-      <button class="btn btn-primary" id="btn-register" onclick="doRegister()">ลงทะเบียน</button>
+      <button class="btn btn-primary" id="btn-register" onclick="doRegister()">🎉 ลงทะเบียนรับเสื้อ</button>
     </div>
-    <div id="register-locked" class="hidden" style="text-align:center;padding:1rem">
-      <div style="font-size:3rem">🔒</div>
-      <p style="font-weight:700;margin:.5rem 0">หมดเขตลงทะเบียนแล้ว</p>
+    <div id="register-locked" class="hidden" style="text-align:center;padding:1.5rem">
+      <div style="font-size:3.5rem">🔒</div>
+      <p style="font-weight:800;margin:.5rem 0;font-size:1.1rem;color:#0f172a">หมดเขตลงทะเบียนแล้ว</p>
       <p style="font-size:.85rem;color:#64748b">ลงทะเบียนได้ถึง 31 ธันวาคม 2569</p>
     </div>
   </div>
 
   <!-- Search Tab -->
   <div id="tab-search" class="card hidden">
-    <h2>🔍 ตรวจสอบรายชื่อผู้มีสิทธิ์รับเสื้อ</h2>
+    <h2><span class="h2-icon">🔍</span> ตรวจสอบรายชื่อผู้มีสิทธิ์รับเสื้อ</h2>
     <p style="font-size:.85rem;color:#64748b;margin-bottom:1rem">เปิดให้ตรวจสอบ มกราคม 2570 เป็นต้นไป</p>
     <div class="search-box">
       <input type="text" id="search-input" placeholder="ชื่อ-นามสกุล / เบอร์โทร / Donor ID">
@@ -158,7 +340,7 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
 
   <!-- Timeline -->
   <div class="card">
-    <h2>📅 ขั้นตอนการรับเสื้อ</h2>
+    <h2><span class="h2-icon">📅</span> ขั้นตอนการรับเสื้อ</h2>
     <div class="timeline">
       <div class="timeline-item">
         <div><div class="step">ขั้นที่ 1 — ลงทะเบียน</div><div class="desc">กรอกข้อมูลลงทะเบียนภายใน 31 ธ.ค. 2569</div></div>
@@ -174,7 +356,7 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
 
   <!-- FAQ -->
   <div class="card">
-    <h2>❓ คำถามที่พบบ่อย</h2>
+    <h2><span class="h2-icon">❓</span> คำถามที่พบบ่อย</h2>
     <div class="faq-item" onclick="this.classList.toggle('open')">
       <div class="faq-q">ใครมีสิทธิ์รับเสื้อ? <span>▸</span></div>
       <div class="faq-a">ผู้บริจาคโลหิตที่บริจาคครบ 3 ครั้งในปี 2569</div>
@@ -185,25 +367,30 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
     </div>
     <div class="faq-item" onclick="this.classList.toggle('open')">
       <div class="faq-q">ให้คนอื่นรับแทนได้ไหม? <span>▸</span></div>
-      <div class="faq-a">ได้ โดยแคปหน้าจอ QR Code มาแสดง</div>
+      <div class="faq-a">ได้ โดยแคปหน้าจอ QR Code มาแสดงต่อเจ้าหน้าที่</div>
     </div>
   </div>
 
   <!-- PDPA -->
   <div class="pdpa">
-    🔒 <strong>PDPA</strong> — ข้อมูลของท่านถูกจัดเก็บตามพ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล ใช้สำหรับการจัดส่งเสื้อเท่านั้น
+    <span class="pdpa-icon">🔒</span>
+    <div><strong>PDPA</strong> — ข้อมูลของท่านถูกจัดเก็บตามพ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล ใช้สำหรับการจัดส่งเสื้อเท่านั้น</div>
   </div>
 
   <div class="admin-link">
     <a href="admin.html">🔐 เข้าสู่ระบบแอดมิน</a>
+  </div>
+
+  <div class="footer">
+    © 2569 งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี
   </div>
 </div>
 
 <!-- Success Modal -->
 <div class="modal-overlay" id="success-modal">
   <div class="modal">
-    <div class="icon">✅</div>
-    <h3 style="margin-bottom:.5rem">ลงทะเบียนสำเร็จ!</h3>
+    <div class="icon">🎉</div>
+    <h3 style="margin-bottom:.5rem;font-size:1.2rem">ลงทะเบียนสำเร็จ!</h3>
     <p id="modal-name" style="font-size:1.1rem;font-weight:700;color:#0d9488;margin-bottom:.5rem"></p>
     <div id="modal-qr" class="qr-box">
       <div id="qr-canvas"></div>
@@ -241,13 +428,9 @@ function pickSize(el) {
 // === Load stats ===
 async function loadStats() {
   try {
-    // Total donors
     var { count: total } = await sb.from('donors').select('*', { count: 'exact', head: true });
-    // Confirmed (has location)
     var { count: confirmed } = await sb.from('donors').select('*', { count: 'exact', head: true }).not('location', 'is', null).neq('location', '');
-    // Received
     var { count: received } = await sb.from('donors').select('*', { count: 'exact', head: true }).eq('received', true);
-
     document.getElementById('s-total').textContent = total || 0;
     document.getElementById('s-confirmed').textContent = confirmed || 0;
     document.getElementById('s-received').textContent = received || 0;
@@ -266,7 +449,6 @@ async function checkDeadline() {
       document.getElementById('register-locked').classList.remove('hidden');
     }
   } catch(e) {
-    // Fallback deadline
     if (new Date() > new Date(2026, 11, 31, 23, 59, 59)) {
       document.getElementById('register-form').classList.add('hidden');
       document.getElementById('register-locked').classList.remove('hidden');
@@ -302,14 +484,13 @@ async function doRegister() {
     }]);
 
     btn.disabled = false;
-    btn.textContent = 'ลงทะเบียน';
+    btn.textContent = '🎉 ลงทะเบียนรับเสื้อ';
 
     if (error) {
       errEl.innerHTML = '<div class="error-msg">' + escHtml(error.message) + '</div>';
       return;
     }
 
-    // Show success modal with QR
     document.getElementById('modal-name').textContent = name;
     var qrCanvas = document.getElementById('qr-canvas');
     qrCanvas.innerHTML = '';
@@ -318,7 +499,6 @@ async function doRegister() {
     document.getElementById('success-modal').classList.add('show');
     loadStats();
 
-    // Reset form
     document.getElementById('r-name').value = '';
     document.getElementById('r-phone').value = '';
     document.getElementById('r-donor').value = '';
@@ -327,7 +507,7 @@ async function doRegister() {
     document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); });
   } catch(e) {
     btn.disabled = false;
-    btn.textContent = 'ลงทะเบียน';
+    btn.textContent = '🎉 ลงทะเบียนรับเสื้อ';
     errEl.innerHTML = '<div class="error-msg">เกิดข้อผิดพลาด กรุณาลองใหม่</div>';
   }
 }
@@ -341,7 +521,6 @@ async function doSearch() {
   box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="loading"></span></div>';
 
   try {
-    // Search by name, phone, or donor_id using ilike
     var { data, error } = await sb.from('donors')
       .select('id, name, phone, size, donor_id, received, location, receive_date')
       .or('name.ilike.%' + q + '%,phone.ilike.%' + q + '%,donor_id.ilike.%' + q + '%')
@@ -349,13 +528,12 @@ async function doSearch() {
 
     if (error) { box.innerHTML = '<div class="error-msg">' + escHtml(error.message) + '</div>'; return; }
     if (!data || data.length === 0) {
-      box.innerHTML = '<div class="result-card" style="text-align:center"><div style="font-size:2rem">😔</div><p>ไม่พบรายชื่อ</p></div>';
+      box.innerHTML = '<div class="result-card" style="text-align:center"><div style="font-size:2.5rem">😔</div><p style="margin-top:.5rem;font-weight:600;color:#64748b">ไม่พบรายชื่อ</p></div>';
       return;
     }
 
     var html = '';
     data.forEach(function(d, i) {
-      // Mask phone for PDPA
       var maskedPhone = d.phone ? d.phone.substring(0, 3) + '****' + d.phone.substring(d.phone.length - 3) : '-';
       html += '<div class="result-card">';
       html += '<div class="name">' + escHtml(d.name) + '</div>';
@@ -365,16 +543,13 @@ async function doSearch() {
         html += '<span class="badge badge-green">✅ รับเสื้อแล้ว</span>';
         if (d.receive_date) html += ' <span style="font-size:.8rem;color:#64748b">' + formatDate(d.receive_date) + '</span>';
       } else {
-        if (d.location) {
-          html += '<span class="badge badge-yellow">📍 ' + escHtml(d.location) + '</span>';
-        }
+        if (d.location) html += '<span class="badge badge-yellow">📍 ' + escHtml(d.location) + '</span>';
         html += '<div id="qr-search-' + i + '" class="qr-box" style="margin-top:.5rem"></div>';
       }
       html += '</div>';
     });
     box.innerHTML = html;
 
-    // Generate QR codes for unreceived
     data.forEach(function(d, i) {
       if (!d.received) {
         var el = document.getElementById('qr-search-' + i);
@@ -411,8 +586,6 @@ function closeModal() {
 // === INIT ===
 loadStats();
 checkDeadline();
-
-// Enter key
 document.getElementById('search-input').addEventListener('keypress', function(e) { if (e.key === 'Enter') doSearch(); });
 </script>
 </body>
