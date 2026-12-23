@@ -116,13 +116,9 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
     <div id="tab-scan" class="card">
       <h2>📷 สแกน QR Code รับเสื้อ</h2>
       <div id="qr-reader"></div>
-      <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="startScan()" id="btn-start-scan" style="flex:1;min-width:120px">เปิดกล้อง</button>
-        <button class="btn btn-secondary hidden" onclick="stopScan()" id="btn-stop-scan" style="flex:1;min-width:120px">ปิดกล้อง</button>
-        <label class="btn btn-secondary" style="flex:1;min-width:120px;text-align:center;cursor:pointer;margin:0">
-          📸 ถ่ายรูป QR
-          <input type="file" accept="image/*" capture="environment" onchange="scanFromPhoto(this)" style="display:none">
-        </label>
+      <div style="display:flex;gap:.5rem;margin-top:1rem">
+        <button class="btn btn-primary" onclick="startScan()" id="btn-start-scan">เปิดกล้อง</button>
+        <button class="btn btn-secondary hidden" onclick="stopScan()" id="btn-stop-scan">ปิดกล้อง</button>
       </div>
       <div id="qr-result"></div>
     </div>
@@ -245,68 +241,6 @@ function switchTab(tab) {
   btns.forEach(function(b, i) { b.classList.toggle('active', tabs[i] === tab); });
   if (tab === 'stats') loadAdminStats();
   if (tab !== 'scan') stopScan();
-}
-
-// === Scan from Photo (fallback for PWA / in-app browsers) ===
-function scanFromPhoto(input) {
-  if (!input.files || !input.files[0]) return;
-  var file = input.files[0];
-  var box = document.getElementById('qr-result');
-  box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="loading"></span> กำลังอ่าน QR จากรูป...</div>';
-
-  var done = false;
-  var timer = setTimeout(function() {
-    if (!done) {
-      done = true;
-      box.innerHTML = '<div class="error-msg">❌ ไม่พบ QR Code ในรูปนี้<br><span style="font-size:.8rem">ลองถ่ายใหม่ให้ QR Code เห็นชัด เต็มจอ</span></div>';
-    }
-  }, 10000);
-
-  // ใช้ FileReader + Image + Canvas เพื่อถอดรหัส QR (เข้ากันได้ทุกเบราว์เซอร์)
-  var reader = new FileReader();
-  reader.onload = function(e) {
-    var img = new Image();
-    img.onload = function() {
-      try {
-        // สร้าง hidden div สำหรับ scan
-        var tempDiv = document.getElementById('qr-photo-temp');
-        if (!tempDiv) {
-          tempDiv = document.createElement('div');
-          tempDiv.id = 'qr-photo-temp';
-          tempDiv.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:300px;height:300px';
-          document.body.appendChild(tempDiv);
-        }
-        tempDiv.innerHTML = '';
-        var photoScanner = new Html5Qrcode('qr-photo-temp');
-        photoScanner.scanFile(file, false)
-          .then(function(decoded) {
-            if (!done) { done = true; clearTimeout(timer); processQr(decoded); }
-            photoScanner.clear();
-          })
-          .catch(function(err) {
-            if (!done) {
-              done = true; clearTimeout(timer);
-              box.innerHTML = '<div class="error-msg">❌ ไม่พบ QR Code ในรูปนี้<br><span style="font-size:.8rem">ลองถ่ายใหม่ให้ QR Code เห็นชัด เต็มจอ</span></div>';
-            }
-            photoScanner.clear();
-          });
-      } catch(ex) {
-        if (!done) {
-          done = true; clearTimeout(timer);
-          box.innerHTML = '<div class="error-msg">❌ เกิดข้อผิดพลาด: ' + escHtml(ex) + '</div>';
-        }
-      }
-    };
-    img.src = e.target.result;
-  };
-  reader.onerror = function() {
-    if (!done) {
-      done = true; clearTimeout(timer);
-      box.innerHTML = '<div class="error-msg">❌ ไม่สามารถอ่านไฟล์รูปได้</div>';
-    }
-  };
-  reader.readAsDataURL(file);
-  input.value = '';
 }
 
 // === QR Scanner ===
