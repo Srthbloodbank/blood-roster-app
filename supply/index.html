@@ -179,7 +179,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
 .foodform .fline{margin:0}
 .foodform .fin{border:0;background:transparent;color:#000;font:inherit;padding:0;border-radius:0;text-align:center;vertical-align:baseline}
 .foodform .fin:focus-visible{outline:none;background:#fff0f2;border-radius:2px}
-.foodform .fd{letter-spacing:2.5px;color:#000}
+.foodform .fd{color:#000}
 .foodform .mtbl{width:100%;border-collapse:collapse;margin:2px 0}
 .foodform .mtbl td{padding:0 2px;vertical-align:baseline;white-space:nowrap}
 .foodform .mtbl td:first-child{width:190px}
@@ -302,7 +302,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="hint" style="margin-top:10px">แตะที่ช่องเพื่อแก้ไข · กด "ดึงจากเวรแพทย์" เพื่อดึงข้อมูลรายหน่วยจาก Google Sheet</div>
   </section>
 
-  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v39</div></div>
+  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v40</div></div>
   <div id="updateBar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--ok);color:#fff;text-align:center;padding:14px 16px;font-weight:700;cursor:pointer;box-shadow:0 -2px 12px rgba(0,0,0,.2)" onclick="location.reload()">🔄 มีเวอร์ชันใหม่! แตะเพื่ออัปเดต</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -782,7 +782,7 @@ function renderFoodSheets(){var host=$('#foodSheets');if(!host)return;
     var signer=cfg.signer||'',pos=cfg.position||'';
     var sid='fs_'+i+'_';
     html+='<div class="card pad" style="margin-top:14px;border-left:4px solid var(--acc)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="background:var(--acc);color:#fff;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">'+thNum(i+1)+'</span><b>'+day+' '+d+' '+mi+' — '+esc(r.place)+'</b></div>';
-    function fd(n){var s='';for(var j=0;j<n;j++)s+='.';return '<span class="fd">'+s+'</span>'}
+    function fd(n){var s='';for(var j=0;j<n;j++)s+='..';return '<span class="fd">'+s+'</span>'}
     var snkOn=num(r.snack)>0,riceOn=num(r.rice)>0;
     function mealRow(mi,label,on,qtyV,timeV,extra){
       return '<tr><td><span class="mchk" data-mi="'+mi+'" data-si="'+i+'">'+(on?'( / )':'( )')+'</span> '+label+'</td>'+
@@ -837,28 +837,31 @@ function foodAllWordHTML(){
   var pages=[];
   foodSheetData.forEach(function(r,i){
     var v=function(f){return esc(foodGetSheetVal(i,f))};
-    var chkEl=document.querySelectorAll('#foodPage_'+i+' .chk');
-    var chks={};chkEl.forEach(function(c,ci){var meals=['breakfast','snack_am','lunch','snack_pm','dinner'];if(meals[ci])chks[meals[ci]]=c.classList.contains('on')});
-    var mk=function(on){return on?'(✓)':'(  )'};
+    var chkEl=document.querySelectorAll('#foodPage_'+i+' .mchk');
+    var chks={};chkEl.forEach(function(c,ci){var meals=['breakfast','snack_am','lunch','snack_pm','dinner'];if(meals[ci])chks[meals[ci]]=c.textContent.indexOf('/')>=0});
+    var mk=function(on){return on?'( / )':'(  )'};
+    var wd='....................',wdd='........................................';
     pages.push(
       '<p class="t">บันทึกการเบิกอาหารของฝ่ายโภชนาการ</p>'+
-      '<p style="text-align:right">วันที่ '+v('day')+' เดือน '+v('mon')+' พ.ศ. '+v('yr')+'</p>'+
-      '<p class="ind">ข้าพเจ้า '+v('name')+' ตำแหน่ง '+v('pos')+'</p>'+
-      '<p>มีความประสงค์จะออกหน่วยรับบริจาคโลหิต ในวันที่ '+v('oday')+' เดือน '+v('omon')+' พ.ศ. '+v('oyr')+'</p>'+
-      '<p>ถึงวันที่ '+v('eday')+' เดือน '+v('emon')+' พ.ศ. '+v('eyr')+' ระหว่างเวลา '+v('tstart')+' ถึงเวลา '+v('tend')+'</p>'+
-      '<p>จำนวนที่บริจาคโลหิต '+v('donors')+' คน ณ '+v('place')+'</p>'+
-      '<p>'+mk(chks.breakfast)+' อาหารเช้า จำนวน '+v('m1qty')+' คน เวลา '+v('m1time')+'</p>'+
-      '<p>'+mk(chks.snack_am)+' อาหารว่างเช้า จำนวน '+v('m2qty')+' คน เวลา '+v('m2time')+' (ขอน้ำหวาน '+v('m2drink')+')</p>'+
-      '<p>'+mk(chks.lunch)+' อาหารกลางวัน จำนวน '+v('m3qty')+' คน เวลา '+v('m3time')+'</p>'+
-      '<p>'+mk(chks.snack_pm)+' อาหารว่างบ่าย จำนวน '+v('m4qty')+' คน เวลา '+v('m4time')+'</p>'+
-      '<p>'+mk(chks.dinner)+' อาหารเย็น จำนวน '+v('m5qty')+' คน เวลา '+v('m5time')+'</p>'+
+      '<p style="text-align:right">วันที่ '+wd+v('day')+wd+'เดือน'+wd+v('mon')+wd+'พ.ศ.'+wd+v('yr')+'</p>'+
+      '<p class="ind">ข้าพเจ้า '+wd+v('name')+wd+'ตำแหน่ง'+wd+'</p>'+
+      '<p class="ind" style="text-indent:2cm">'+v('pos')+wd+'</p>'+
+      '<p>มีความประสงค์จะ ออกหน่วยรับบริจาคโลหิต ในวันที่'+wd+v('oday')+wd+'เดือน'+wd+v('omon')+wd+'พ.ศ.'+wd+v('oyr')+'</p>'+
+      '<p>ถึงวันที่'+wd+' เดือน'+wdd+'พ.ศ.'+wd+v('eyr')+' ระหว่าง</p>'+
+      '<p>เวลา'+wdd+'ถึงเวลา'+wd+'</p>'+
+      '<p>จำนวนที่บริจาคโลหิต'+wd+v('donors')+wd+'คน ณ'+wd+v('place')+wd+'</p>'+
+      '<table style="width:100%;border-collapse:collapse"><tr><td style="width:180px">'+mk(chks.breakfast)+' อาหารเช้า</td><td style="width:230px">จำนวน'+wd+v('m1qty')+wd+'คน</td><td>เวลา'+wdd+'</td></tr>'+
+      '<tr><td>'+mk(chks.snack_am)+' อาหารว่างเช้า</td><td>จำนวน'+wd+v('m2qty')+wd+'คน</td><td>เวลา'+wd+v('m2time')+wd+' (ขอน้ำหวาน '+v('m2drink')+')</td></tr>'+
+      '<tr><td>'+mk(chks.lunch)+' อาหารกลางวัน</td><td>จำนวน'+wd+v('m3qty')+wd+'คน</td><td>เวลา'+wdd+'</td></tr>'+
+      '<tr><td>'+mk(chks.snack_pm)+' อาหารว่างบ่าย</td><td>จำนวน'+wdd+'คน</td><td>เวลา'+wdd+'</td></tr>'+
+      '<tr><td>'+mk(chks.dinner)+' อาหารเย็น</td><td>จำนวน'+wdd+'คน</td><td>เวลา'+wdd+'</td></tr></table>'+
       '<p class="ind" style="margin-top:14pt">จึงเรียนมาเพื่อโปรดพิจารณา</p>'+
-      '<p class="ct" style="margin-top:30pt">ลงชื่อ ............................................ ผู้ขอเบิก</p>'+
-      '<p class="ct">( '+v('signer')+' )</p>'+
-      '<p class="ct" style="margin-top:30pt"><b>ความคิดเห็นผู้อำนวยการ</b></p><p class="ct">..…………………………….</p><p class="ct">..…………………………….</p>'+
-      '<p class="ct" style="margin-top:14pt">ลงชื่อ ............................................ ผู้อนุมัติ</p><p class="ct">ผู้อำนวยการ</p>'+
-      '<p style="margin-top:20pt"><b>โภชนากรผู้รับใบเบิก</b></p><p>ลงชื่อ .....................................................</p>'+
-      '<p>วันที่ '+v('nday')+' เดือน '+v('nmon')+' พ.ศ. '+v('nyr')+'</p>'+
+      '<p style="text-align:right;margin-top:30pt">ลงชื่อ '+wdd+wdd+' ผู้ขอเบิก</p>'+
+      '<p style="text-align:right">( '+v('signer')+' )</p>'+
+      '<p style="text-align:right;margin-top:30pt"><b>ความคิดเห็นผู้อำนวยการ</b></p><p style="text-align:right">'+wdd+'</p><p style="text-align:right">'+wdd+'</p>'+
+      '<p style="text-align:right;margin-top:14pt">ลงชื่อ '+wdd+wdd+' ผู้อนุมัติ</p><p style="text-align:right">ผู้อำนวยการ</p>'+
+      '<p style="margin-top:20pt"><b>โภชนากรผู้รับใบเบิก</b></p><p>ลงชื่อ'+wdd+wdd+wdd+'</p>'+
+      '<p>วันที่'+wd+'เดือน'+wdd+'พ.ศ.'+wd+v('nyr')+'</p>'+
       '<p style="margin-top:10pt"><u><b>หมายเหตุ</b></u> : อาหารว่าง = ขนม + เครื่องดื่ม</p>')});
   return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">'+
     '<style>@page{size:A4;margin:1.3cm 1.6cm} body,p,td,th,span{font-family:"TH SarabunPSK","TH Sarabun New","Sarabun",sans-serif;font-size:16pt} p{margin:3pt 0} .ct{text-align:center} .b{font-weight:bold} .t{text-align:center;font-weight:bold;font-size:20pt;margin:6pt 0 10pt} .ind{text-indent:1.3cm} .pb{page-break-before:always}</style></head><body>'+
