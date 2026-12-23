@@ -260,11 +260,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--gr
         <select id="r-location" onchange="toggleUnitName()">
           <option value="">-- เลือกสถานที่ --</option>
           <option value="ธนาคารเลือด รพ.สุราษฎร์ธานี">ธนาคารเลือด รพ.สุราษฎร์ธานี</option>
-          <option value="หน่วยเคลื่อนที่ที่ 1">หน่วยเคลื่อนที่ที่ 1</option>
-          <option value="หน่วยเคลื่อนที่ที่ 2">หน่วยเคลื่อนที่ที่ 2</option>
-          <option value="หน่วยเคลื่อนที่ที่ 3">หน่วยเคลื่อนที่ที่ 3</option>
-          <option value="หน่วยเคลื่อนที่ที่ 4">หน่วยเคลื่อนที่ที่ 4</option>
-          <option value="หน่วยเคลื่อนที่ที่ 5">หน่วยเคลื่อนที่ที่ 5</option>
+          <option value="หน่วยเคลื่อนที่">หน่วยเคลื่อนที่</option>
         </select>
       </div>
       <div class="field hidden" id="unit-name-field">
@@ -387,7 +383,7 @@ function pickSize(el) {
 function toggleUnitName() {
   var loc = document.getElementById('r-location').value;
   var field = document.getElementById('unit-name-field');
-  if (loc.startsWith('หน่วยเคลื่อนที่')) {
+  if (loc === 'หน่วยเคลื่อนที่') {
     field.classList.remove('hidden');
   } else {
     field.classList.add('hidden');
@@ -437,8 +433,8 @@ async function doRegister() {
   if (!phone) { errEl.innerHTML = '<div class="err">กรุณากรอกเบอร์โทร</div>'; return; }
   if (!selectedSize) { errEl.innerHTML = '<div class="err">กรุณาเลือกไซส์เสื้อ</div>'; return; }
   if (!locationSel) { errEl.innerHTML = '<div class="err">กรุณาเลือกสถานที่รับเสื้อ</div>'; return; }
-  if (locationSel.startsWith('หน่วยเคลื่อนที่') && !unitName) { errEl.innerHTML = '<div class="err">กรุณาใส่ชื่อสถานที่/หน่วย</div>'; return; }
-  var location = unitName ? locationSel + ' (' + unitName + ')' : locationSel;
+  if (locationSel === 'หน่วยเคลื่อนที่' && !unitName) { errEl.innerHTML = '<div class="err">กรุณาใส่ชื่อสถานที่/หน่วย</div>'; return; }
+  var location = (locationSel === 'หน่วยเคลื่อนที่' && unitName) ? 'หน่วยเคลื่อนที่ (' + unitName + ')' : locationSel;
 
   var btn = document.getElementById('btn-register');
   btn.disabled = true;
@@ -446,16 +442,20 @@ async function doRegister() {
   errEl.innerHTML = '';
 
   try {
-    var { error } = await sb.from('new_registrations').insert([{
+    var insertData = {
       name: name, phone: phone, donor_id: donor || null,
       size: selectedSize, location: location
-    }]);
+    };
+    console.log('Inserting:', JSON.stringify(insertData));
+    var result = await sb.from('new_registrations').insert([insertData]);
+    console.log('Result:', JSON.stringify(result));
 
     btn.disabled = false;
     btn.textContent = 'ลงทะเบียนรับเสื้อ';
 
-    if (error) {
-      errEl.innerHTML = '<div class="err">' + escHtml(error.message) + '</div>';
+    if (result.error) {
+      console.error('Insert error:', result.error);
+      errEl.innerHTML = '<div class="err">ข้อผิดพลาด: ' + escHtml(result.error.message || 'ไม่สามารถบันทึกได้') + '</div>';
       return;
     }
 
