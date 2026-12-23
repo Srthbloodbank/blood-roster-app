@@ -506,25 +506,45 @@ async function doSearch() {
   box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="spin"></span></div>';
 
   try {
-    var { data, error } = await sb.from('donors')
-      .select('id, name, phone, size, donor_id, received, location, receive_date')
-      .or('name.ilike.%' + q + '%,phone.ilike.%' + q + '%,donor_id.ilike.%' + q + '%')
-      .limit(20);
+    // ค้นจากทั้ง 2 ตาราง: donors (ข้อมูลเดิม) + new_registrations (ลงทะเบียนใหม่)
+    var [res1, res2] = await Promise.all([
+      sb.from('donors')
+        .select('id, name, phone, size, donor_id, received, location, receive_date')
+        .or('name.ilike.%' + q + '%,phone.ilike.%' + q + '%,donor_id.ilike.%' + q + '%')
+        .limit(20),
+      sb.from('new_registrations')
+        .select('id, name, phone, size, donor_id, location, registered_at')
+        .or('name.ilike.%' + q + '%,phone.ilike.%' + q + '%,donor_id.ilike.%' + q + '%')
+        .limit(20)
+    ]);
 
-    if (error) { box.innerHTML = '<div class="err">' + escHtml(error.message) + '</div>'; return; }
-    if (!data || data.length === 0) {
+    var allData = [];
+    // ข้อมูลจาก donors (เดิม)
+    if (res1.data) {
+      res1.data.forEach(function(d) { d._src = 'donors'; allData.push(d); });
+    }
+    // ข้อมูลจาก new_registrations (ลงทะเบียนใหม่)
+    if (res2.data) {
+      res2.data.forEach(function(d) { d._src = 'new_reg'; d.received = false; allData.push(d); });
+    }
+
+    if (allData.length === 0) {
       box.innerHTML = '<div class="result" style="text-align:center"><div style="font-size:2rem;margin-bottom:.3rem">😔</div><p style="font-weight:600;color:var(--gray-500)">ไม่พบรายชื่อ</p></div>';
       return;
     }
 
     var html = '';
-    data.forEach(function(d, i) {
+    allData.forEach(function(d, i) {
       var mp = d.phone ? d.phone.substring(0, 3) + '****' + d.phone.substring(d.phone.length - 3) : '-';
       html += '<div class="result">';
       html += '<div class="name">' + escHtml(d.name) + '</div>';
       html += '<div class="meta"><span>📱 ' + escHtml(mp) + '</span><span>👕 ไซส์ ' + escHtml(d.size || '-') + '</span></div>';
       if (d.donor_id) html += '<div class="meta"><span>🆔 ' + escHtml(d.donor_id) + '</span></div>';
-      if (d.received) {
+      if (d._src === 'new_reg') {
+        html += '<span class="tag" style="background:#dbeafe;color:#1d4ed8">🆕 ลงทะเบียนใหม่</span>';
+        if (d.location) html += ' <span class="tag tag-amber">📍 ' + escHtml(d.location) + '</span>';
+        html += '<div id="qr-s-' + i + '" class="qr-area" style="margin-top:.5rem"></div>';
+      } else if (d.received) {
         html += '<span class="tag tag-green">✅ รับเสื้อแล้ว</span>';
         if (d.receive_date) html += ' <span style="font-size:.75rem;color:var(--gray-400)">' + fmtDate(d.receive_date) + '</span>';
       } else {
@@ -535,14 +555,21 @@ async function doSearch() {
     });
     box.innerHTML = html;
 
-    data.forEach(function(d, i) {
+    allData.forEach(function(d, i) {
       if (!d.received) {
         var el = document.getElementById('qr-s-' + i);
         if (el) {
-          new QRCode(el, { text: 'SHIRT_DB:' + d.id, width: 160, height: 160, colorDark: '#0d9488', colorLight: '#ffffff' });
-          var p = document.createElement('p');
-          p.textContent = '📸 แคปหน้าจอเก็บไว้สำหรับรับเสื้อ';
-          el.appendChild(p);
+          var qrText = d._src === 'new_reg'
+            ? 'SHIRT:' + d.name + '|' + (d.donor_id || '-') + '|' + d.phone
+            : 'SHIRT_DB:' + d.id;
+          try {
+            new QRCode(el, { text: qrText, width: 160, height: 160, colorDark: '#0d9488', colorLight: '#ffffff' });
+            var p = document.createElement('p');
+            p.textContent = '📸 แคปหน้าจอเก็บไว้สำหรับรับเสื้อ';
+            el.appendChild(p);
+          } catch(qrErr) {
+            el.innerHTML = '<div style="padding:.5rem;background:#f0fdfa;border-radius:8px;text-align:center;font-size:.8rem;color:#0f766e">✅ มีสิทธิ์รับเสื้อ</div>';
+          }
         }
       }
     });
