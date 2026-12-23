@@ -303,7 +303,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="hint" style="margin-top:10px">แตะที่ช่องเพื่อแก้ไข · กด "ดึงจากเวรแพทย์" เพื่อดึงข้อมูลรายหน่วยจาก Google Sheet</div>
   </section>
 
-  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v42</div></div>
+  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v43</div></div>
   <div id="updateBar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--ok);color:#fff;text-align:center;padding:14px 16px;font-weight:700;cursor:pointer;box-shadow:0 -2px 12px rgba(0,0,0,.2)" onclick="location.reload()">🔄 มีเวอร์ชันใหม่! แตะเพื่ออัปเดต</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -787,9 +787,8 @@ function renderFoodSheets(){var host=$('#foodSheets');if(!host)return;
     var snkOn=num(r.snack)>0,riceOn=num(r.rice)>0;
     function mealRow(mi,label,on,qtyV,timeV,extra){
       return '<tr><td><span class="mchk" data-mi="'+mi+'" data-si="'+i+'">'+(on?'( / )':'( )')+'</span> '+label+'</td>'+
-        (on?'<td>จำนวน'+fd(14)+'<input class="fin" data-si="'+i+'" data-sf="m'+mi+'qty" value="'+(qtyV||'')+'" style="width:30px">'+fd(6)+'คน</td>'+
-        '<td>เวลา'+fd(14)+'<input class="fin" data-si="'+i+'" data-sf="m'+mi+'time" value="'+(timeV||'')+'" style="width:50px">'+fd(6)+(extra||'')+'</td>'
-        :'<td></td><td></td>')+'</tr>'}
+        '<td>จำนวน'+fd(14)+'<input class="fin" data-si="'+i+'" data-sf="m'+mi+'qty" value="'+(qtyV||'')+'" style="width:30px">'+fd(6)+'คน</td>'+
+        '<td>เวลา'+fd(14)+'<input class="fin" data-si="'+i+'" data-sf="m'+mi+'time" value="'+(timeV||'')+'" style="width:50px">'+fd(6)+(extra||'')+'</td></tr>'}
     html+='<div class="memoscroll"><div class="foodform" id="foodPage_'+i+'">'+
       '<div class="ft">บันทึกการเบิกอาหารของฝ่ายโภชนาการ</div>'+
       '<div class="fline" style="text-align:right">วันที่ '+fd(5)+'<input class="fin" data-si="'+i+'" data-sf="day" value="'+d+'" style="width:22px">'+fd(5)+'เดือน'+fd(5)+'<input class="fin" data-si="'+i+'" data-sf="mon" value="'+mi+'" style="width:65px">'+fd(5)+'พ.ศ.'+fd(5)+'<input class="fin" data-si="'+i+'" data-sf="yr" value="'+y+'" style="width:40px"></div>'+
@@ -850,12 +849,11 @@ function foodAllWordHTML(){
       '<p>ถึงวันที่'+wd+' เดือน'+wdd+'พ.ศ.'+wd+v('eyr')+' ระหว่าง</p>'+
       '<p>เวลา'+wdd+'ถึงเวลา'+wd+'</p>'+
       '<p>จำนวนที่บริจาคโลหิต'+wd+v('donors')+wd+'คน ณ'+wd+v('place')+wd+'</p>'+
-      '<table style="width:100%;border-collapse:collapse">'+
-      '<tr><td style="width:180px">'+mk(chks.breakfast)+' อาหารเช้า</td>'+(chks.breakfast?'<td style="width:230px">จำนวน'+wd+v('m1qty')+wd+'คน</td><td>เวลา'+wdd+'</td>':'<td></td><td></td>')+'</tr>'+
-      '<tr><td>'+mk(chks.snack_am)+' อาหารว่างเช้า</td>'+(chks.snack_am?'<td>จำนวน'+wd+v('m2qty')+wd+'คน</td><td>เวลา'+wd+v('m2time')+wd+' (ขอน้ำหวาน '+v('m2drink')+')</td>':'<td></td><td></td>')+'</tr>'+
-      '<tr><td>'+mk(chks.lunch)+' อาหารกลางวัน</td>'+(chks.lunch?'<td>จำนวน'+wd+v('m3qty')+wd+'คน</td><td>เวลา'+wdd+'</td>':'<td></td><td></td>')+'</tr>'+
-      '<tr><td>'+mk(chks.snack_pm)+' อาหารว่างบ่าย</td>'+(chks.snack_pm?'<td>จำนวน'+wdd+'คน</td><td>เวลา'+wdd+'</td>':'<td></td><td></td>')+'</tr>'+
-      '<tr><td>'+mk(chks.dinner)+' อาหารเย็น</td>'+(chks.dinner?'<td>จำนวน'+wdd+'คน</td><td>เวลา'+wdd+'</td>':'<td></td><td></td>')+'</tr></table>'+
+      '<table style="width:100%;border-collapse:collapse"><tr><td style="width:180px">'+mk(chks.breakfast)+' อาหารเช้า</td><td style="width:230px">จำนวน'+wd+v('m1qty')+wd+'คน</td><td>เวลา'+wdd+'</td></tr>'+
+      '<tr><td>'+mk(chks.snack_am)+' อาหารว่างเช้า</td><td>จำนวน'+wd+v('m2qty')+wd+'คน</td><td>เวลา'+wd+v('m2time')+wd+' (ขอน้ำหวาน '+v('m2drink')+')</td></tr>'+
+      '<tr><td>'+mk(chks.lunch)+' อาหารกลางวัน</td><td>จำนวน'+wd+v('m3qty')+wd+'คน</td><td>เวลา'+wdd+'</td></tr>'+
+      '<tr><td>'+mk(chks.snack_pm)+' อาหารว่างบ่าย</td><td>จำนวน'+wdd+'คน</td><td>เวลา'+wdd+'</td></tr>'+
+      '<tr><td>'+mk(chks.dinner)+' อาหารเย็น</td><td>จำนวน'+wdd+'คน</td><td>เวลา'+wdd+'</td></tr></table>'+
       '<p class="ind" style="margin-top:14pt">จึงเรียนมาเพื่อโปรดพิจารณา</p>'+
       '<p style="text-align:right;margin-top:30pt">ลงชื่อ '+wdd+wdd+' ผู้ขอเบิก</p>'+
       '<p style="text-align:right">( '+v('signer')+' )</p>'+
