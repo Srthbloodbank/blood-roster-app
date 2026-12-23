@@ -174,24 +174,21 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
 .memo .rowdel{border:0;background:transparent;color:#c0392b;font-size:15px;cursor:pointer;line-height:1;padding:2px 4px}
 .memo.cap .fin,.memo.cap td input{border-bottom-color:transparent}
 .memo.cap .noprint{display:none!important}
-.foodform{width:780px;margin:0 auto;background:#fff;color:#000;font-family:"TH SarabunPSK","Sarabun","TH Sarabun New",serif;font-size:16pt;line-height:1.65;padding:40px 54px 36px}
-.foodform .ft{text-align:center;font-weight:700;font-size:18pt;margin-bottom:12px}
-.foodform .fline{margin:5px 0}
-.foodform .fline .lab{font-weight:700}
-.foodform .fin{border:0;border-bottom:1.5px dotted #333;background:transparent;color:#000;font:inherit;padding:0 2px 0;border-radius:0;min-width:40px;text-align:center}
-.foodform .fin:focus-visible{outline:1px solid var(--acc);background:#fff7f8;border-radius:3px}
-.foodform .dots{border-bottom:1.5px dotted #333;display:inline-block;min-width:50px}
-.foodform .meal{margin:4px 0;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
-.foodform .meal .chk{flex:none;width:20px;height:20px;border:1.5px solid #000;border-radius:2px;display:inline-grid;place-items:center;cursor:pointer;font-size:14px;line-height:1;user-select:none}
-.foodform .meal .chk.on{background:#e8f5e9}
-.foodform .sign-block{margin-top:20px}
-.foodform .sign-right{width:340px;margin-left:auto;text-align:center;line-height:2}
-.foodform .director{margin-top:24px;text-align:center;line-height:2}
-.foodform .director .dtitle{font-weight:700;margin-bottom:4px}
-.foodform .nutr{margin-top:24px}
-.foodform .note{margin-top:16px;font-size:14pt}
+.foodform{width:780px;margin:0 auto;background:#fff;color:#000;font-family:"TH SarabunPSK","Sarabun","TH Sarabun New",serif;font-size:16pt;line-height:1.9;padding:40px 60px 36px}
+.foodform .ft{text-align:center;font-weight:700;font-size:16pt;margin-bottom:10px}
+.foodform .fline{margin:0}
+.foodform .fin{border:0;background:transparent;color:#000;font:inherit;padding:0;border-radius:0;text-align:center;vertical-align:baseline}
+.foodform .fin:focus-visible{outline:none;background:#fff0f2;border-radius:2px}
+.foodform .fd{letter-spacing:1px;color:#555}
+.foodform .mrow{margin:0;white-space:nowrap}
+.foodform .mchk{cursor:pointer;user-select:none;display:inline}
+.foodform .sign-block{margin-top:14px;text-align:right}
+.foodform .sign-right{display:inline-block;text-align:center;min-width:320px;line-height:1.9}
+.foodform .director{margin-top:20px;text-align:right;line-height:1.9}
+.foodform .director .dtitle{font-weight:700}
+.foodform .nutr{margin-top:20px;line-height:1.9}
+.foodform .note{margin-top:14px;font-size:16pt}
 .foodform .note u{font-weight:700}
-.foodform.cap .fin{border-bottom-color:transparent}
 .foodform.cap .noprint{display:none!important}
 .memo .sign{margin-top:14px}
 .memo .sign .line1{text-indent:46px;margin-bottom:34px}
@@ -302,7 +299,7 @@ main{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-lef
     <div class="hint" style="margin-top:10px">แตะที่ช่องเพื่อแก้ไข · กด "ดึงจากเวรแพทย์" เพื่อดึงข้อมูลรายหน่วยจาก Google Sheet</div>
   </section>
 
-  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v37</div></div>
+  <div class="cutefoot"><div class="em">🍙 🥤 🍪 🩷</div>ทำด้วยใจ · ธนาคารเลือด รพ.สุราษฎร์ธานี<div class="ver" id="appVer">v38</div></div>
   <div id="updateBar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--ok);color:#fff;text-align:center;padding:14px 16px;font-weight:700;cursor:pointer;box-shadow:0 -2px 12px rgba(0,0,0,.2)" onclick="location.reload()">🔄 มีเวอร์ชันใหม่! แตะเพื่ออัปเดต</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -782,29 +779,30 @@ function renderFoodSheets(){var host=$('#foodSheets');if(!host)return;
     var signer=cfg.signer||'',pos=cfg.position||'';
     var sid='fs_'+i+'_';
     html+='<div class="card pad" style="margin-top:14px;border-left:4px solid var(--acc)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="background:var(--acc);color:#fff;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">'+thNum(i+1)+'</span><b>'+day+' '+d+' '+mi+' — '+esc(r.place)+'</b></div>';
+    var D='<span class="fd">.........</span>',DD='<span class="fd">...............</span>',DDD='<span class="fd">.......................</span>',DDDD='<span class="fd">..............................</span>',DDDDD='<span class="fd">.....................................</span>';
+    var mc=function(on){return '<span class="mchk" data-si="'+i+'" data-mi="'};
+    var snkOn=num(r.snack)>0,riceOn=num(r.rice)>0;
     html+='<div class="memoscroll"><div class="foodform" id="foodPage_'+i+'">'+
       '<div class="ft">บันทึกการเบิกอาหารของฝ่ายโภชนาการ</div>'+
-      '<div class="fline" style="text-align:right"><span class="lab">วันที่</span> <input class="fin" data-si="'+i+'" data-sf="day" value="'+d+'" style="width:40px"> <span class="lab">เดือน</span> <input class="fin" data-si="'+i+'" data-sf="mon" value="'+mi+'" style="width:110px"> <span class="lab">พ.ศ.</span> <input class="fin" data-si="'+i+'" data-sf="yr" value="'+y+'" style="width:55px"></div>'+
-      '<div class="fline"><span class="lab">ข้าพเจ้า</span> <input class="fin" data-si="'+i+'" data-sf="name" value="'+esc(signer)+'" style="width:230px"> <span class="lab">ตำแหน่ง</span> <input class="fin" data-si="'+i+'" data-sf="pos" value="'+esc(pos)+'" style="width:230px"></div>'+
-      '<div class="fline">มีความประสงค์จะออกหน่วยรับบริจาคโลหิต ในวันที่ <input class="fin" data-si="'+i+'" data-sf="oday" value="'+d+'" style="width:35px"> <span class="lab">เดือน</span> <input class="fin" data-si="'+i+'" data-sf="omon" value="'+mi+'" style="width:110px"> <span class="lab">พ.ศ.</span> <input class="fin" data-si="'+i+'" data-sf="oyr" value="'+y+'" style="width:55px"></div>'+
-      '<div class="fline">ถึงวันที่ <input class="fin" data-si="'+i+'" data-sf="eday" value="" style="width:60px"> <span class="lab">เดือน</span> <input class="fin" data-si="'+i+'" data-sf="emon" value="" style="width:110px"> <span class="lab">พ.ศ.</span> <input class="fin" data-si="'+i+'" data-sf="eyr" value="" style="width:55px"> ระหว่างเวลา <input class="fin" data-si="'+i+'" data-sf="tstart" value="" style="width:65px"> ถึงเวลา <input class="fin" data-si="'+i+'" data-sf="tend" value="" style="width:65px"></div>'+
-      '<div class="fline">จำนวนที่บริจาคโลหิต <input class="fin" data-si="'+i+'" data-sf="donors" value="'+num(r.donors)+'" style="width:60px"> คน ณ <input class="fin" data-si="'+i+'" data-sf="place" value="'+esc(r.place)+'" style="width:300px"></div>'+
-      '<div style="margin-top:12px">'+
-      '<div class="meal"><div class="chk"></div> อาหารเช้า <span style="margin-left:auto">จำนวน</span> <input class="fin" data-si="'+i+'" data-sf="m1qty" value="" style="width:60px"> คน เวลา <input class="fin" data-si="'+i+'" data-sf="m1time" value="" style="width:80px"></div>'+
-      '<div class="meal"><div class="chk'+(num(r.snack)?' on':'')+'">'+(num(r.snack)?'✓':'')+'</div> อาหารว่างเช้า <span style="margin-left:auto">จำนวน</span> <input class="fin" data-si="'+i+'" data-sf="m2qty" value="'+(num(r.snack)||'')+'" style="width:60px"> คน เวลา <input class="fin" data-si="'+i+'" data-sf="m2time" value="'+(num(r.snack)?'8.00 น.':'')+'" style="width:80px"> (ขอน้ำหวาน <input class="fin" data-si="'+i+'" data-sf="m2drink" value="'+(num(r.water)||'')+'" style="width:50px"> )</div>'+
-      '<div class="meal"><div class="chk'+(num(r.rice)?' on':'')+'">'+(num(r.rice)?'✓':'')+'</div> อาหารกลางวัน <span style="margin-left:auto">จำนวน</span> <input class="fin" data-si="'+i+'" data-sf="m3qty" value="'+(num(r.rice)||'')+'" style="width:60px"> คน เวลา <input class="fin" data-si="'+i+'" data-sf="m3time" value="" style="width:80px"></div>'+
-      '<div class="meal"><div class="chk"></div> อาหารว่างบ่าย <span style="margin-left:auto">จำนวน</span> <input class="fin" data-si="'+i+'" data-sf="m4qty" value="" style="width:60px"> คน เวลา <input class="fin" data-si="'+i+'" data-sf="m4time" value="" style="width:80px"></div>'+
-      '<div class="meal"><div class="chk"></div> อาหารเย็น <span style="margin-left:auto">จำนวน</span> <input class="fin" data-si="'+i+'" data-sf="m5qty" value="" style="width:60px"> คน เวลา <input class="fin" data-si="'+i+'" data-sf="m5time" value="" style="width:80px"></div>'+
-      '</div>'+
-      '<p style="text-indent:46px;margin:16px 0 6px">จึงเรียนมาเพื่อโปรดพิจารณา</p>'+
-      '<div class="sign-block"><div class="sign-right"><div>ลงชื่อ .................................................</div><div style="margin-top:2px">ผู้ขอเบิก</div><div>( <input class="fin" data-si="'+i+'" data-sf="signer" value="'+esc(signer)+'" style="width:240px"> )</div></div></div>'+
-      '<div class="director"><div class="dtitle">ความคิดเห็นผู้อำนวยการ</div><div>.................................................................</div><div>.................................................................</div><div style="margin-top:10px">ลงชื่อ .............................................. ผู้อนุมัติ</div><div>ผู้อำนวยการ</div></div>'+
-      '<div class="nutr"><div><b>โภชนากรผู้รับใบเบิก</b></div><div>ลงชื่อ ........................................................</div><div class="fline">วันที่ <input class="fin" data-si="'+i+'" data-sf="nday" value="" style="width:40px"> เดือน <input class="fin" data-si="'+i+'" data-sf="nmon" value="" style="width:110px"> พ.ศ. <input class="fin" data-si="'+i+'" data-sf="nyr" value="" style="width:55px"></div></div>'+
-      '<div class="note"><u>หมายเหตุ</u> : อาหารว่าง = ขนม + เครื่องดื่ม</div>'+
+      '<div class="fline" style="text-align:right">วันที่ '+D+'<input class="fin" data-si="'+i+'" data-sf="day" value="'+d+'" style="width:30px">'+D+'เดือน'+D+'<input class="fin" data-si="'+i+'" data-sf="mon" value="'+mi+'" style="width:80px">'+D+'พ.ศ.'+D+'<input class="fin" data-si="'+i+'" data-sf="yr" value="'+y+'" style="width:40px"></div>'+
+      '<div class="fline" style="text-indent:32px">ข้าพเจ้า '+D+'<input class="fin" data-si="'+i+'" data-sf="name" value="'+esc(signer)+'" style="width:200px">'+DD+'ตำแหน่ง'+D+'<input class="fin" data-si="'+i+'" data-sf="pos" value="'+esc(pos)+'" style="width:200px">'+D+'</div>'+
+      '<div class="fline">มีความประสงค์จะ ออกหน่วยรับบริจาคโลหิต ในวันที่'+D+'<input class="fin" data-si="'+i+'" data-sf="oday" value="'+d+'" style="width:28px">'+D+'เดือน'+D+'<input class="fin" data-si="'+i+'" data-sf="omon" value="'+mi+'" style="width:70px">'+D+'พ.ศ.'+D+'<input class="fin" data-si="'+i+'" data-sf="oyr" value="'+y+'" style="width:40px"></div>'+
+      '<div class="fline">ถึงวันที่'+D+'<input class="fin" data-si="'+i+'" data-sf="eday" value="" style="width:40px">'+D+'เดือน'+DDDD+'พ.ศ.'+D+'<input class="fin" data-si="'+i+'" data-sf="eyr" value="'+y+'" style="width:40px">&nbsp; ระหว่างเวลา'+DDD+'ถึงเวลา'+DD+'</div>'+
+      '<div class="fline">จำนวนที่บริจาคโลหิต'+D+'<input class="fin" data-si="'+i+'" data-sf="donors" value="'+num(r.donors)+'" style="width:40px">'+DD+'คน ณ'+D+'<input class="fin" data-si="'+i+'" data-sf="place" value="'+esc(r.place)+'" style="width:220px">'+DD+'</div>'+
+      '<div class="mrow"><span class="mchk" data-mi="1" data-si="'+i+'">( )</span> อาหารเช้า\t\t\tจำนวน'+DDDDD+'คน\tเวลา'+DDDDD+'</div>'+
+      '<div class="mrow"><span class="mchk" data-mi="2" data-si="'+i+'">'+(snkOn?'( / )':'( )')+'</span> อาหารว่างเช้า\t\tจำนวน'+DD+'<input class="fin" data-si="'+i+'" data-sf="m2qty" value="'+(num(r.snack)||'')+'" style="width:40px">'+DD+'คน\tเวลา'+D+'<input class="fin" data-si="'+i+'" data-sf="m2time" value="'+(snkOn?'8.00 น.':'')+'" style="width:60px">'+D+' (ขอน้ำหวาน <input class="fin" data-si="'+i+'" data-sf="m2drink" value="'+(num(r.water)||'')+'" style="width:30px">)</div>'+
+      '<div class="mrow"><span class="mchk" data-mi="3" data-si="'+i+'">'+(riceOn?'( / )':'( )')+'</span> อาหารกลางวัน\t\tจำนวน'+DD+'<input class="fin" data-si="'+i+'" data-sf="m3qty" value="'+(num(r.rice)||'')+'" style="width:40px">'+DD+'คน\tเวลา'+DDDDD+'</div>'+
+      '<div class="mrow"><span class="mchk" data-mi="4" data-si="'+i+'">( )</span> อาหารว่างบ่าย\t\tจำนวน'+DDDDD+'คน\tเวลา'+DDDDD+'</div>'+
+      '<div class="mrow"><span class="mchk" data-mi="5" data-si="'+i+'">( )</span> อาหารเย็น\t\t\tจำนวน'+DDDDD+'คน\tเวลา'+DDDDD+'</div>'+
+      '<p style="text-indent:46px;margin:14px 0 4px">จึงเรียนมาเพื่อโปรดพิจารณา</p>'+
+      '<div class="sign-block"><div class="sign-right">ลงชื่อ '+DDDDD+DDDDD+'ผู้ขอเบิก<br>(<input class="fin" data-si="'+i+'" data-sf="signer" value="'+esc(signer)+'" style="width:220px">)</div></div>'+
+      '<div class="director"><div class="dtitle">ความคิดเห็นผู้อำนวยการ</div>'+DDDDD+'<br>'+DDDDD+'<br><div style="margin-top:6px">ลงชื่อ '+DDDDD+DDDDD+'ผู้อนุมัติ</div>ผู้อำนวยการ</div>'+
+      '<div class="nutr"><b>โภชนากรผู้รับใบเบิก</b><br>ลงชื่อ'+DDDDD+DDDDD+DDDDD+'<br>วันที่'+D+'<input class="fin" data-si="'+i+'" data-sf="nday" value="" style="width:30px">'+D+'เดือน'+DDD+'พ.ศ.'+D+'<input class="fin" data-si="'+i+'" data-sf="nyr" value="'+y+'" style="width:40px"></div>'+
+      '<div class="note"><b><u>หมายเหตุ</u></b> : อาหารว่าง = ขนม + เครื่องดื่ม</div>'+
       '</div></div>';
     html+='</div>'});
   host.innerHTML=html;
-  host.querySelectorAll('.chk').forEach(function(c){c.addEventListener('click',function(){var on=this.classList.toggle('on');this.textContent=on?'✓':''})})}
+  host.querySelectorAll('.mchk').forEach(function(c){c.addEventListener('click',function(){var t=this.textContent.trim();this.textContent=t.indexOf('/')>=0?'( )':'( / )'})})}
 function foodGetSheetVal(idx,f){var inp=document.querySelector('[data-si="'+idx+'"][data-sf="'+f+'"]');return inp?inp.value:''}
 function foodAllPrintPDF(){
   if(!foodSheetData.length){toast('ไม่มีข้อมูล');return}
