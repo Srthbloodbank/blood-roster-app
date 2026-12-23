@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ลงทะเบียนรับเสื้อผู้บริจาคโลหิต</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👕</text></svg>">
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -442,30 +442,45 @@ async function doRegister() {
   errEl.innerHTML = '';
 
   try {
+    // ตรวจสอบซ้ำ — เช็คเบอร์โทรว่าเคยลงทะเบียนแล้วหรือยัง
+    var dupCheck = await sb.from('new_registrations').select('id').eq('phone', phone).limit(1);
+    if (dupCheck.data && dupCheck.data.length > 0) {
+      btn.disabled = false;
+      btn.textContent = 'ลงทะเบียนรับเสื้อ';
+      errEl.innerHTML = '<div class="err">⚠️ เบอร์โทรนี้ลงทะเบียนไปแล้ว ไม่สามารถลงซ้ำได้</div>';
+      return;
+    }
+
     var insertData = {
       name: name, phone: phone, donor_id: donor || null,
       size: selectedSize, location: location
     };
-    console.log('Inserting:', JSON.stringify(insertData));
-    var result = await sb.from('new_registrations').insert([insertData]);
-    console.log('Result:', JSON.stringify(result));
-
-    btn.disabled = false;
-    btn.textContent = 'ลงทะเบียนรับเสื้อ';
+    var result = await sb.from('new_registrations').insert([insertData]).select();
 
     if (result.error) {
-      console.error('Insert error:', result.error);
+      btn.disabled = false;
+      btn.textContent = 'ลงทะเบียนรับเสื้อ';
       errEl.innerHTML = '<div class="err">ข้อผิดพลาด: ' + escHtml(result.error.message || 'ไม่สามารถบันทึกได้') + '</div>';
       return;
     }
 
+    // บันทึกสำเร็จ — แสดง QR Code
     document.getElementById('modal-name').textContent = name;
     var qrCanvas = document.getElementById('qr-canvas');
     qrCanvas.innerHTML = '';
-    new QRCode(qrCanvas, { text: 'SHIRT:' + name + '|' + (donor || '-') + '|' + phone, width: 180, height: 180, colorDark: '#0d9488', colorLight: '#ffffff' });
+    var qrText = 'SHIRT:' + name + '|' + (donor || '-') + '|' + phone;
+    try {
+      new QRCode(qrCanvas, { text: qrText, width: 180, height: 180, colorDark: '#0d9488', colorLight: '#ffffff' });
+    } catch(qrErr) {
+      qrCanvas.innerHTML = '<div style="padding:1rem;background:#f0fdfa;border-radius:12px;text-align:center;font-size:.85rem;color:#0f766e">✅ ลงทะเบียนสำเร็จ<br>รหัส: ' + escHtml(qrText) + '</div>';
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'ลงทะเบียนรับเสื้อ';
     document.getElementById('success-modal').classList.add('show');
     loadStats();
 
+    // ล้างฟอร์มอัตโนมัติ
     document.getElementById('r-name').value = '';
     document.getElementById('r-phone').value = '';
     document.getElementById('r-donor').value = '';
@@ -475,11 +490,13 @@ async function doRegister() {
     selectedSize = '';
     document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); });
   } catch(e) {
+    console.error('Register error:', e);
     btn.disabled = false;
     btn.textContent = 'ลงทะเบียนรับเสื้อ';
-    errEl.innerHTML = '<div class="err">เกิดข้อผิดพลาด กรุณาลองใหม่</div>';
+    errEl.innerHTML = '<div class="err">เกิดข้อผิดพลาด: ' + escHtml(e.message || 'กรุณาลองใหม่') + '</div>';
   }
 }
+
 
 async function doSearch() {
   var q = document.getElementById('search-input').value.trim();
