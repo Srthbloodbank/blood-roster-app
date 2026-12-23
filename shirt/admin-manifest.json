@@ -1,0 +1,21 @@
+{
+  "name": "แอดมิน — ระบบเสื้อผู้บริจาค",
+  "short_name": "แอดมิน",
+  "description": "ระบบแอดมินสแกน QR และจัดการเสื้อผู้บริจาคโลหิต",
+  "start_url": "admin.html",
+  "display": "standalone",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "admin-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "admin-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

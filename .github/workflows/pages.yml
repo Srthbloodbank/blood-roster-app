@@ -37,7 +37,9 @@ jobs:
              supply/apple-touch-icon.png supply/favicon.ico _site/supply/
           mkdir -p _site/shirt
           cp shirt/index.html shirt/admin.html \
-             shirt/manifest.json shirt/icon-192.png shirt/icon-512.png \
+             shirt/manifest.json shirt/admin-manifest.json \
+             shirt/icon-192.png shirt/icon-512.png \
+             shirt/admin-icon-192.png shirt/admin-icon-512.png \
              shirt/apple-touch-icon.png _site/shirt/
 
       - name: Configure Pages (เปิด Pages ให้อัตโนมัติ)
