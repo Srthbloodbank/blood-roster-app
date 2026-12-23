@@ -236,13 +236,27 @@ async function processQr(qrData) {
 
   try {
     var donor = null;
+    var srcTable = 'donors'; // track which table the record is from
 
-    // Format: SHIRT_DB:<id>
-    if (qrData.startsWith('SHIRT_DB:')) {
+    // Format: SHIRT_NR:<id> — new_registrations table
+    if (qrData.startsWith('SHIRT_NR:')) {
+      var id = parseInt(qrData.replace('SHIRT_NR:', ''));
+      var { data: nr } = await sb.from('new_registrations').select('*').eq('id', id).single();
+      if (nr) { donor = nr; srcTable = 'new_registrations'; }
+      if (!donor) { box.innerHTML = '<div class="error-msg">ไม่พบข้อมูลในระบบ (ID: ' + id + ')</div>'; return; }
+    }
+    // Format: SHIRT_DB:<id> — donors table
+    else if (qrData.startsWith('SHIRT_DB:')) {
       var id = parseInt(qrData.replace('SHIRT_DB:', ''));
       var { data, error } = await sb.from('donors').select('*').eq('id', id).single();
-      if (error || !data) { box.innerHTML = '<div class="error-msg">ไม่พบข้อมูลในระบบ (ID: ' + id + ')</div>'; return; }
-      donor = data;
+      if (data) {
+        donor = data; srcTable = 'donors';
+      } else {
+        // Also try new_registrations
+        var { data: nr } = await sb.from('new_registrations').select('*').eq('id', id).single();
+        if (nr) { donor = nr; srcTable = 'new_registrations'; }
+      }
+      if (!donor) { box.innerHTML = '<div class="error-msg">ไม่พบข้อมูลในระบบ (ID: ' + id + ')</div>'; return; }
     }
     // Format: SHIRT:name|donorId|phone
     else if (qrData.startsWith('SHIRT:')) {
@@ -251,16 +265,24 @@ async function processQr(qrData) {
       var donorId = parts[1] || '';
       var phone = parts[2] || '';
 
-      // Try to find in donors table
-      var query = sb.from('donors').select('*');
-      if (name) query = query.ilike('name', '%' + name + '%');
-      var { data: results } = await query.limit(5);
+      // Search BOTH tables in parallel
+      var qDonors = sb.from('donors').select('*');
+      if (name) qDonors = qDonors.ilike('name', '%' + name + '%');
+      var qNew = sb.from('new_registrations').select('*');
+      if (name) qNew = qNew.ilike('name', '%' + name + '%');
 
-      if (results && results.length > 0) {
-        // Try to match by phone or donor_id
-        donor = results.find(function(r) {
+      var [res1, res2] = await Promise.all([qDonors.limit(5), qNew.limit(5)]);
+      var donorResults = (res1.data || []).map(function(r) { r._src = 'donors'; return r; });
+      var newResults = (res2.data || []).map(function(r) { r._src = 'new_registrations'; return r; });
+      var allResults = donorResults.concat(newResults);
+
+      if (allResults.length > 0) {
+        // Try to match by phone or donor_id first
+        var matched = allResults.find(function(r) {
           return (phone && r.phone === phone) || (donorId && donorId !== '-' && r.donor_id === donorId);
-        }) || results[0];
+        }) || allResults[0];
+        donor = matched;
+        srcTable = matched._src;
       } else {
         box.innerHTML = '<div class="error-msg">ไม่พบรายชื่อ: ' + escHtml(name) + '</div>';
         return;
@@ -285,12 +307,13 @@ async function processQr(qrData) {
     html += '<div style="font-size:.9rem;color:#64748b;margin:.3rem 0">📱 ' + escHtml(donor.phone || '-') + '</div>';
     html += '<div style="font-size:.9rem;color:#64748b">🆔 ' + escHtml(donor.donor_id || '-') + ' &nbsp; 👕 ไซส์ ' + escHtml(donor.size || '-') + '</div>';
     if (donor.location) html += '<div style="font-size:.9rem;color:#64748b">📍 ' + escHtml(donor.location) + '</div>';
+    html += '<div style="font-size:.8rem;color:#94a3b8;margin-top:.2rem">(' + (srcTable === 'donors' ? 'รายชื่อเดิม' : 'ลงทะเบียนใหม่') + ')</div>';
 
     if (donor.received) {
       html += '<div class="badge badge-green" style="margin-top:.5rem">✅ รับเสื้อแล้ว</div>';
       if (donor.receive_date) html += '<div style="font-size:.8rem;color:#64748b;margin-top:.3rem">' + formatDate(donor.receive_date) + '</div>';
     } else {
-      html += '<button class="btn btn-success" style="margin-top:1rem" onclick="confirmReceive(' + donor.id + ')">✅ ยืนยันรับเสื้อ</button>';
+      html += '<button class="btn btn-success" style="margin-top:1rem" onclick="confirmReceive(' + donor.id + ',\'' + srcTable + '\')">✅ ยืนยันรับเสื้อ</button>';
     }
     html += '</div>';
     box.innerHTML = html;
@@ -300,11 +323,12 @@ async function processQr(qrData) {
 }
 
 // === Confirm Receive ===
-async function confirmReceive(id) {
+async function confirmReceive(id, table) {
+  table = table || 'donors';
   if (!confirm('ยืนยันว่าผู้บริจาคได้รับเสื้อแล้ว?')) return;
 
   try {
-    var { error } = await sb.from('donors').update({
+    var { error } = await sb.from(table).update({
       received: true,
       receive_date: new Date().toISOString()
     }).eq('id', id);
@@ -329,21 +353,26 @@ async function admSearch() {
   box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="loading"></span></div>';
 
   try {
-    var { data, error } = await sb.from('donors')
-      .select('*')
-      .or('name.ilike.%' + q + '%,phone.ilike.%' + q + '%,donor_id.ilike.%' + q + '%')
-      .limit(30);
+    var filter = 'name.ilike.%' + q + '%,phone.ilike.%' + q + '%,donor_id.ilike.%' + q + '%';
+    var [res1, res2] = await Promise.all([
+      sb.from('donors').select('*').or(filter).limit(30),
+      sb.from('new_registrations').select('*').or(filter).limit(30)
+    ]);
 
-    if (error) { box.innerHTML = '<div class="error-msg">' + escHtml(error.message) + '</div>'; return; }
-    if (!data || data.length === 0) {
+    var donorData = (res1.data || []).map(function(d) { d._src = 'donors'; return d; });
+    var newData = (res2.data || []).map(function(d) { d._src = 'new_registrations'; return d; });
+    var data = donorData.concat(newData);
+
+    if (data.length === 0) {
       box.innerHTML = '<div class="result-card" style="text-align:center"><div style="font-size:2rem">😔</div><p>ไม่พบรายชื่อ</p></div>';
       return;
     }
 
     var html = '<p style="font-size:.85rem;color:#64748b;margin-bottom:.5rem">พบ ' + data.length + ' รายการ</p>';
     data.forEach(function(d) {
+      var tbl = d._src || 'donors';
       html += '<div class="result-card">';
-      html += '<div class="name">' + escHtml(d.name) + '</div>';
+      html += '<div class="name">' + escHtml(d.name) + ' <span style="font-size:.75rem;color:#94a3b8">(' + (tbl === 'donors' ? 'รายชื่อเดิม' : 'ลงทะเบียนใหม่') + ')</span></div>';
       html += '<div class="info">📱 ' + escHtml(d.phone || '-') + ' &nbsp; 👕 ไซส์ ' + escHtml(d.size || '-') + '</div>';
       if (d.donor_id) html += '<div class="info">🆔 ' + escHtml(d.donor_id) + '</div>';
       if (d.location) html += '<div class="info">📍 ' + escHtml(d.location) + '</div>';
@@ -352,7 +381,7 @@ async function admSearch() {
         html += '<span class="badge badge-green">✅ รับเสื้อแล้ว</span>';
         if (d.receive_date) html += ' <span style="font-size:.8rem;color:#64748b">' + formatDate(d.receive_date) + '</span>';
       } else {
-        html += '<button class="btn btn-success" style="width:auto;padding:.4rem 1rem;margin-top:.5rem" onclick="confirmReceive(' + d.id + ')">✅ ยืนยันรับเสื้อ</button>';
+        html += '<button class="btn btn-success" style="width:auto;padding:.4rem 1rem;margin-top:.5rem" onclick="confirmReceive(' + d.id + ',\'' + tbl + '\')">✅ ยืนยันรับเสื้อ</button>';
       }
       html += '</div>';
     });
@@ -368,9 +397,16 @@ async function loadAdminStats() {
   box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="loading"></span></div>';
 
   try {
-    // Fetch all donors for stats
-    var { data: allDonors, error } = await sb.from('donors').select('size, received, location');
-    if (error) { box.innerHTML = '<div class="error-msg">' + escHtml(error.message) + '</div>'; return; }
+    // Fetch from BOTH tables
+    var [res1, res2] = await Promise.all([
+      sb.from('donors').select('size, received, location'),
+      sb.from('new_registrations').select('size, received, location')
+    ]);
+    if (res1.error) { box.innerHTML = '<div class="error-msg">' + escHtml(res1.error.message) + '</div>'; return; }
+
+    var allDonors = (res1.data || []).concat(res2.data || []);
+    var donorCount = (res1.data || []).length;
+    var newRegCount = (res2.data || []).length;
 
     var total = allDonors.length;
     var received = allDonors.filter(function(d) { return d.received; }).length;
@@ -393,14 +429,11 @@ async function loadAdminStats() {
       locations[loc]++;
     });
 
-    // New registrations count
-    var { count: newCount } = await sb.from('new_registrations').select('*', { count: 'exact', head: true });
-
     var html = '<div class="stat-grid">';
     html += '<div class="stat-item"><div class="num">' + total + '</div><div class="lbl">ผู้มีสิทธิ์ทั้งหมด</div></div>';
     html += '<div class="stat-item"><div class="num" style="color:#22c55e">' + received + '</div><div class="lbl">รับเสื้อแล้ว</div></div>';
     html += '<div class="stat-item"><div class="num" style="color:#f59e0b">' + notReceived + '</div><div class="lbl">ยังไม่ได้รับ</div></div>';
-    html += '<div class="stat-item"><div class="num" style="color:#3b82f6">' + (newCount || 0) + '</div><div class="lbl">ลงทะเบียนใหม่</div></div>';
+    html += '<div class="stat-item"><div class="num" style="color:#3b82f6">' + newRegCount + '</div><div class="lbl">ลงทะเบียนใหม่</div></div>';
     html += '</div>';
 
     // Size table
