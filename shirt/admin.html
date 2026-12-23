@@ -254,14 +254,24 @@ function scanFromPhoto(input) {
   var box = document.getElementById('qr-result');
   box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="loading"></span> กำลังอ่าน QR จากรูป...</div>';
 
+  var done = false;
+  var timer = setTimeout(function() {
+    if (!done) {
+      done = true;
+      box.innerHTML = '<div class="error-msg">❌ ไม่พบ QR Code ในรูปนี้<br><span style="font-size:.8rem">ลองถ่ายใหม่ให้ QR Code เห็นชัด เต็มจอ</span></div>';
+    }
+  }, 8000);
+
   Html5Qrcode.scanFile(file, true)
     .then(function(decoded) {
-      processQr(decoded);
+      if (!done) { done = true; clearTimeout(timer); processQr(decoded); }
     })
     .catch(function(err) {
-      box.innerHTML = '<div class="error-msg">❌ ไม่พบ QR Code ในรูปนี้<br><span style="font-size:.8rem">ลองถ่ายใหม่ให้ชัดขึ้น หรือเข้าใกล้ QR Code มากขึ้น</span></div>';
+      if (!done) {
+        done = true; clearTimeout(timer);
+        box.innerHTML = '<div class="error-msg">❌ ไม่พบ QR Code ในรูปนี้<br><span style="font-size:.8rem">ลองถ่ายใหม่ให้ QR Code เห็นชัด เต็มจอ</span></div>';
+      }
     });
-  // reset input so same file can be re-selected
   input.value = '';
 }
 
