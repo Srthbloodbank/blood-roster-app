@@ -436,19 +436,36 @@ async function loadStats() {
   }
 }
 
-async function checkDeadline() {
+async function checkToggles() {
+  var regOpen = true, searchOpen = false;
   try {
-    var { data } = await sb.from('admin_config').select('value').eq('key', 'deadline').single();
-    var deadline = data ? new Date(data.value) : new Date(2026, 11, 31, 23, 59, 59);
-    if (new Date() > deadline) {
-      document.getElementById('register-form').classList.add('hidden');
-      document.getElementById('register-locked').classList.remove('hidden');
+    var { data } = await sb.from('admin_config').select('key,value').in('key', ['register_open','search_open','deadline']);
+    if (data) {
+      data.forEach(function(r) {
+        if (r.key === 'register_open') regOpen = r.value === 'true';
+        if (r.key === 'search_open') searchOpen = r.value === 'true';
+        if (r.key === 'deadline') {
+          var deadline = new Date(r.value);
+          if (new Date() > deadline) regOpen = false;
+        }
+      });
     }
   } catch(e) {
-    if (new Date() > new Date(2026, 11, 31, 23, 59, 59)) {
-      document.getElementById('register-form').classList.add('hidden');
-      document.getElementById('register-locked').classList.remove('hidden');
-    }
+    if (new Date() > new Date(2026, 11, 31, 23, 59, 59)) regOpen = false;
+  }
+  // ลงทะเบียน
+  if (!regOpen) {
+    document.getElementById('register-form').classList.add('hidden');
+    document.getElementById('register-locked').classList.remove('hidden');
+  }
+  // ตรวจสอบรายชื่อ
+  var searchTab = document.getElementById('tab-search');
+  var searchBtn = document.querySelectorAll('#tab-bar button')[1];
+  if (!searchOpen) {
+    searchTab.innerHTML = '<div style="text-align:center;padding:2rem 0">' +
+      '<div style="font-size:3rem">🔒</div>' +
+      '<p style="font-weight:800;margin:.5rem 0;font-size:1.05rem">ยังไม่เปิดให้ตรวจสอบรายชื่อ</p>' +
+      '<p style="font-size:.82rem;color:var(--gray-500)">เปิดให้ตรวจสอบ มกราคม 2570 เป็นต้นไป</p></div>';
   }
 }
 
@@ -612,7 +629,7 @@ function escHtml(s) { var d = document.createElement('div'); d.textContent = s |
 function closeModal() { document.getElementById('success-modal').classList.remove('show'); }
 
 loadStats();
-checkDeadline();
+checkToggles();
 document.getElementById('search-input').addEventListener('keypress', function(e) { if (e.key === 'Enter') doSearch(); });
 </script>
 </body>
