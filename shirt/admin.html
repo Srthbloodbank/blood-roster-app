@@ -225,7 +225,17 @@ function startScan() {
     },
     function() {} // ignore scan failures
   ).catch(function(err) {
-    document.getElementById('qr-result').innerHTML = '<div class="error-msg">ไม่สามารถเปิดกล้องได้: ' + escHtml(err) + '<br><br><button class="btn btn-primary" onclick="startScan()">🔄 ลองใหม่</button></div>';
+    var errStr = String(err);
+    var tip = '';
+    if (errStr.indexOf('NotAllowed') !== -1 || errStr.indexOf('denied') !== -1) {
+      tip = '<div style="text-align:left;background:#fffbeb;border:1px solid #fbbf24;border-radius:10px;padding:.8rem;margin:.8rem 0;font-size:.82rem;color:#92400e">'
+        + '<b>💡 วิธีแก้:</b><br>'
+        + '1. หากเปิดจาก LINE/Facebook ให้กด ⋯ แล้วเลือก <b>"เปิดในเบราว์เซอร์"</b><br>'
+        + '2. หรือก๊อปลิงก์ไปเปิดใน <b>Safari / Chrome</b> โดยตรง<br>'
+        + '3. เมื่อระบบถามสิทธิ์กล้อง ให้กด <b>"อนุญาต"</b>'
+        + '</div>';
+    }
+    document.getElementById('qr-result').innerHTML = '<div class="error-msg">ไม่สามารถเปิดกล้องได้: ' + escHtml(err) + '</div>' + tip + '<button class="btn btn-primary" onclick="startScan()" style="margin-top:.5rem">🔄 ลองใหม่</button>';
     document.getElementById('btn-start-scan').classList.remove('hidden');
     document.getElementById('btn-stop-scan').classList.add('hidden');
   });
