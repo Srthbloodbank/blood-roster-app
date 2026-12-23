@@ -260,18 +260,52 @@ function scanFromPhoto(input) {
       done = true;
       box.innerHTML = '<div class="error-msg">❌ ไม่พบ QR Code ในรูปนี้<br><span style="font-size:.8rem">ลองถ่ายใหม่ให้ QR Code เห็นชัด เต็มจอ</span></div>';
     }
-  }, 8000);
+  }, 10000);
 
-  Html5Qrcode.scanFile(file, true)
-    .then(function(decoded) {
-      if (!done) { done = true; clearTimeout(timer); processQr(decoded); }
-    })
-    .catch(function(err) {
-      if (!done) {
-        done = true; clearTimeout(timer);
-        box.innerHTML = '<div class="error-msg">❌ ไม่พบ QR Code ในรูปนี้<br><span style="font-size:.8rem">ลองถ่ายใหม่ให้ QR Code เห็นชัด เต็มจอ</span></div>';
+  // ใช้ FileReader + Image + Canvas เพื่อถอดรหัส QR (เข้ากันได้ทุกเบราว์เซอร์)
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      try {
+        // สร้าง hidden div สำหรับ scan
+        var tempDiv = document.getElementById('qr-photo-temp');
+        if (!tempDiv) {
+          tempDiv = document.createElement('div');
+          tempDiv.id = 'qr-photo-temp';
+          tempDiv.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:300px;height:300px';
+          document.body.appendChild(tempDiv);
+        }
+        tempDiv.innerHTML = '';
+        var photoScanner = new Html5Qrcode('qr-photo-temp');
+        photoScanner.scanFile(file, false)
+          .then(function(decoded) {
+            if (!done) { done = true; clearTimeout(timer); processQr(decoded); }
+            photoScanner.clear();
+          })
+          .catch(function(err) {
+            if (!done) {
+              done = true; clearTimeout(timer);
+              box.innerHTML = '<div class="error-msg">❌ ไม่พบ QR Code ในรูปนี้<br><span style="font-size:.8rem">ลองถ่ายใหม่ให้ QR Code เห็นชัด เต็มจอ</span></div>';
+            }
+            photoScanner.clear();
+          });
+      } catch(ex) {
+        if (!done) {
+          done = true; clearTimeout(timer);
+          box.innerHTML = '<div class="error-msg">❌ เกิดข้อผิดพลาด: ' + escHtml(ex) + '</div>';
+        }
       }
-    });
+    };
+    img.src = e.target.result;
+  };
+  reader.onerror = function() {
+    if (!done) {
+      done = true; clearTimeout(timer);
+      box.innerHTML = '<div class="error-msg">❌ ไม่สามารถอ่านไฟล์รูปได้</div>';
+    }
+  };
+  reader.readAsDataURL(file);
   input.value = '';
 }
 
