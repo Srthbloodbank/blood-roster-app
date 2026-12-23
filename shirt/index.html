@@ -31,57 +31,57 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--gr
 
 /* === HEADER === */
 .header{
-  background:var(--white);border-bottom:1px solid var(--gray-200);
-  padding:1.5rem 1rem;text-align:center;
+  background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);
+  padding:1.4rem 1rem 1.2rem;text-align:center;
   position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 12px rgba(13,148,136,.25);
 }
 .header-badge{
   display:inline-flex;align-items:center;gap:.4rem;
-  background:var(--teal-light);color:var(--teal-dark);
-  padding:.3rem .8rem;border-radius:100px;font-size:.72rem;font-weight:700;
-  letter-spacing:.03em;text-transform:uppercase;margin-bottom:.6rem;
+  background:rgba(255,255,255,.2);color:#fff;
+  padding:.25rem .7rem;border-radius:100px;font-size:.7rem;font-weight:700;
+  letter-spacing:.03em;margin-bottom:.5rem;backdrop-filter:blur(4px);
 }
-.header h1{font-size:1.25rem;font-weight:800;color:var(--gray-900);line-height:1.3;letter-spacing:-.01em}
-.header .sub{font-size:.82rem;color:var(--gray-500);margin-top:.25rem;font-weight:400}
+.header h1{font-size:1.15rem;font-weight:800;color:#fff;line-height:1.3;letter-spacing:-.01em}
+.header .sub{font-size:.78rem;color:rgba(255,255,255,.75);margin-top:.2rem;font-weight:400}
 
 /* === HERO BANNER === */
 .hero-banner{
   margin:1rem;border-radius:var(--radius);overflow:hidden;position:relative;
-  background:linear-gradient(135deg,#0d9488,#0f766e);
-  padding:1.8rem 1.5rem;color:#fff;
+  background:var(--white);
+  padding:1.5rem;
+  box-shadow:var(--shadow);border:1px solid var(--gray-100);
 }
-.hero-banner::after{
-  content:'';position:absolute;top:0;right:0;bottom:0;width:40%;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='120' cy='80' r='100' fill='rgba(255,255,255,.06)'/%3E%3Ccircle cx='160' cy='140' r='70' fill='rgba(255,255,255,.04)'/%3E%3C/svg%3E") no-repeat center/cover;
-  pointer-events:none;
-}
-.hero-banner h2{font-size:1.3rem;font-weight:800;margin-bottom:.4rem;position:relative;z-index:1;line-height:1.4}
-.hero-banner p{font-size:.85rem;opacity:.85;position:relative;z-index:1;line-height:1.5}
-.hero-banner .hero-stat{
-  display:inline-flex;align-items:center;gap:.35rem;
-  background:rgba(255,255,255,.15);backdrop-filter:blur(8px);
-  padding:.4rem .8rem;border-radius:10px;font-size:.8rem;font-weight:600;
-  margin-top:.8rem;position:relative;z-index:1;
+.hero-banner h2{font-size:1.15rem;font-weight:800;margin-bottom:.3rem;line-height:1.4;color:var(--gray-900)}
+.hero-banner p{font-size:.82rem;color:var(--gray-500);line-height:1.5}
+.hero-deadline{
+  display:inline-flex;align-items:center;gap:.3rem;
+  background:#fef3c7;color:#92400e;
+  padding:.3rem .7rem;border-radius:8px;font-size:.75rem;font-weight:700;
+  margin-top:.7rem;
 }
 
 /* === STATS === */
 .container{max-width:600px;margin:0 auto;padding:0 1rem 2rem}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:0 1rem 1rem}
 .stat{
-  background:var(--white);border-radius:14px;padding:.9rem .5rem;text-align:center;
+  background:var(--white);border-radius:14px;padding:.8rem .4rem;text-align:center;
   box-shadow:var(--shadow);border:1px solid var(--gray-100);
 }
-.stat .num{font-size:1.5rem;font-weight:900;color:var(--teal)}
-.stat .lbl{font-size:.68rem;color:var(--gray-400);margin-top:.15rem;font-weight:600;letter-spacing:.04em}
+.stat .num{font-size:1.4rem;font-weight:900}
+.stat .num.c-teal{color:var(--teal)}
+.stat .num.c-blue{color:#3b82f6}
+.stat .num.c-green{color:#22c55e}
+.stat .lbl{font-size:.65rem;color:var(--gray-500);margin-top:.15rem;font-weight:600;letter-spacing:.03em}
 
 /* === TAB BAR === */
-.tabs{display:flex;gap:4px;margin:1.2rem 0;background:var(--gray-100);border-radius:12px;padding:3px}
+.tabs{display:flex;gap:4px;margin:1rem 0;background:var(--gray-100);border-radius:12px;padding:3px}
 .tabs button{
-  flex:1;padding:.7rem;border:none;border-radius:10px;background:transparent;
-  cursor:pointer;font-weight:700;font-size:.82rem;transition:all .2s;
+  flex:1;padding:.65rem;border:none;border-radius:10px;background:transparent;
+  cursor:pointer;font-weight:700;font-size:.8rem;transition:all .2s;
   color:var(--gray-400);font-family:inherit;
 }
-.tabs button.active{background:var(--white);color:var(--teal);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tabs button.active{background:var(--white);color:var(--teal);box-shadow:0 2px 8px rgba(13,148,136,.12)}
 
 /* === CARD === */
 .card{
@@ -175,11 +175,6 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--gr
 .pdpa{background:var(--gray-50);border-radius:12px;padding:.9rem 1rem;margin:1rem 0;font-size:.75rem;color:var(--gray-500);border:1px solid var(--gray-200);display:flex;gap:.5rem;align-items:flex-start;line-height:1.5}
 .pdpa b{color:var(--gray-700)}
 
-/* Admin link */
-.admin-row{text-align:center;padding:1.5rem 0 .5rem}
-.admin-row a{color:var(--gray-400);text-decoration:none;font-size:.82rem;font-weight:500;transition:color .2s}
-.admin-row a:hover{color:var(--teal)}
-
 /* Footer */
 .footer{text-align:center;padding:.5rem 1rem 1.5rem;color:var(--gray-400);font-size:.7rem}
 
@@ -209,24 +204,24 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--gr
 
 <!-- Hero Banner -->
 <div class="hero-banner">
-  <h2>โครงการบริจาคโลหิต<br>ครบ 3 ครั้ง ประจำปี 2569</h2>
+  <h2>👕 โครงการบริจาคโลหิต ครบ 3 ครั้ง ประจำปี 2569</h2>
   <p>ลงทะเบียนรับเสื้อฟรี! ภายใน 31 ธ.ค. 2569</p>
-  <div class="hero-stat">📋 ผู้มีสิทธิ์ <span id="hero-count" style="font-weight:900">—</span> คน</div>
+  <div class="hero-deadline">⏰ ผู้มีสิทธิ์ <span id="hero-count" style="font-weight:900">—</span> คน</div>
 </div>
 
 <div class="container">
   <!-- Stats -->
   <div class="stats">
     <div class="stat">
-      <div class="num" id="s-total">—</div>
+      <div class="num c-teal" id="s-total">—</div>
       <div class="lbl">ผู้มีสิทธิ์</div>
     </div>
     <div class="stat">
-      <div class="num" id="s-confirmed">—</div>
-      <div class="lbl">ยืนยันแล้ว</div>
+      <div class="num c-blue" id="s-confirmed">—</div>
+      <div class="lbl">ลงทะเบียนแล้ว</div>
     </div>
     <div class="stat">
-      <div class="num" id="s-received">—</div>
+      <div class="num c-green" id="s-received">—</div>
       <div class="lbl">รับเสื้อแล้ว</div>
     </div>
   </div>
@@ -349,9 +344,6 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--gr
     <div><b>PDPA</b> — ข้อมูลของท่านถูกจัดเก็บตามพ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล ใช้สำหรับการจัดส่งเสื้อเท่านั้น</div>
   </div>
 
-  <div class="admin-row">
-    <a href="admin.html">🔐 เข้าสู่ระบบแอดมิน</a>
-  </div>
   <div class="footer">© 2569 งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</div>
 </div>
 
@@ -422,15 +414,25 @@ function toggleUnitName() {
 
 async function loadStats() {
   try {
-    var { count: total } = await sb.from('donors').select('*', { count: 'exact', head: true });
-    var { count: confirmed } = await sb.from('donors').select('*', { count: 'exact', head: true }).not('location', 'is', null).neq('location', '');
-    var { count: received } = await sb.from('donors').select('*', { count: 'exact', head: true }).eq('received', true);
-    document.getElementById('s-total').textContent = total || 0;
-    document.getElementById('s-confirmed').textContent = confirmed || 0;
-    document.getElementById('s-received').textContent = received || 0;
-    document.getElementById('hero-count').textContent = total || 0;
+    // นับจากทั้ง 2 ตาราง: donors + new_registrations
+    var [d1, d2, d3, n1, n2] = await Promise.all([
+      sb.from('donors').select('*', { count: 'exact', head: true }),
+      sb.from('donors').select('*', { count: 'exact', head: true }).eq('received', true),
+      sb.from('new_registrations').select('*', { count: 'exact', head: true }),
+      sb.from('new_registrations').select('*', { count: 'exact', head: true }).eq('received', true),
+      sb.from('new_registrations').select('*', { count: 'exact', head: true })
+    ]);
+    var totalEligible = (d1.count || 0) + (d3.count || 0);
+    var totalRegistered = (d3.count || 0); // new_registrations = ลงทะเบียนใหม่
+    var totalReceived = (d2.count || 0) + (n1.count || 0);
+    document.getElementById('s-total').textContent = totalEligible;
+    document.getElementById('s-confirmed').textContent = totalRegistered;
+    document.getElementById('s-received').textContent = totalReceived;
+    document.getElementById('hero-count').textContent = totalEligible;
   } catch(e) {
     document.getElementById('s-total').textContent = '?';
+    document.getElementById('s-confirmed').textContent = '?';
+    document.getElementById('s-received').textContent = '?';
   }
 }
 
