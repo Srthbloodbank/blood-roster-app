@@ -116,9 +116,13 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
     <div id="tab-scan" class="card">
       <h2>📷 สแกน QR Code รับเสื้อ</h2>
       <div id="qr-reader"></div>
-      <div style="display:flex;gap:.5rem;margin-top:1rem">
-        <button class="btn btn-primary" onclick="startScan()" id="btn-start-scan">เปิดกล้อง</button>
-        <button class="btn btn-secondary hidden" onclick="stopScan()" id="btn-stop-scan">ปิดกล้อง</button>
+      <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="startScan()" id="btn-start-scan" style="flex:1;min-width:120px">เปิดกล้อง</button>
+        <button class="btn btn-secondary hidden" onclick="stopScan()" id="btn-stop-scan" style="flex:1;min-width:120px">ปิดกล้อง</button>
+        <label class="btn btn-secondary" style="flex:1;min-width:120px;text-align:center;cursor:pointer;margin:0">
+          📸 ถ่ายรูป QR
+          <input type="file" accept="image/*" capture="environment" onchange="scanFromPhoto(this)" style="display:none">
+        </label>
       </div>
       <div id="qr-result"></div>
     </div>
@@ -241,6 +245,24 @@ function switchTab(tab) {
   btns.forEach(function(b, i) { b.classList.toggle('active', tabs[i] === tab); });
   if (tab === 'stats') loadAdminStats();
   if (tab !== 'scan') stopScan();
+}
+
+// === Scan from Photo (fallback for PWA / in-app browsers) ===
+function scanFromPhoto(input) {
+  if (!input.files || !input.files[0]) return;
+  var file = input.files[0];
+  var box = document.getElementById('qr-result');
+  box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="loading"></span> กำลังอ่าน QR จากรูป...</div>';
+
+  Html5Qrcode.scanFile(file, true)
+    .then(function(decoded) {
+      processQr(decoded);
+    })
+    .catch(function(err) {
+      box.innerHTML = '<div class="error-msg">❌ ไม่พบ QR Code ในรูปนี้<br><span style="font-size:.8rem">ลองถ่ายใหม่ให้ชัดขึ้น หรือเข้าใกล้ QR Code มากขึ้น</span></div>';
+    });
+  // reset input so same file can be re-selected
+  input.value = '';
 }
 
 // === QR Scanner ===
