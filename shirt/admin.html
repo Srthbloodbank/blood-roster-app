@@ -198,31 +198,62 @@ function switchTab(tab) {
 }
 
 // === QR Scanner ===
+var scanPaused = false;
+
 function startScan() {
   document.getElementById('btn-start-scan').classList.add('hidden');
   document.getElementById('btn-stop-scan').classList.remove('hidden');
   document.getElementById('qr-result').innerHTML = '';
+  scanPaused = false;
+
+  // คำนวณ qrbox ให้พอดีจอมือถือ
+  var readerW = document.getElementById('qr-reader').offsetWidth || 300;
+  var qrSize = Math.min(250, Math.floor(readerW * 0.7));
 
   scanner = new Html5Qrcode('qr-reader');
   scanner.start(
     { facingMode: 'environment' },
-    { fps: 10, qrbox: { width: 250, height: 250 } },
+    { fps: 5, qrbox: { width: qrSize, height: qrSize }, aspectRatio: 1.0 },
     function(decoded) {
-      stopScan();
+      if (scanPaused) return; // ป้องกันสแกนซ้ำ
+      scanPaused = true;
+      // หยุดสแกนชั่วคราว แต่ไม่ปิดกล้อง
+      if (scanner) {
+        scanner.pause(true); // pause video + scanning
+      }
       processQr(decoded);
     },
-    function() {}
+    function() {} // ignore scan failures
   ).catch(function(err) {
-    document.getElementById('qr-result').innerHTML = '<div class="error-msg">ไม่สามารถเปิดกล้องได้: ' + escHtml(err) + '</div>';
+    document.getElementById('qr-result').innerHTML = '<div class="error-msg">ไม่สามารถเปิดกล้องได้: ' + escHtml(err) + '<br><br><button class="btn btn-primary" onclick="startScan()">🔄 ลองใหม่</button></div>';
     document.getElementById('btn-start-scan').classList.remove('hidden');
     document.getElementById('btn-stop-scan').classList.add('hidden');
   });
 }
 
-function stopScan() {
+function resumeScan() {
+  scanPaused = false;
+  document.getElementById('qr-result').innerHTML = '';
   if (scanner) {
-    scanner.stop().catch(function(){});
-    scanner.clear();
+    try {
+      scanner.resume();
+    } catch(e) {
+      // ถ้า resume ไม่ได้ ให้เปิดกล้องใหม่
+      stopScan();
+      startScan();
+    }
+  } else {
+    startScan();
+  }
+}
+
+function stopScan() {
+  scanPaused = false;
+  if (scanner) {
+    try {
+      scanner.stop().catch(function(){});
+      scanner.clear();
+    } catch(e) {}
     scanner = null;
   }
   document.getElementById('btn-start-scan').classList.remove('hidden');
@@ -315,6 +346,7 @@ async function processQr(qrData) {
     } else {
       html += '<button class="btn btn-success" style="margin-top:1rem" onclick="confirmReceive(' + donor.id + ',\'' + srcTable + '\')">✅ ยืนยันรับเสื้อ</button>';
     }
+    html += '<button class="btn btn-primary" style="margin-top:.8rem" onclick="resumeScan()">📷 สแกนคนต่อไป</button>';
     html += '</div>';
     box.innerHTML = html;
   } catch(e) {
@@ -338,7 +370,7 @@ async function confirmReceive(id, table) {
       return;
     }
 
-    document.getElementById('qr-result').innerHTML = '<div class="success-msg">✅ บันทึกเรียบร้อย — รับเสื้อแล้ว</div>';
+    document.getElementById('qr-result').innerHTML = '<div class="success-msg">✅ บันทึกเรียบร้อย — รับเสื้อแล้ว</div><button class="btn btn-primary" style="margin-top:.8rem" onclick="resumeScan()">📷 สแกนคนต่อไป</button>';
   } catch(e) {
     alert('เกิดข้อผิดพลาด');
   }
