@@ -844,8 +844,8 @@ function foodAllWordHTML(){
     function mealRow(chk,label,qtyV,timeV,extra){
       var dq=qtyV?d(6)+qtyV+d(6):d(16);
       var dt=timeV?d(8)+timeV:d(16);
-      return '<tr><td style="width:4cm;padding:0;white-space:nowrap">'+mk(chk)+' '+label+'</td>'+
-        '<td style="padding:0;white-space:nowrap">จำนวน'+dq+'คน</td>'+
+      return '<tr><td style="width:4.5cm;padding:0 0.3cm 0 0;white-space:nowrap">'+mk(chk)+' '+label+'</td>'+
+        '<td style="padding:0 0.3cm 0 0;white-space:nowrap">จำนวน'+dq+'คน</td>'+
         '<td style="padding:0;white-space:nowrap">เวลา'+dt+(extra||'')+'</td></tr>'}
     pages.push(
       '<p><br/></p>'+
