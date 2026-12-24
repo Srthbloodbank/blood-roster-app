@@ -842,21 +842,22 @@ function foodAllWordHTML(){
     var chks={};chkEl.forEach(function(c,ci){var meals=['breakfast','snack_am','lunch','snack_pm','dinner'];if(meals[ci])chks[meals[ci]]=c.textContent.indexOf('/')>=0});
     var mk=function(on){return on?'( / )':'(  )'};
     function mealRow(chk,label,qtyV,timeV,extra){
-      var dq=qtyV?d(6)+qtyV+d(6):d(16);
-      var dt=timeV?d(8)+timeV:d(16);
-      return '<tr><td style="width:4.5cm;padding:0 0.3cm 0 0;white-space:nowrap">'+mk(chk)+' '+label+'</td>'+
-        '<td style="padding:0 0.3cm 0 0;white-space:nowrap">จำนวน'+dq+'คน</td>'+
-        '<td style="padding:0;white-space:nowrap">เวลา'+dt+(extra||'')+'</td></tr>'}
+      var dq=qtyV?d(10)+qtyV+d(10):d(26);
+      var dt=timeV?d(10)+timeV:d(26);
+      return '<tr><td style="padding:0 0.2cm 0 0">'+mk(chk)+sp(2)+label+'</td>'+
+        '<td style="padding:0 0.4cm 0 0">จำนวน'+dq+'คน</td>'+
+        '<td style="padding:0">เวลา'+dt+(extra||'')+'</td></tr>'}
     pages.push(
+      '<p><br/></p>'+
       '<p><br/></p>'+
       '<p style="text-align:center;font-weight:bold">บันทึกการเบิกอาหารของฝ่ายโภชนาการ</p>'+
       '<p><br/></p>'+
       '<p style="text-align:right">วันที่ '+d(5)+v('day')+d(7)+'เดือน'+d(5)+v('mon')+d(9)+'พ.ศ.'+v('yr')+'</p>'+
-      '<p style="text-indent:1.27cm">ข้าพเจ้า'+d(4)+v('name')+d(8)+'ตำแหน่ง'+d(3)+v('pos')+d(6)+'</p>'+
+      '<p style="text-indent:1.27cm">ข้าพเจ้า '+d(4)+v('name')+d(14)+'ตำแหน่ง'+d(3)+v('pos')+d(6)+'</p>'+
       '<p>มีความประสงค์จะ ออกหน่วยรับบริจาคโลหิต ในวันที่'+d(7)+v('oday')+d(4)+'เดือน'+d(5)+v('omon')+d(9)+'พ.ศ.'+v('oyr')+'</p>'+
       '<p>ถึงวันที่'+d(10)+'เดือน'+d(31)+'พ.ศ.'+v('eyr')+sp(2)+'ระหว่างเวลา'+d(24)+'ถึงเวลา'+d(18)+'</p>'+
       '<p>จำนวนที่บริจาคโลหิต'+d(7)+v('donors')+d(13)+'คน ณ'+d(9)+v('place')+d(20)+'</p>'+
-      '<table style="border-collapse:collapse;width:100%"><col style="width:4cm"/><col/><col/>'+
+      '<table style="border-collapse:collapse;width:100%"><col style="width:5cm"/><col style="width:5.5cm"/><col/>'+
       mealRow(chks.breakfast,'อาหารเช้า','','')+
       mealRow(chks.snack_am,'อาหารว่างเช้า',v('m2qty'),v('m2time'),' น (ขอน้ำหวาน '+v('m2drink')+')')+
       mealRow(chks.lunch,'อาหารกลางวัน',v('m3qty'),'')+
