@@ -42,6 +42,9 @@ jobs:
              shirt/admin-icon-192.png shirt/admin-icon-512.png \
              shirt/apple-touch-icon.png _site/shirt/
 
+          mkdir -p _site/outreach
+          cp outreach/index.html outreach/config.js outreach/manifest.json _site/outreach/
+
       - name: Configure Pages (เปิด Pages ให้อัตโนมัติ)
         uses: actions/configure-pages@v5
         with:
