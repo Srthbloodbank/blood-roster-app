@@ -46,7 +46,7 @@ jobs:
           cp outreach/index.html outreach/config.js outreach/manifest.json _site/outreach/
 
           mkdir -p _site/roster
-          cp roster/index.html roster/api-adapter-v3.js _site/roster/
+          cp roster/index.html roster/test-api.html _site/roster/ 2>/dev/null || cp roster/index.html _site/roster/
           [ -f roster/manifest.json ] && cp roster/manifest.json _site/roster/ || true
           [ -f roster/sw.js ] && cp roster/sw.js _site/roster/ || true
           [ -f roster/favicon.ico ] && cp roster/favicon.ico _site/roster/ || true
