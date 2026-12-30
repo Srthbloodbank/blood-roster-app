@@ -795,6 +795,40 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
       return { rows: p.rows.filter(r => r.date.indexOf(ym) === 0).map(r => Object.assign({}, r, { target: '', roles: {} })), roles: ['RN หน่วย', 'RN ห้อง', 'NA', 'BB', 'รพช', 'รถ'], nicks: [], today: today() };
     }
   };
+  // หน้าสรุป/เอกสารในโหมดนี้: แพทย์มาจากแผนจริง ส่วนชื่อที่เพิ่มเองเก็บในเครื่องนี้เท่านั้น
+  const mem = {};
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem('outreach-' + k)) || mem[k] || d; } catch (e) { return mem[k] || d; } };
+  const put = (k, v) => { mem[k] = v; try { localStorage.setItem('outreach-' + k, JSON.stringify(v)); } catch (e) {} };
+  const num = v => { const r = String(v == null ? '' : v).replace(/[^\d.]/g, ''); return r === '' ? '' : Number(r); };
+  const T0 = '08.00 – 15.00 น.';
+  const pay = () => get('pay', { doc: { rate: 500, time: T0, people: {} }, staff: { rate: '', time: T0, people: {} } });
+  RO.apiSummary = async ym => {
+    const p = await readPlan(), t = today(), trips = p.rows.filter(r => r.date.indexOf(ym) === 0), dd = {};
+    trips.filter(r => r.date <= t).forEach(r => r.doctors.forEach((d, i) => { (dd[d] = dd[d] || { name: d, star: r.stars[i], dates: [] }).dates.push(r.date); }));
+    const doctors = Object.values(dd).map(d => Object.assign(d, { n: d.dates.length })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'th'));
+    return { trips: trips, people: [], doctors: doctors, today: t, info: p.info, pay: pay() };
+  };
+  RO.apiSetPay = async (c, kind, rate, time) => { const v = pay(); v[kind].rate = num(rate); v[kind].time = String(time || '').trim(); put('pay', v); return v; };
+  RO.apiSetRates = async (c, kind, map) => { const v = pay(); Object.keys(map).forEach(n => { const r = num(map[n]); if (r === '') delete v[kind].people[n]; else v[kind].people[n] = r; }); put('pay', v); return v; };
+  RO.apiOt = async ym => {
+    const p = await readPlan(), P = {}, e = get('ot-' + ym, {});
+    p.rows.filter(r => r.date.indexOf(ym) === 0).forEach(r => r.doctors.forEach(d => { (P[d] = P[d] || { name: d, pos: 'แพทย์', days: {}, edited: {} }).days[Number(r.date.slice(8))] = 'ช*'; }));
+    const staff = [];
+    Object.keys(e).forEach(n => {
+      if (!P[n]) staff.push(P[n] = { name: n, pos: e[n].pos || '', days: {}, edited: {} });
+      Object.keys(e[n].days).forEach(d => { P[n].edited[d] = true; if (e[n].days[d]) P[n].days[d] = e[n].days[d]; else delete P[n].days[d]; });
+    });
+    return { ym: ym, people: staff.concat(Object.values(P).filter(x => staff.indexOf(x) === -1)), unknown: [], staff: [], sheetUrl: '' };
+  };
+  RO.apiOtSet = async (c, ym, name, day, val) => {
+    const e = get('ot-' + ym, {}), i = name.indexOf(','), n = (i < 0 ? name : name.slice(0, i)).trim(), pos = i < 0 ? '' : name.slice(i + 1).trim();
+    if (n.length < 2) throw new Error('กรุณาใส่ชื่อ');
+    const o = e[n] = e[n] || { pos: '', days: {} };
+    if (pos) o.pos = pos;
+    if (day) o.days[day] = val;
+    put('ot-' + ym, e); return RO.apiOt(ym);
+  };
+  RO.apiOtReset = async (c, ym) => { put('ot-' + ym, {}); return RO.apiOt(ym); };
   const local = (fn, a) => RO[fn] ? RO[fn](...a) : Promise.reject(new Error('ส่วนนี้ยังใช้ไม่ได้ รอเชื่อม Apps Script'));
 
   const runner = (ok, no) => new Proxy({}, { get: (_, k) => {
@@ -807,7 +841,13 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
     if (API_URL) return;
     const n = document.createElement('div');
     n.className = 'card noprint'; n.style.marginBottom = '14px'; n.setAttribute('role', 'status');
-    n.innerHTML = '<b>ตอนนี้ดูแผนออกหน่วยได้อย่างเดียว</b><br><span class="muted">การลงชื่อ จัดเวร และสรุป จะใช้ได้หลังเชื่อม Apps Script</span>';
+    n.innerHTML = '<b>ตอนนี้ดูแผนออกหน่วยได้อย่างเดียว</b><br><span class="muted">เปิดและพิมพ์เอกสารในหน้าสรุปได้ · ลงชื่อและจัดเวรได้หลังเชื่อม Apps Script</span>';
+    document.querySelector('#otadd').placeholder = 'ชื่อ-สกุล, ตำแหน่ง';
+    document.querySelector('#otlink').classList.add('hidden');
+    const h = document.createElement('p');
+    h.className = 'muted noprint'; h.style.fontSize = '13px';
+    h.textContent = 'ชื่อที่เพิ่มและช่องที่แก้ เก็บไว้ในเครื่องนี้เท่านั้น เครื่องอื่นจะไม่เห็น';
+    document.querySelector('.otadd').after(h);
     document.querySelector('main').prepend(n);
   });
 })();
@@ -1751,6 +1791,7 @@ if (document.fonts && document.fonts.load) { document.fonts.load('15px Sarabun')
 loadHome();
 setTimeout(greet, 700);
 // เปิดจากลิงก์ ...?page=roster (เช่น ปุ่มในเว็บเวรแพทย์) → ไปหน้าเวรเลย
+if (typeof API_URL !== 'undefined' && !API_URL) { S.code = 'local'; S.view = 'ot'; } // ยังไม่เชื่อม: เปิดหน้าสรุปที่เอกสารเลย ไม่มีข้อมูลลับให้ล็อก
 if (!S.ym) S.ym = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).slice(0, 7);
 if (typeof START_PAGE !== 'undefined' && ['table', 'roster', 'sum'].indexOf(START_PAGE) !== -1) go(START_PAGE);
 // ดึงข้อมูลล่าสุดอัตโนมัติ: ทุก 2 นาที และทุกครั้งที่กลับมาเปิดหน้านี้
