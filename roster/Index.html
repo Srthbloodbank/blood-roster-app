@@ -85,6 +85,9 @@ header{position:relative;z-index:5;--hh:112px;--tw:calc(var(--hh)*1.2);min-heigh
 .paper .st2{font-size:15px;font-weight:700;margin:14px 0 6px;border-left:4px solid #a4162b;padding-left:8px}
 .paper .pf{font-size:12px;color:#44566b;line-height:1.7;border-top:1px solid #c3ced9;padding-top:8px}
 .paper .sig{display:flex;justify-content:space-between;gap:20px;margin-top:26px;font-size:12px}
+.paper .rsbox{background:#fff4d6;border:1px solid #d4a85c;border-radius:4px;padding:8px 12px;margin:10px 0 8px;font-size:13px;color:#15202b}
+.paper.page2{margin-top:18px}
+@media print{.paper.page2{page-break-before:always;margin-top:0}}
 @media print{
  @page{size:A4 portrait;margin:12mm}
  html,body{background:#fff!important}
@@ -324,18 +327,25 @@ function vSum(){
   var l=evs(S.ym),rs=doc(S.reserve);
   var per=S.docs.map(function(d){var ds=l.filter(function(e){return e.codes.indexOf(d.code)>=0});return {d:d,ds:ds}}).filter(function(x){return x.ds.length});
   var h='<div class="sumwrap" id="sumwrap"><div class="sumbar"><button class="b" data-a="closeSum">ปิด</button><b class="grow">สรุปเวรประจำเดือน'+esc(mlabel(S.ym))+'</b><button class="b p" data-a="printSum">🖨️ สั่งพิมพ์ / บันทึก PDF</button></div>';
+  var rsLine=rs?'<div class="rsbox"><b>แพทย์สำรอง</b> '+esc(rs.name)+(rs.tel?' <span style="color:#5b6b7b">'+esc(rs.tel)+'</span>':'')+'</div>':'';
+  // แผ่นที่ 1: ตารางรายวัน
   h+='<div class="paper" id="paper"><div class="ph"><div class="pt">สรุปเวรแพทย์ออกหน่วยรับบริจาคโลหิต</div><div class="ps">งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี · ประจำเดือน'+esc(mlabel(S.ym))+'</div></div>';
-  h+='<table class="pb"><thead><tr><th style="width:10%">วัน</th><th style="width:12%">วันที่</th><th>สถานที่</th><th style="width:10%">เวลา</th><th style="width:22%">แพทย์</th><th style="width:12%">การเดินทาง</th><th style="width:16%">ผู้ประสานงาน</th></tr></thead><tbody>';
-  if(!l.length)h+='<tr><td colspan="7" style="text-align:center">เดือนนี้ยังไม่มีแผนออกหน่วย</td></tr>';
-  l.forEach(function(e){var p=place(e.n),tv=e.travel||{},co=e.n?coord(e.n):null;
-    h+='<tr><td>'+W[pd(e.date).getDay()]+'</td><td>'+pd(e.date).getDate()+' '+M[pd(e.date).getMonth()].slice(0,3)+' '+(pd(e.date).getFullYear()+543)+'</td><td>'+(e.n&&p?esc(p.name):"-")+(e.type?' <br><small>('+esc(e.type)+(e.vans?' · รถ '+esc(e.vans):'')+')</small>':(e.vans?' <br><small>(รถ '+esc(e.vans)+')</small>':''))+(e.tent?' <b>(สำรอง)</b>':'')+'</td><td style="text-align:center">'+esc(e.time||"8.30 น.")+'</td><td>'+(e.codes.length?e.codes.map(function(c){var d=doc(c);return esc(d?d.name:c)}).join("<br>"):"-")+'</td><td>'+(tv.mode==="self"?"ไปเอง"+(tv.phone?" "+esc(tv.phone):""):tv.mode==="er"?"รอรับที่ ER":"-")+'</td><td>'+(co&&co.name?esc(co.name)+(co.tel?' '+esc(co.tel):''):'-')+'</td></tr>'});
+  h+='<table class="pb"><thead><tr><th style="width:12%">วัน</th><th style="width:16%">วันที่</th><th>สถานที่</th><th style="width:14%">เวลา</th><th style="width:28%">แพทย์</th></tr></thead><tbody>';
+  if(!l.length)h+='<tr><td colspan="5" style="text-align:center">เดือนนี้ยังไม่มีแผนออกหน่วย</td></tr>';
+  l.forEach(function(e){var p=place(e.n);
+    h+='<tr><td>'+W[pd(e.date).getDay()]+'</td><td>'+pd(e.date).getDate()+' '+M[pd(e.date).getMonth()].slice(0,3)+' '+(pd(e.date).getFullYear()+543)+'</td><td>'+(e.n&&p?esc(p.name):"-")+(e.type?' <br><small>('+esc(e.type)+(e.vans?' · รถ '+esc(e.vans):'')+')</small>':(e.vans?' <br><small>(รถ '+esc(e.vans)+')</small>':''))+(e.tent?' <b>(สำรอง)</b>':'')+'</td><td style="text-align:center">'+esc(e.time||"8.30 น.")+'</td><td>'+(e.codes.length?e.codes.map(function(c){var d=doc(c);return esc(d?d.name:c)}).join("<br>"):"-")+'</td></tr>'});
   h+='</tbody></table>';
-  h+='<div class="st2">สรุปจำนวนเวรรายบุคคล</div><table class="pb"><thead><tr><th style="width:10%">รหัส</th><th style="width:30%">ชื่อแพทย์</th><th style="width:16%">สตาร์</th><th style="width:10%">จำนวน</th><th>วันที่ออกหน่วย</th></tr></thead><tbody>';
+  h+=rsLine;
+  h+='<div class="pf">รวมวันออกหน่วย '+l.length+' วัน · แพทย์ที่มีเวร '+per.length+' คน<br>'+esc(S.note)+'<div class="sig"><div>ผู้จัดทำ ..............................................</div><div>ผู้ตรวจสอบ ..............................................</div></div></div></div>';
+  // แผ่นที่ 2: สรุปรายบุคคล
+  h+='<div class="paper page2" id="paper2"><div class="ph"><div class="pt">สรุปจำนวนเวรรายบุคคล</div><div class="ps">งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี · ประจำเดือน'+esc(mlabel(S.ym))+'</div></div>';
+  h+='<table class="pb"><thead><tr><th style="width:12%">รหัส</th><th style="width:34%">ชื่อแพทย์</th><th style="width:18%">สตาร์</th><th style="width:12%">จำนวน</th><th>วันที่ออกหน่วย</th></tr></thead><tbody>';
   if(!per.length)h+='<tr><td colspan="5" style="text-align:center">-</td></tr>';
   per.forEach(function(x){h+='<tr><td style="text-align:center">'+esc(x.d.code)+'</td><td>'+esc(x.d.name)+'</td><td>'+esc(x.d.tel||"-")+'</td><td style="text-align:center">'+x.ds.length+'</td><td>'+x.ds.map(function(e){return pd(e.date).getDate()}).join(", ")+'</td></tr>'});
   h+='</tbody></table>';
-  h+='<div class="pf">รวมวันออกหน่วย '+l.length+' วัน · แพทย์ที่มีเวร '+per.length+' คน'+(rs?' · แพทย์สำรอง '+esc(rs.name)+(rs.tel?" "+esc(rs.tel):""):"")+'<br>'+esc(S.note)+'<div class="sig"><div>ผู้จัดทำ ..............................................</div><div>ผู้ตรวจสอบ ..............................................</div></div></div>';
-  return h+'</div></div>';
+  h+=rsLine;
+  h+='<div class="pf">รวมแพทย์ที่มีเวร '+per.length+' คน<div class="sig"><div>ผู้จัดทำ ..............................................</div><div>ผู้ตรวจสอบ ..............................................</div></div></div></div>';
+  return h+'</div>';
 }
 function ser(){return evs(S.ym).map(function(e){return pd(e.date).getDate()+" "+(e.n||"-")+(e.codes.length?" "+e.codes.join(" "):"")+(e.tent?" ?":"")}).join("\n")}
 function vAdmin(){
