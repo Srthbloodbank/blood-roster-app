@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><title>Test</title></head><body>
+<h2>Test JSONP to both URLs</h2>
+<pre id="log"></pre>
+<script>
+var log=document.getElementById("log");
+function test(name,url){
+  var sc=document.createElement("script");
+  var cb="__t"+Date.now()+Math.random();
+  window[cb]=function(d){log.textContent+=name+": OK "+JSON.stringify(d).slice(0,100)+"\n"};
+  sc.onerror=function(){log.textContent+=name+": FAIL\n"};
+  sc.src=url+(url.indexOf("?")>=0?"&":"?")+"callback="+cb;
+  document.head.appendChild(sc);
+  setTimeout(function(){if(!sc._done)log.textContent+=name+": TIMEOUT\n"},10000);
+}
+test("Roster","https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec");
+test("Supply","https://script.google.com/macros/s/AKfycbwXQwtsvzSLJ_-uGmRW51-yVTeDVYBaI8LXKjZVCTqT5oCDFlEjWV4SJTyj5vu8VByu/exec");
+</script></body></html>
