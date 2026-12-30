@@ -734,20 +734,84 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
   const call = (fn, args) => fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
     .then(r => r.json()).catch(() => { throw new Error('เชื่อมต่อ Apps Script ไม่ได้ ตรวจลิงก์ /exec และสิทธิ์ "ทุกคน"'); })
     .then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
+  /* ---------- โหมดดูอย่างเดียว: ยังไม่มีลิงก์ Apps Script → อ่านแผนจากชีตเวรแพทย์โดยตรง ---------- */
+  const PLAN_ID = '1MR-m4-5IEhpARB3BMZqJNRGAthM2xKqAKx5liKDwSyA';
+  const DOWS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+  const parseCsv = t => {
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cur.trim()); cur = ''; }
+      else if (c === '\n') { row.push(cur.trim()); rows.push(row); row = []; cur = ''; }
+      else if (c !== '\r') cur += c;
+    }
+    if (cur || row.length) { row.push(cur.trim()); rows.push(row); }
+    return rows.slice(1);
+  };
+  const tab = n => fetch('https://docs.google.com/spreadsheets/d/' + PLAN_ID + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(n) + '&_=' + Date.now())
+    .then(r => { if (!r.ok) throw 0; return r.text(); }).then(parseCsv).catch(() => { throw new Error('อ่านแผนจากชีตเวรแพทย์ไม่ได้ ลองกดอัปเดตอีกครั้ง'); });
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const no = v => v === '' || isNaN(Number(v)) ? v : String(Number(v));
+  async function readPlan() {
+    const [plan, docs, places, set] = await Promise.all(['แผน', 'แพทย์', 'สถานที่', 'ตั้งค่า'].map(tab));
+    const D = {}, P = {}, info = {};
+    docs.forEach(r => { if (r[0]) D[r[0].toUpperCase()] = { name: r[1], star: r[2] || '' }; });
+    places.forEach(r => { if (r[0]) P[no(r[0])] = r[1]; });
+    set.forEach(r => {
+      if (!r[1]) return;
+      if (r[0].indexOf('สำรอง') !== -1) { const d = D[r[1].toUpperCase()]; info.backup = d ? (d.name + ' ' + d.star).trim() : r[1]; }
+      else if (r[0].indexOf('หมายเหตุ') !== -1) info.note = r[1];
+    });
+    const split = v => {
+      const o = { codes: [], extra: [] };
+      String(v || '').split(',').map(x => x.trim()).filter(x => x && x !== '-').forEach(x => /^D\d+$/i.test(x) ? o.codes.push(x.toUpperCase()) : o.extra.push(x));
+      return o;
+    };
+    const of = c => D[c] || { name: c, star: '' };
+    const rows = plan.map(r => {
+      const date = (r[0] || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+      const cur = split(r[3]), orig = split(r[4]), extra = cur.extra.join(', '), u = no(r[1] || '') || '0';
+      if (u === '0' && !extra && !cur.codes.length) return null;
+      const swapped = orig.codes.length && orig.codes.join() !== cur.codes.join();
+      return { date: date, dow: DOWS[new Date(date + 'T00:00:00').getDay()], unitNo: u, place: u !== '0' ? (P[u] || r[5] || 'หน่วย ' + u) : (extra || 'ยังไม่กำหนดสถานที่'),
+        time: r[2] || '', doctors: cur.codes.map(c => of(c).name), stars: cur.codes.map(c => of(c).star),
+        swappedFrom: swapped ? orig.codes.map(c => of(c).name).join(', ') : '', note: r[7] || '', names: [] };
+    }).filter(Boolean).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+    return { rows: rows, info: info };
+  }
+  const RO = {
+    apiInit: async () => {
+      const p = await readPlan(), t = today(), d = new Date(t.slice(0, 7) + '-15T00:00:00'); d.setMonth(d.getMonth() - 1);
+      const from = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+      return { staff: [], plan: p.rows.filter(r => r.date >= from && r.date < t).concat(p.rows.filter(r => r.date >= t).slice(0, 40)), today: t, from: from, info: p.info };
+    },
+    apiMonth: async ym => { const p = await readPlan(); return { rows: p.rows.filter(r => r.date.indexOf(ym) === 0), info: p.info, today: today() }; },
+    apiRoster: async ym => {
+      const p = await readPlan();
+      return { rows: p.rows.filter(r => r.date.indexOf(ym) === 0).map(r => Object.assign({}, r, { target: '', roles: {} })), roles: ['RN หน่วย', 'RN ห้อง', 'NA', 'BB', 'รพช', 'รถ'], nicks: [], today: today() };
+    }
+  };
+  const local = (fn, a) => RO[fn] ? RO[fn](...a) : Promise.reject(new Error('ส่วนนี้ยังใช้ไม่ได้ รอเชื่อม Apps Script'));
+
   const runner = (ok, no) => new Proxy({}, { get: (_, k) => {
     if (k === 'withSuccessHandler') return f => runner(f, no);
     if (k === 'withFailureHandler') return f => runner(ok, f);
-    return (...a) => { if (API_URL) call(k, a).then(ok, no); };
+    return (...a) => { (API_URL ? call(k, a) : local(k, a)).then(ok, no); };
   } });
   window.google = { script: { run: runner() } };
   document.addEventListener('DOMContentLoaded', () => {
     if (API_URL) return;
-    document.querySelector('main').innerHTML = '<div class="card"><h2>ยังไม่ได้เชื่อมข้อมูล</h2><p>ใส่ลิงก์ Apps Script (ลงท้าย /exec) ในไฟล์ <b>outreach/config.js</b></p></div>';
-    document.querySelector('nav').remove();
+    const n = document.createElement('div');
+    n.className = 'card noprint'; n.style.marginBottom = '14px'; n.setAttribute('role', 'status');
+    n.innerHTML = '<b>ตอนนี้ดูแผนออกหน่วยได้อย่างเดียว</b><br><span class="muted">การลงชื่อ จัดเวร และสรุป จะใช้ได้หลังเชื่อม Apps Script</span>';
+    document.querySelector('main').prepend(n);
   });
 })();
 </script>
-<script>var START_PAGE = new URLSearchParams(location.search).get('page') || '';</script>
+<script>var START_PAGE = new URLSearchParams(location.search).get('page') || (API_URL ? '' : 'table');</script>
 <script>
 const MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const MSHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -1686,6 +1750,7 @@ if (document.fonts && document.fonts.load) { document.fonts.load('15px Sarabun')
 loadHome();
 setTimeout(greet, 700);
 // เปิดจากลิงก์ ...?page=roster (เช่น ปุ่มในเว็บเวรแพทย์) → ไปหน้าเวรเลย
+if (!S.ym) S.ym = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).slice(0, 7);
 if (typeof START_PAGE !== 'undefined' && ['table', 'roster', 'sum'].indexOf(START_PAGE) !== -1) go(START_PAGE);
 // ดึงข้อมูลล่าสุดอัตโนมัติ: ทุก 2 นาที และทุกครั้งที่กลับมาเปิดหน้านี้
 setInterval(() => { if (!document.hidden && !S.edit && !document.querySelector('.paybox[open]') && $('#rsheet').classList.contains('hidden')) refresh(false); }, 120000);
