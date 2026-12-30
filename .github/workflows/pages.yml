@@ -46,7 +46,10 @@ jobs:
           cp outreach/index.html outreach/config.js outreach/manifest.json _site/outreach/
 
           mkdir -p _site/roster
-          cp roster/index.html roster/test-api.html _site/roster/ 2>/dev/null || cp roster/index.html _site/roster/
+          cp roster/index.html _site/roster/
+          cp roster/manifest.json _site/roster/ 2>/dev/null || true
+          cp roster/apple-touch-icon.png roster/icon-192.png roster/icon-512.png roster/icon-maskable-512.png roster/favicon.ico _site/roster/ 2>/dev/null || true
+          cp roster/test-api.html _site/roster/ 2>/dev/null || true
           [ -f roster/manifest.json ] && cp roster/manifest.json _site/roster/ || true
           [ -f roster/sw.js ] && cp roster/sw.js _site/roster/ || true
           [ -f roster/favicon.ico ] && cp roster/favicon.ico _site/roster/ || true
