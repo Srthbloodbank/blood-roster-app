@@ -750,15 +750,18 @@ function upd(){
   render();
 }
 render();
+/* เรียก adapter โดยตรง - ไม่ผ่าน claude.use ที่มีปัญหา scope บน Safari */
 (function(){
-  var u=window.claude&&claude.use?claude.use("db"):Promise.resolve(null);
-  u.then(function(c){
-    if(!c){nodb=true;render();return}
+  window.dbg&&window.dbg("🚀 เรียก adapter ตรง (bypass claude.use)");
+  if(!window.claude||!window.claude.use){nodb=true;render();window.dbg&&window.dbg("❌ window.claude.use ไม่พร้อม");return}
+  window.claude.use("db").then(function(c){
+    if(!c){nodb=true;render();window.dbg&&window.dbg("❌ use(\"db\") return null");return}
     db=c;
-    db.doc("cfg/main").onSnapshot(function(s){var d=s.data()||{};S.docs=(d.docs||[]).slice().sort(dsort);S.places=d.places||[];S.coords=d.coords||[];S.reserve=d.reserve||"";S.note=d.note||"";upd()},function(){});
-    db.collection("events").onSnapshot(function(q){S.events=q.docs.map(function(x){var d=x.data();return {id:x.id,date:d.date,n:d.n||0,codes:d.codes||[],orig:d.orig||null,travel:d.travel||null,tent:!!d.tent,time:d.time||"8.30 น.",type:d.type||"",vans:d.vans||""}});evl=true;upd()},function(){});
+    window.dbg&&window.dbg("💾 ตั้ง db และผูก subscribers");
+    db.doc("cfg/main").onSnapshot(function(sn){var d=sn.data()||{};S.docs=(d.docs||[]).slice().sort(dsort);S.places=d.places||[];S.coords=d.coords||[];S.reserve=d.reserve||"";S.note=d.note||"";upd();window.dbg&&window.dbg("📊 cfg อัปเดต "+S.docs.length+" หมอ "+S.places.length+" หน่วย")},function(){});
+    db.collection("events").onSnapshot(function(q){S.events=q.docs.map(function(x){var d=x.data();return {id:x.id,date:d.date,n:d.n||0,codes:d.codes||[],orig:d.orig||null,travel:d.travel||null,tent:!!d.tent,time:d.time||"8.30 น.",type:d.type||"",vans:d.vans||""}});evl=true;upd();window.dbg&&window.dbg("📅 events อัปเดต "+S.events.length+" วัน")},function(){});
     db.collection("log").orderBy("ts","desc").limit(5).onSnapshot(function(q){S.log=q.docs.map(function(x){return x.data().t});upd()},function(){});
-  }).catch(function(){nodb=true;render()});
+  }).catch(function(e){nodb=true;render();window.dbg&&window.dbg("❌ use ล้มเหลว: "+(e&&e.message||e))});
 })();
 </script>
 <script>
