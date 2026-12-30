@@ -87,12 +87,13 @@ header{position:relative;z-index:5;--hh:112px;--tw:calc(var(--hh)*1.2);min-heigh
 .paper .sig{display:flex;justify-content:space-between;gap:20px;margin-top:26px;font-size:15px;color:#000}
 .paper .rsbox{background:#fff4d6;border:1px solid #d4a85c;border-radius:4px;padding:10px 14px;margin:10px 0 8px;font-size:17px;color:#000}
 .paper.page2{margin-top:18px}
+.paper .pb .d-abbr{display:none}
 @media (max-width:640px){
  .sumwrap{padding:0 0 20px}
  .sumbar{flex-wrap:wrap;gap:4px;padding:6px 8px}
  .sumbar b{font-size:12px;flex-basis:100%;order:-1;text-align:center;margin-bottom:2px}
  .sumbar button{font-size:12px;padding:6px 8px;flex:1;min-width:0}
- .paper{max-width:100%;margin:6px 4px;padding:10px 8px;font-size:11.5px;line-height:1.35;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.1)}
+ .paper{max-width:100%;width:100%;margin:6px 0;padding:8px 6px;box-sizing:border-box;font-size:11.5px;line-height:1.35;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.1)}
  .paper .ph{padding-bottom:5px;margin-bottom:6px}
  .paper .pt{font-size:14px;line-height:1.25}
  .paper .ps{font-size:10px;margin-top:2px}
@@ -100,6 +101,8 @@ header{position:relative;z-index:5;--hh:112px;--tw:calc(var(--hh)*1.2);min-heigh
  .paper .pb th,.paper .pb td{padding:3px 3px;line-height:1.3;word-break:break-word;overflow-wrap:break-word;vertical-align:top}
  .paper .pb th{font-size:11px}
  .paper .pb .yr{display:none}
+ .paper .pb .d-full{display:none}
+ .paper .pb .d-abbr{display:inline}
  .paper .pb small{font-size:9.5px;line-height:1.2}
  .paper .st2{font-size:13px;margin:8px 0 4px;padding-left:5px;border-left-width:3px}
  .paper .rsbox{font-size:12px;padding:6px 8px;margin:6px 0 4px;line-height:1.4}
@@ -374,10 +377,11 @@ function vSum(){
   var rsLine=rs?'<div class="rsbox"><b>แพทย์สำรอง</b> '+esc(rs.name)+(rs.tel?' <span style="color:#5b6b7b">'+esc(rs.tel)+'</span>':'')+'</div>':'';
   // แผ่นที่ 1: ตารางรายวัน
   h+='<div class="paper" id="paper"><div class="ph"><div class="pt">สรุปเวรแพทย์ออกหน่วยรับบริจาคโลหิต</div><div class="ps">งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี · ประจำเดือน'+esc(mlabel(S.ym))+'</div></div>';
-  h+='<table class="pb"><thead><tr><th style="width:11%">วัน</th><th style="width:16%">วันที่</th><th style="width:33%">สถานที่</th><th style="width:13%">เวลา</th><th style="width:27%">แพทย์</th></tr></thead><tbody>';
+  var WA=["อา","จ.","อ.","พ.","พฤ","ศ.","ส."];
+  h+='<table class="pb"><thead><tr><th style="width:9%">วัน</th><th style="width:15%">วันที่</th><th style="width:34%">สถานที่</th><th style="width:13%">เวลา</th><th style="width:29%">แพทย์</th></tr></thead><tbody>';
   if(!l.length)h+='<tr><td colspan="5" style="text-align:center">เดือนนี้ยังไม่มีแผนออกหน่วย</td></tr>';
-  l.forEach(function(e){var p=place(e.n);
-    h+='<tr><td>'+W[pd(e.date).getDay()]+'</td><td><b>'+pd(e.date).getDate()+'</b> '+M[pd(e.date).getMonth()].slice(0,3)+' <span class="yr">'+(pd(e.date).getFullYear()+543)+'</span></td><td>'+(e.n&&p?esc(p.name):"-")+(e.type?' <br><small>('+esc(e.type)+(e.vans?' · รถ '+esc(e.vans):'')+')</small>':(e.vans?' <br><small>(รถ '+esc(e.vans)+')</small>':''))+(e.tent?' <b>(สำรอง)</b>':'')+'</td><td style="text-align:center">'+esc(e.time||"8.30 น.")+'</td><td>'+(e.codes.length?e.codes.map(function(c){var d=doc(c);return esc(d?d.name:c)}).join("<br>"):"-")+'</td></tr>'});
+  l.forEach(function(e){var p=place(e.n),dy=pd(e.date).getDay();
+    h+='<tr><td><span class="d-full">'+W[dy]+'</span><span class="d-abbr">'+WA[dy]+'</span></td><td><b>'+pd(e.date).getDate()+'</b> '+M[pd(e.date).getMonth()].slice(0,3)+' <span class="yr">'+(pd(e.date).getFullYear()+543)+'</span></td><td>'+(e.n&&p?esc(p.name):"-")+(e.type?' <br><small>('+esc(e.type)+(e.vans?' · รถ '+esc(e.vans):'')+')</small>':(e.vans?' <br><small>(รถ '+esc(e.vans)+')</small>':''))+(e.tent?' <b>(สำรอง)</b>':'')+'</td><td style="text-align:center">'+esc(e.time||"8.30 น.")+'</td><td>'+(e.codes.length?e.codes.map(function(c){var d=doc(c);return esc(d?d.name:c)}).join("<br>"):"-")+'</td></tr>'});
   h+='</tbody></table>';
   h+=rsLine;
   h+='<div class="pf">รวมวันออกหน่วย '+l.length+' วัน · แพทย์ที่มีเวร '+per.length+' คน<br>'+esc(S.note)+'<div class="sig"><div>ผู้จัดทำ ..............................................</div><div>ผู้ตรวจสอบ ..............................................</div></div></div></div>';
