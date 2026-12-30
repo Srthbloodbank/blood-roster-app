@@ -71,16 +71,29 @@ var SEED={
 {"id":"2026-10-30","date":"2026-10-30","n":42,"codes":["D17"],"orig":["D17"],"time":"8.30 น."}
 ]
 };
+var GH_URL='https://srthbloodbank.github.io/blood-roster-app/roster/';
+
 function doGet(e){
-  var cb=e&&e.parameter&&e.parameter.callback;
-  if(cb){
-    var data=getState();
-    var json=JSON.stringify(data);
-    return ContentService.createTextOutput(cb+'('+json+')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  // ย้ายไปใช้งานที่ GitHub Pages แล้ว - เปลี่ยนเส้นทางให้อัตโนมัติ
+  return HtmlService.createHtmlOutput(
+    '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url='+GH_URL+'">'+
+    '<title>เวรแพทย์ออกหน่วย</title>'+
+    '<style>body{font-family:-apple-system,"IBM Plex Sans Thai",sans-serif;text-align:center;padding:40px;background:#14263a;color:#fff}a{color:#ffb3b3}</style>'+
+    '<h2>เวรแพทย์ออกหน่วย</h2><p>ย้ายไปใช้งานที่ <a href="'+GH_URL+'">'+GH_URL+'</a></p>'+
+    '<script>location.replace("'+GH_URL+'")</script>'
+  ).setTitle('เวรแพทย์ออกหน่วย').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// รับคำขอเขียนข้อมูลจากเว็บ GitHub Pages
+function doPost(e){
+  try{
+    var body=JSON.parse(e.postData.contents);
+    var ops=body.ops||(body.op?[body.op]:[]);
+    applyOps(ops);
+    return ContentService.createTextOutput(JSON.stringify({ok:true,n:ops.length})).setMimeType(ContentService.MimeType.JSON);
+  }catch(err){
+    return ContentService.createTextOutput(JSON.stringify({ok:false,err:String(err)})).setMimeType(ContentService.MimeType.JSON);
   }
-  return HtmlService.createHtmlOutputFromFile('Index').setTitle('เวรแพทย์ออกหน่วย')
-    .addMetaTag('viewport','width=device-width, initial-scale=1, viewport-fit=cover')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 function ss_(){return SpreadsheetApp.getActive()||SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SS'))}
 function sh_(n){var s=ss_().getSheetByName(n);if(!s){s=ss_().insertSheet(n);s.getRange(1,1,1,H[n].length).setValues([H[n]]).setFontWeight('bold');s.setFrozenRows(1)}return s}
