@@ -733,7 +733,23 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 <!-- รายงานสำหรับพิมพ์ / PDF (แสดงเฉพาะตอนพิมพ์) -->
 <div class="report" id="report"></div>
 
-<script src="config.js"></script>
+<script>
+// อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
+const BUILD = '20261230-1';
+(function () {
+  const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+    if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
+    const a = document.activeElement;
+    if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; // กำลังพิมพ์อยู่ รอรอบหน้า
+    if (typeof S !== 'undefined' && S.picked && S.picked.length) return; // เลือกชื่อค้างไว้
+    const q = new URLSearchParams(location.search); q.set('v', j.v);
+    location.replace(location.pathname + '?' + q);
+  }).catch(() => {});
+  check();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
+</script>
+<script src="config.js?v=20261230-1"></script>
 <script>
 // เชื่อมหน้าเว็บกับ Apps Script (แทน google.script.run)
 (function () {
@@ -1115,6 +1131,7 @@ async function loadSummary() {
     renderForms();
     setView(S.view);
   } catch (e) {
+    if (!/รหัส/.test(e.message || e)) { toast(e.message || e, true); return; } // เน็ตหลุด/ระบบขัดข้อง ไม่ใช่รหัสผิด
     S.code = ''; $('#sum').classList.add('hidden'); $('#lock').classList.remove('hidden');
     const lk = $('#lock'); lk.classList.remove('shake'); void lk.offsetWidth; lk.classList.add('shake');
     toast(e.message || e, true); say('อุ๊ย รหัสไม่ถูกน้า');
