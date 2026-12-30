@@ -173,6 +173,7 @@ if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.
 window.dbg("Debug panel พร้อม");
 window.dbg("API URL: "+"https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec");
 /* api-adapter inline v4 */
+window.dbg("🔧 เริ่มโหลด api-adapter...");
 /* ตัวเชื่อม Google Apps Script API v2 - มีการ retry และแสดง error ชัดเจน */
 (function(){
   var API="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec";
@@ -285,7 +286,9 @@ window.dbg("API URL: "+"https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxV
   }
 
   window.claude=window.claude||{};
+  window.dbg("✓ ตั้ง window.claude.use สำเร็จ typeof="+typeof window.claude.use);
   window.claude.use=function(what){
+    window.dbg("🎯 claude.use(\""+what+"\") ถูกเรียก");
     if(what!=="db")return Promise.resolve(null);
     return load().then(function(){
       var e=document.getElementById("__api_err");if(e)e.remove();
