@@ -484,6 +484,10 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 .otbank{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}
 .otbank input{width:22px;height:22px;flex:none}
 .otbank small{display:block;color:var(--muted)}
+.otsheet{overflow:auto;max-height:75vh;background:#d9d9d9;border-radius:12px;padding:8px;-webkit-overflow-scrolling:touch}
+.otsheet .ot-page{width:1200px;zoom:var(--z,1);background:#fff;padding:20px 24px;box-sizing:border-box;margin-bottom:12px}
+.otzoom{margin:8px 0;width:100%}
+.otpaperon .otadd,.otpaperon #otreset,.otpaperon #otlink{display:none}
 .otlink{display:inline-block;margin-top:4px;color:inherit;font-size:13px}
 .ot-page{page:ot;font-family:Sarabun,'TH Sarabun New',Anuphan,sans-serif;color:#000;break-after:page;font-size:12px}
 .ot-page:last-child{break-after:auto}
@@ -681,7 +685,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
             <label class="otlbl">เลขที่คำสั่ง<input id="otno" inputmode="numeric" placeholder="เช่น 646"></label>
             <label class="otlbl">ลงวันที่<input id="otdate" type="date"></label>
           </div>
-          <p class="muted noprint" style="font-size:13px">ชื่อมาจากคนที่กดลงชื่อออกหน่วยเท่านั้น · เจ้าหน้าที่ธนาคารเลือดเป็น <b>ช</b> คนอื่นเป็น <b>ช*</b> · แตะชื่อเพื่อระบุตำแหน่ง แตะช่องเพื่อใส่หรือเอาออก (กรอบส้ม = แก้เอง)</p>
+          <p class="muted noprint" style="font-size:13px">ชื่อมาจากคนที่กดลงชื่อออกหน่วยเท่านั้น · ธนาคารเลือด = <b>ช</b> คนอื่น = <b>ช*</b></p>
           <div id="otbody"></div>
           <div class="otadd noprint"><input id="otadd" list="otnames" placeholder="เพิ่มชื่อเข้าตาราง" aria-label="เพิ่มชื่อเข้าตาราง"><datalist id="otnames"></datalist><button class="btn" id="otaddbtn">เพิ่ม</button></div>
           <button class="btn sun secbtn noprint" data-print="ot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg><span>พิมพ์ตารางแนวนอน (PDF)</span></button>
@@ -735,7 +739,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261230-1';
+const BUILD = '20261230-2';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -749,7 +753,7 @@ const BUILD = '20261230-1';
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();
 </script>
-<script src="config.js?v=20261230-1"></script>
+<script src="config.js?v=20261230-2"></script>
 <script>
 // เชื่อมหน้าเว็บกับ Apps Script (แทน google.script.run)
 (function () {
@@ -1420,7 +1424,10 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
 /* ---------- ตารางปฏิบัติงานรายเดือน (เอกสารแนวนอน) ---------- */
 const OT_TITLES = ['ตารางการปฏิบัติงานนอกเวลาราชการ กลุ่มงานเทคนิคการแพทย์และพยาธิวิทยาคลินิก(หน่วยกาชาดเคลื่อนที่) โรงพยาบาลสุราษฎร์ธานี',
   'ตารางการปฏิบัติงานรับบริจาคโลหิตเคลื่อนที่ กลุ่มงานเทคนิคการแพทย์และพยาธิวิทยาคลินิก(งานธนาคารเลือด) โรงพยาบาลสุราษฎร์ธานี'];
-const otOpt = { title: 0, paper: 'legal', order: {} };
+const otOpt = { title: 0, paper: 'legal', order: {}, view: 'paper', fit: false };
+// ย่อเอกสารให้พอดีความกว้างจอ
+function otFit() { const b = $('#otbody .otsheet'); if (b) b.style.setProperty('--z', otOpt.fit ? Math.min(1, (b.clientWidth - 16) / 1200).toFixed(3) : (window.innerWidth < 700 ? .8 : 1)); }
+window.addEventListener('resize', otFit);
 const isOff = d => d.dow === 'ส' || d.dow === 'อา';
 // เลขที่/ลงวันที่คำสั่ง จำไว้ในเครื่องแยกตามเดือน
 function otOrder() { try { return JSON.parse(localStorage.getItem('otOrder-' + S.ym)) || otOpt.order[S.ym] || {}; } catch (e) { return otOpt.order[S.ym] || {}; } }
@@ -1448,7 +1455,13 @@ function renderOt() {
   const old = $('#otbody .otwrap'), x = old ? old.scrollLeft : 0;
   const shifts = o.people.reduce((s, p) => s + Object.keys(p.days).length, 0);
   const warn = `<p class="otwarn">ลงชื่อออกหน่วย เดือน${monthLabel()} <b>${o.people.length}</b> คน · รวม <b>${shifts}</b> เวร</p>`;
-  $('#otbody').innerHTML = warn + (o.people.length ? `<div class="otwrap"><table class="otgrid"><thead><tr><th class="otn">ชื่อ-สกุล</th>${info.days.map(d => `<th class="${isOff(d) ? 'we' : ''}">${d.d}<small>${d.dow}</small></th>`).join('')}<th>OT</th></tr></thead><tbody>` +
+  const seg = `<div class="seg noprint"><button data-otview="paper" aria-pressed="${otOpt.view === 'paper'}">แบบกระดาษ</button><button data-otview="edit" aria-pressed="${otOpt.view === 'edit'}">แก้ไข / ระบุตำแหน่ง</button></div>`;
+  $('#sec-ot').classList.toggle('otpaperon', otOpt.view === 'paper');
+  if (otOpt.view === 'paper' && o.people.length) {
+    $('#otbody').innerHTML = warn + seg + `<div class="otsheet${otOpt.fit ? ' fit' : ''}" tabindex="0" aria-label="ตัวอย่างเอกสาร">${otReport()}</div><button class="rtool otzoom noprint" data-otzoom="1">${otOpt.fit ? 'ขยายให้อ่านชัด' : 'ย่อให้เห็นทั้งใบ'}</button>`;
+    otFit();
+  } else
+  $('#otbody').innerHTML = warn + seg + (o.people.length ? `<div class="otwrap"><table class="otgrid"><thead><tr><th class="otn">ชื่อ-สกุล</th>${info.days.map(d => `<th class="${isOff(d) ? 'we' : ''}">${d.d}<small>${d.dow}</small></th>`).join('')}<th>OT</th></tr></thead><tbody>` +
     o.people.map((p, i) => `<tr><th class="otn"><button data-otpos="${i}">${i + 1}. ${esc(p.name)}<small>${esc(p.pos || 'แตะเพื่อระบุตำแหน่ง')}</small></button></th>${info.days.map(d => `<td class="${isOff(d) ? 'we' : ''}"><button data-otc="${i}|${d.d}" class="${p.edited && p.edited[d.d] ? 'ed' : ''}" aria-label="${esc(firstName(p.name))} วันที่ ${d.d}">${esc(p.days[d.d] || '')}</button></td>`).join('')}<td class="ott">${Object.keys(p.days).length}</td></tr>`).join('') +
     '</tbody></table></div>' : '<p class="muted">เดือนนี้ยังไม่มีคนลงชื่อออกหน่วย</p>');
   const w = $('#otbody .otwrap'); if (w) w.scrollLeft = x;
@@ -1808,6 +1821,8 @@ document.addEventListener('click', e => {
   else if (t.dataset.qn) { const i = $('#rsname'), cur = i.value.split(',').map(s => s.trim()).filter(Boolean); if (cur.indexOf(t.dataset.qn) === -1) cur.push(t.dataset.qn); i.value = cur.join(', '); t.classList.add('on'); }
   else if (t.id === 'radmin') toggleRosterAdmin();
   else if (t.dataset.otc) otTap(t);
+  else if (t.dataset.otview) { otOpt.view = t.dataset.otview; renderOt(); }
+  else if (t.dataset.otzoom) { otOpt.fit = !otOpt.fit; renderOt(); }
   else if (t.dataset.otpos) otPos(Number(t.dataset.otpos));
   else if (t.dataset.otpsave) otPosSave();
   else if (t.dataset.otpclose) $('#rsheet').classList.add('hidden');
@@ -1818,10 +1833,11 @@ document.addEventListener('click', e => {
   else if (t.id === 'save') save();
   else if (t.id === 'unlock') { S.code = $('#pin').value.trim(); $('#pin').value = ''; $('#pin').type = 'password'; const ey = $('#eye'); ey.setAttribute('aria-pressed', false); ey.querySelector('.eyeslash').style.display = ''; loadSummary(); }
 });
-$('#ottitle').addEventListener('change', e => { otOpt.title = Number(e.target.value); });
+$('#ottitle').addEventListener('change', e => { otOpt.title = Number(e.target.value); if (S.ot) renderOt(); });
 $('#otpaper').addEventListener('change', e => { otOpt.paper = e.target.value === 'A4' ? 'A4' : 'legal'; });
+$('#otno').addEventListener('change', () => { saveOtOrder(); if (S.ot) renderOt(); });
 $('#otno').addEventListener('input', saveOtOrder);
-$('#otdate').addEventListener('change', saveOtOrder);
+$('#otdate').addEventListener('change', () => { saveOtOrder(); if (S.ot) renderOt(); });
 $('#otadd').addEventListener('keydown', e => { if (e.key === 'Enter') otAdd(); });
 $('#q').addEventListener('input', suggest);
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { const f = $('#sugg button'); if (f) f.click(); } });
