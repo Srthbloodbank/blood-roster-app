@@ -157,7 +157,137 @@ tr.tentrow td{background:var(--soft)}
 if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}
 if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}
 </script>
-<script src="api-adapter-v3.js?t=202612300945"></script>
+<script>
+/* api-adapter inline v4 */
+/* ตัวเชื่อม Google Apps Script API v2 - มีการ retry และแสดง error ชัดเจน */
+(function(){
+  var API="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec";
+  var POLL=10000, RETRY_DELAYS=[0,1500,3500];
+  var _cb=1, _state=null, _subs={cfg:[],events:[],log:[]}, _loading=null, _writeQ=[];
+
+  function jsonp(){
+    return new Promise(function(res,rej){
+      var name="__bc_"+(_cb++)+"_"+Math.random().toString(36).slice(2,8);
+      var sc=document.createElement("script");
+      var done=false;
+      var to=setTimeout(function(){if(done)return;done=true;cleanup();rej(new Error("หมดเวลา — เน็ตช้า หรือ Apps Script ไม่ตอบ"))},30000);
+      window[name]=function(d){if(done)return;done=true;clearTimeout(to);cleanup();res(d)};
+      function cleanup(){try{sc.parentNode&&sc.parentNode.removeChild(sc)}catch(e){}try{delete window[name]}catch(e){window[name]=undefined}}
+      sc.onerror=function(){if(done)return;done=true;clearTimeout(to);cleanup();rej(new Error("โหลดไม่ได้ — อาจเป็น Apps Script Deploy ไม่ได้ตั้งเป็น Anyone"))};
+      sc.async=true;
+      sc.src=API+(API.indexOf("?")<0?"?":"&")+"callback="+name+"&_="+Date.now();
+      (document.head||document.documentElement).appendChild(sc);
+    });
+  }
+
+  function tryLoad(attempt){
+    attempt=attempt||0;
+    return jsonp().catch(function(e){
+      if(attempt<RETRY_DELAYS.length-1){
+        console.warn("[API] ลอง #"+(attempt+1)+" ไม่สำเร็จ:",e.message,"- รอ",RETRY_DELAYS[attempt+1],"ms แล้วลองใหม่");
+        return new Promise(function(r){setTimeout(r,RETRY_DELAYS[attempt+1])}).then(function(){return tryLoad(attempt+1)});
+      }
+      throw e;
+    });
+  }
+
+  function post(ops){
+    return fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({ops:ops})})
+      .catch(function(e){console.warn("[API] POST ผิดพลาด (จะ re-fetch):",e.message)});
+  }
+
+  function load(){
+    if(_loading)return _loading;
+    _loading=tryLoad().then(function(d){
+      console.log("[API] ✓ โหลดข้อมูล:",d&&d.cfg&&d.cfg.docs?(d.cfg.docs.length+" หมอ, "+(d.events||[]).length+" แผน"):"ว่าง");
+      _loading=null;_state=d||{cfg:{},events:[],log:[]};
+      fireAll();
+      return _state;
+    }).catch(function(e){_loading=null;throw e});
+    return _loading;
+  }
+
+  function fireAll(){
+    if(!_state)return;
+    _subs.cfg.forEach(function(fn){try{fn(makeCfgSnap())}catch(e){console.error(e)}});
+    _subs.events.forEach(function(fn){try{fn(makeEvQuery())}catch(e){console.error(e)}});
+    _subs.log.forEach(function(fn){try{fn(makeLogQuery())}catch(e){console.error(e)}});
+  }
+  function makeCfgSnap(){var c=(_state&&_state.cfg)||{};return {data:function(){return c}}}
+  function makeEvQuery(){var ev=(_state&&_state.events)||[];
+    return {docs:ev.map(function(e){return {id:e.id,data:function(){return e}}})}}
+  function makeLogQuery(){var lg=(_state&&_state.log)||[];
+    return {docs:lg.map(function(l,i){return {id:"l"+i,data:function(){return {t:l.t||l,ts:Date.now()}}}})}}
+
+  var _ft=null;
+  function flush(){if(!_writeQ.length)return;var b=_writeQ.slice();_writeQ.length=0;post(b).then(function(){setTimeout(function(){load().catch(function(){})},800)})}
+  function queueWrite(op){_writeQ.push(op);clearTimeout(_ft);_ft=setTimeout(flush,100);return Promise.resolve()}
+
+  var db={
+    doc:function(path){
+      var parts=path.split("/"),col=parts[0],id=parts[1];
+      return {
+        set:function(data){
+          if(col==="cfg")return queueWrite({t:"cfg",d:data});
+          if(col==="events")return queueWrite({t:"ev",id:id,d:data});
+          return Promise.resolve();
+        },
+        update:function(data){
+          if(col==="events")return queueWrite({t:"ev",id:id,d:data});
+          if(col==="cfg"){var cur=(_state&&_state.cfg)||{};return queueWrite({t:"cfg",d:Object.assign({},cur,data)})}
+          return Promise.resolve();
+        },
+        delete:function(){if(col==="events")return queueWrite({t:"del",id:id});return Promise.resolve()},
+        onSnapshot:function(cb){
+          _subs[col==="cfg"?"cfg":"events"].push(cb);
+          if(_state)setTimeout(function(){cb(col==="cfg"?makeCfgSnap():makeEvQuery())},0);
+          return function(){};
+        }
+      };
+    },
+    collection:function(name){
+      var q={
+        orderBy:function(){return q},
+        limit:function(){return q},
+        onSnapshot:function(cb){
+          _subs[name==="log"?"log":"events"].push(cb);
+          if(_state)setTimeout(function(){cb(name==="log"?makeLogQuery():makeEvQuery())},0);
+          return function(){};
+        },
+        add:function(d){if(name==="log")return queueWrite({t:"log",d:d});return Promise.resolve()}
+      };
+      return q;
+    }
+  };
+
+  // แสดง error overlay ถ้าโหลดไม่สำเร็จ
+  function showError(msg){
+    var e=document.getElementById("__api_err");
+    if(!e){e=document.createElement("div");e.id="__api_err";
+      e.style.cssText="position:fixed;top:10px;left:10px;right:10px;background:#fff0f0;border:2px solid #d00;color:#a00;padding:14px 18px;border-radius:10px;font:14px/1.6 system-ui,sans-serif;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.2)";
+      document.body.appendChild(e);
+    }
+    e.innerHTML='<b>⚠ เชื่อมต่อข้อมูลไม่ได้</b><br>'+msg+'<br><br><button onclick="location.reload()" style="padding:6px 14px;background:#d00;color:#fff;border:0;border-radius:6px;font-weight:bold;cursor:pointer">ลองใหม่</button>';
+  }
+
+  window.claude=window.claude||{};
+  window.claude.use=function(what){
+    if(what!=="db")return Promise.resolve(null);
+    return load().then(function(){
+      var e=document.getElementById("__api_err");if(e)e.remove();
+      setInterval(function(){load().catch(function(e){console.warn("[API] polling fail:",e.message)})},POLL);
+      return db;
+    }).catch(function(e){
+      showError(e.message);
+      return null;
+    });
+  };
+})();
+
+
+/* ล้าง Service Worker เก่าทิ้งทันที */
+if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}
+</script>
 </head>
 <body>
 <header><div class="chibs"><div class="pr chib chib-f" data-left="f" data-right="f" role="button" tabindex="0" aria-label="หมอหญิง แตะเพื่อทักทาย" title="แตะเพื่อทักทาย"><span class="bub" role="status"></span><svg class="cv" viewBox="0 0 96 118" role="img" aria-label="หมอหญิงการ์ตูน"><ellipse class="shd" cx="48" cy="114" rx="24" ry="3.6" fill="#0b1a2b" opacity=".2"/><g class="body"><rect x="38" y="96" width="8" height="12" fill="#27324f"/><rect x="50" y="96" width="8" height="12" fill="#27324f"/><rect x="34" y="106" width="14" height="7" rx="3.5" fill="#f2f5f8"/><rect x="48" y="106" width="14" height="7" rx="3.5" fill="#f2f5f8"/><path d="M34 66h28q6 0 6 7v26q0 4-4 4H32q-4 0-4-4V73q0-7 6-7z" fill="#27324f"/><path d="M34 66q-7 1-7 8v27q0 4 4 4h6V66z" fill="#fff" stroke="#c8d6e6" stroke-width="1.8"/><path d="M62 66q7 1 7 8v27q0 4-4 4h-6V66z" fill="#fff" stroke="#c8d6e6" stroke-width="1.8"/><path d="M37 66l8 9-8 7z" fill="#fff" stroke="#c8d6e6" stroke-width="1.5" stroke-linejoin="round"/><path d="M59 66l-8 9 8 7z" fill="#fff" stroke="#c8d6e6" stroke-width="1.5" stroke-linejoin="round"/><path d="M40 70q-2 13 8 13t8-13" fill="none" stroke="#5c6b86" stroke-width="2.2" stroke-linecap="round"/><circle cx="48" cy="85" r="3.6" fill="#cfd8e3" stroke="#5c6b86" stroke-width="1.5"/><rect x="58" y="86" width="8" height="11" rx="2" fill="#eef5fc" stroke="#9fb3c8" stroke-width="1.3"/><path d="M30 74q-6 4-6 14" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="24" cy="91" r="5" fill="#fde3d4" stroke="#efc9b6" stroke-width="1.3"/><g class="armR" style="transform-origin:66px 74px"><path d="M66 74q8 1 10-9" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="77" cy="63" r="5.2" fill="#fde3d4" stroke="#efc9b6" stroke-width="1.3"/><path d="M75 59v-5M79 59v-5" stroke="#fde3d4" stroke-width="3.2" stroke-linecap="round"/></g></g><g class="head"><path d="M20 52q-5 10-3 20l7-2q-2-9 0-16z" fill="#5a3f2e"/><path d="M76 52q5 10 3 20l-7-2q2-9 0-16z" fill="#5a3f2e"/><path d="M70 58q5 10 3 20l6 1q2-11-3-22z" fill="#6b4a35"/><circle cx="48" cy="40" r="25" fill="#fde3d4" stroke="#efc9b6" stroke-width="1.6"/><path d="M23 42q-4-31 25-31t25 31q-5-17-25-17T23 42z" fill="#5a3f2e"/><path d="M23 42q0-10 4-16 2 10 0 18z" fill="#6b4a35"/><circle cx="30" cy="25" r="4" fill="#fff3d6" stroke="#e3c98d" stroke-width="1.2"/><path d="M26 29l6-5M26 24l6 5" stroke="#8fc4e8" stroke-width="1.7" stroke-linecap="round"/><g class="eyes"><path d="M33 41q4-5 8 0" stroke="#3a2a22" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="59" cy="42" rx="5" ry="6.4" fill="#3a2a22"/><circle cx="61" cy="39.5" r="1.9" fill="#fff"/></g><circle cx="30" cy="50" r="5" fill="#ff9aa8" opacity=".5"/><circle cx="66" cy="50" r="5" fill="#ff9aa8" opacity=".5"/><path d="M44 51q4 6 8 0z" fill="#c9455a"/></g></svg></div><div class="pr chib chib-m" data-left="m" data-right="m" role="button" tabindex="0" aria-label="หมอชาย แตะเพื่อทักทาย" title="แตะเพื่อทักทาย"><span class="bub" role="status"></span><svg class="cv" viewBox="0 0 96 118" role="img" aria-label="หมอชายการ์ตูน"><ellipse class="shd" cx="48" cy="114" rx="24" ry="3.6" fill="#0b1a2b" opacity=".2"/><g class="body"><rect x="38" y="96" width="8" height="12" fill="#3b3b32"/><rect x="50" y="96" width="8" height="12" fill="#3b3b32"/><rect x="34" y="106" width="14" height="7" rx="3.5" fill="#2e2a24"/><rect x="48" y="106" width="14" height="7" rx="3.5" fill="#2e2a24"/><path d="M34 66h28q6 0 6 7v26q0 4-4 4H32q-4 0-4-4V73q0-7 6-7z" fill="#a8c4e8"/><path d="M34 66q-7 1-7 8v27q0 4 4 4h6V66z" fill="#fff" stroke="#c8d6e6" stroke-width="1.8"/><path d="M62 66q7 1 7 8v27q0 4-4 4h-6V66z" fill="#fff" stroke="#c8d6e6" stroke-width="1.8"/><path d="M37 66l8 9-8 7z" fill="#fff" stroke="#c8d6e6" stroke-width="1.5" stroke-linejoin="round"/><path d="M59 66l-8 9 8 7z" fill="#fff" stroke="#c8d6e6" stroke-width="1.5" stroke-linejoin="round"/><path d="M46 68h4l-1 12h-2z" fill="#4a7fb5"/><path d="M40 70q-2 13 8 13t8-13" fill="none" stroke="#5c6b86" stroke-width="2.2" stroke-linecap="round"/><circle cx="48" cy="85" r="3.6" fill="#cfd8e3" stroke="#5c6b86" stroke-width="1.5"/><rect x="30" y="86" width="8" height="11" rx="2" fill="#eef5fc" stroke="#9fb3c8" stroke-width="1.3"/><path d="M30 74q-6 4-6 14" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="24" cy="91" r="5" fill="#f6d9c6" stroke="#e8c1ab" stroke-width="1.3"/><g class="armR" style="transform-origin:66px 74px"><path d="M66 74q8 1 10-9" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="77" cy="63" r="5.2" fill="#f6d9c6" stroke="#e8c1ab" stroke-width="1.3"/><path d="M75 59v-5M79 59v-5" stroke="#f6d9c6" stroke-width="3.2" stroke-linecap="round"/></g></g><g class="head"><circle cx="48" cy="40" r="25" fill="#f6d9c6" stroke="#e8c1ab" stroke-width="1.6"/><path d="M23 40q-3-29 25-29t25 29q-2-11-8-13l-5 7-6-9-7 9-6-8-6 7q-6 2-12 7z" fill="#1d1d26"/><path d="M30 27l7 11 4-12z" fill="#1d1d26"/><g class="eyes"><ellipse cx="37" cy="42" rx="5" ry="6.4" fill="#2f3a4a"/><circle cx="39" cy="39.5" r="1.9" fill="#fff"/><ellipse cx="59" cy="42" rx="5" ry="6.4" fill="#2f3a4a"/><circle cx="61" cy="39.5" r="1.9" fill="#fff"/></g><path d="M31 33l8 2M57 35l8-2" stroke="#1d1d26" stroke-width="2.6" stroke-linecap="round"/><circle cx="29" cy="50" r="4.6" fill="#ff9aa8" opacity=".4"/><circle cx="67" cy="50" r="4.6" fill="#ff9aa8" opacity=".4"/><path d="M43 52q5 5 10 0" stroke="#a65c53" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></svg></div></div><div><h1>เวรแพทย์ออกหน่วย</h1><div class="sub">ธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</div></div><button class="hb ic" id="mb" data-a="motion" type="button"></button><button class="hb ic" id="tb" data-a="theme" type="button"></button></header>
