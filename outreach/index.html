@@ -479,6 +479,11 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 .otgrid td button{width:34px;height:40px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;padding:0}
 .otgrid td button.ed{box-shadow:inset 0 0 0 2px #E08A00;border-radius:6px}
 .otgrid .ott{font-weight:700;min-width:32px}
+.otgrid .otn button{all:unset;display:block;width:100%;min-height:38px;cursor:pointer}
+.otgrid .otn button:focus-visible{outline:2px solid var(--red)}
+.otbank{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}
+.otbank input{width:22px;height:22px;flex:none}
+.otbank small{display:block;color:var(--muted)}
 .otlink{display:inline-block;margin-top:4px;color:inherit;font-size:13px}
 .ot-page{page:ot;font-family:Sarabun,'TH Sarabun New',Anuphan,sans-serif;color:#000;break-after:page;font-size:12px}
 .ot-page:last-child{break-after:auto}
@@ -669,14 +674,14 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
         </div>
       </div>
       <div>
-        <div class="card sec" id="sec-ot"><h2>ตารางปฏิบัติงานประจำเดือน</h2>
+        <div class="card sec" id="sec-ot"><h2>รายชื่อผู้ออกหน่วยจริง ประจำเดือน</h2>
           <div class="otbar noprint">
             <select id="ottitle" aria-label="หัวเอกสาร"><option value="0">ปฏิบัติงานนอกเวลาราชการ</option><option value="1">รับบริจาคโลหิตเคลื่อนที่</option></select>
             <select id="otpaper" aria-label="ขนาดกระดาษ"><option value="legal">กระดาษ Legal แนวนอน (ตามไฟล์ Excel)</option><option value="A4">กระดาษ A4 แนวนอน</option></select>
             <label class="otlbl">เลขที่คำสั่ง<input id="otno" inputmode="numeric" placeholder="เช่น 646"></label>
             <label class="otlbl">ลงวันที่<input id="otdate" type="date"></label>
           </div>
-          <p class="muted noprint" style="font-size:13px">ดึงจากการลงชื่อ ตารางเวร และแพทย์ตามแผน · แตะช่องเพื่อแก้: ว่าง → ช* → ช (กรอบส้ม = แก้เอง)</p>
+          <p class="muted noprint" style="font-size:13px">ชื่อมาจากคนที่ลงทะเบียนออกหน่วยจริงของแต่ละวัน และแพทย์ที่ออกหน่วยแล้ว · เจ้าหน้าที่ธนาคารเลือดเป็น <b>ช</b> คนอื่นเป็น <b>ช*</b> · แตะชื่อเพื่อระบุตำแหน่ง แตะช่องเพื่อใส่หรือเอาออก (กรอบส้ม = แก้เอง)</p>
           <div id="otbody"></div>
           <div class="otadd noprint"><input id="otadd" list="otnames" placeholder="เพิ่มชื่อเข้าตาราง" aria-label="เพิ่มชื่อเข้าตาราง"><datalist id="otnames"></datalist><button class="btn" id="otaddbtn">เพิ่ม</button></div>
           <button class="btn sun secbtn noprint" data-print="ot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg><span>พิมพ์ตารางแนวนอน (PDF)</span></button>
@@ -812,11 +817,14 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
   RO.apiSetRates = async (c, kind, map) => { const v = pay(); Object.keys(map).forEach(n => { const r = num(map[n]); if (r === '') delete v[kind].people[n]; else v[kind].people[n] = r; }); put('pay', v); return v; };
   RO.apiOt = async ym => {
     const p = await readPlan(), P = {}, e = get('ot-' + ym, {});
-    p.rows.filter(r => r.date.indexOf(ym) === 0).forEach(r => r.doctors.forEach(d => { (P[d] = P[d] || { name: d, pos: 'แพทย์', days: {}, edited: {} }).days[Number(r.date.slice(8))] = 'ช*'; }));
+    p.rows.filter(r => r.date.indexOf(ym) === 0 && r.date <= today()).forEach(r => r.doctors.forEach(d => { (P[d] = P[d] || { name: d, pos: 'แพทย์', code: 'ช*', days: {}, edited: {} }).days[Number(r.date.slice(8))] = 'ช*'; }));
     const staff = [];
     Object.keys(e).forEach(n => {
-      if (!P[n]) staff.push(P[n] = { name: n, pos: e[n].pos || '', days: {}, edited: {} });
-      Object.keys(e[n].days).forEach(d => { P[n].edited[d] = true; if (e[n].days[d]) P[n].days[d] = e[n].days[d]; else delete P[n].days[d]; });
+      if (!P[n]) staff.push(P[n] = { name: n, pos: '', code: 'ช*', days: {}, edited: {} });
+      if (e[n].pos) P[n].pos = e[n].pos;
+      if (e[n].bank !== undefined) P[n].code = e[n].bank ? 'ช' : 'ช*';
+      Object.keys(P[n].days).forEach(d => { P[n].days[d] = P[n].code; });
+      Object.keys(e[n].days).forEach(d => { P[n].edited[d] = true; if (e[n].days[d]) P[n].days[d] = P[n].code; else delete P[n].days[d]; });
     });
     return { ym: ym, people: staff.concat(Object.values(P).filter(x => staff.indexOf(x) === -1)), unknown: [], staff: [], sheetUrl: '' };
   };
@@ -828,6 +836,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
     if (day) o.days[day] = val;
     put('ot-' + ym, e); return RO.apiOt(ym);
   };
+  RO.apiOtPos = async (c, ym, name, pos, bank) => { const e = get('ot-' + ym, {}), o = e[name] = e[name] || { pos: '', days: {} }; o.pos = pos; o.bank = !!bank; put('ot-' + ym, e); return RO.apiOt(ym); };
   RO.apiOtReset = async (c, ym) => { put('ot-' + ym, {}); return RO.apiOt(ym); };
   const local = (fn, a) => RO[fn] ? RO[fn](...a) : Promise.reject(new Error('ส่วนนี้ยังใช้ไม่ได้ รอเชื่อม Apps Script'));
 
@@ -1087,7 +1096,7 @@ async function loadSummary() {
       <button class="stat st2" data-view="units"><b>${r.trips.length}</b><span>หน่วยทั้งหมด</span><small>แตะดูตามหน่วย</small></button>
       <button class="stat st4" data-view="doc"><b>${docs.length}</b><span>แพทย์ (ออกแล้ว)</span><small>รวม ${docTotal} ครั้ง · แตะดู</small></button>
       <button class="stat st3" data-view="staff"><b>${r.people.length}</b><span>เจ้าหน้าที่/พยาบาล</span><small>รวม ${staffTotal} เวร · แตะดู</small></button>
-      <button class="stat stot" data-view="ot"><b>ตารางปฏิบัติงานรายเดือน</b><small>เอกสารแนบคำสั่ง แนวนอน · แตะดู</small></button>`;
+      <button class="stat stot" data-view="ot"><b>รายชื่อผู้ออกหน่วยจริง รายเดือน</b><small>เอกสารแนบคำสั่ง แนวนอน · แตะดู</small></button>`;
     $('#units').innerHTML = r.trips.length ? r.trips.map(t => `
       <div class="urow">
         <div class="ubadge"><small>หน่วย</small>${t.unitNo === '0' ? '<span style="font-size:13px">พิเศษ</span>' : esc(t.unitNo)}</div>
@@ -1421,10 +1430,11 @@ async function loadOt() {
 function renderOt() {
   const o = S.ot, info = otInfo();
   const old = $('#otbody .otwrap'), x = old ? old.scrollLeft : 0;
-  const warn = o.unknown.length ? `<p class="otwarn">ชื่อเล่นในตารางเวรที่ยังไม่ผูกชื่อจริง (ยังไม่ขึ้นในตาราง): <b>${o.unknown.map(esc).join(', ')}</b> · เติมที่แท็บ ชื่อเล่น</p>` : '';
+  const shifts = o.people.reduce((s, p) => s + Object.keys(p.days).length, 0);
+  const warn = `<p class="otwarn">ลงทะเบียนออกหน่วยจริง เดือน${monthLabel()} <b>${o.people.length}</b> คน · รวม <b>${shifts}</b> เวร</p>`;
   $('#otbody').innerHTML = warn + (o.people.length ? `<div class="otwrap"><table class="otgrid"><thead><tr><th class="otn">ชื่อ-สกุล</th>${info.days.map(d => `<th class="${isOff(d) ? 'we' : ''}">${d.d}<small>${d.dow}</small></th>`).join('')}<th>OT</th></tr></thead><tbody>` +
-    o.people.map((p, i) => `<tr><th class="otn">${i + 1}. ${esc(p.name)}<small>${esc(p.pos || 'ยังไม่ระบุตำแหน่ง')}</small></th>${info.days.map(d => `<td class="${isOff(d) ? 'we' : ''}"><button data-otc="${i}|${d.d}" class="${p.edited && p.edited[d.d] ? 'ed' : ''}" aria-label="${esc(firstName(p.name))} วันที่ ${d.d}">${esc(p.days[d.d] || '')}</button></td>`).join('')}<td class="ott">${Object.keys(p.days).length}</td></tr>`).join('') +
-    '</tbody></table></div>' : '<p class="muted">เดือนนี้ยังไม่มีข้อมูลเวร</p>');
+    o.people.map((p, i) => `<tr><th class="otn"><button data-otpos="${i}">${i + 1}. ${esc(p.name)}<small>${esc(p.pos || 'แตะเพื่อระบุตำแหน่ง')}</small></button></th>${info.days.map(d => `<td class="${isOff(d) ? 'we' : ''}"><button data-otc="${i}|${d.d}" class="${p.edited && p.edited[d.d] ? 'ed' : ''}" aria-label="${esc(firstName(p.name))} วันที่ ${d.d}">${esc(p.days[d.d] || '')}</button></td>`).join('')}<td class="ott">${Object.keys(p.days).length}</td></tr>`).join('') +
+    '</tbody></table></div>' : '<p class="muted">เดือนนี้ยังไม่มีคนลงทะเบียนออกหน่วย</p>');
   const w = $('#otbody .otwrap'); if (w) w.scrollLeft = x;
   $('#otnames').innerHTML = o.staff.map(n => `<option value="${esc(n)}"></option>`).join('');
   $('#otlink').href = o.sheetUrl;
@@ -1442,9 +1452,24 @@ async function otSend(fn, args, msg) {
 function otTap(btn) {
   if (S.otBusy) return;
   const [i, d] = btn.dataset.otc.split('|').map(Number), p = S.ot.people[i];
-  const next = { '': 'ช*', 'ช*': 'ช', 'ช': '' }[p.days[d] || ''];
+  const next = p.days[d] ? '' : p.code; // ธนาคารเลือด = ช, คนอื่น = ช*
   btn.textContent = next; // แสดงผลทันที แล้วค่อยยืนยันจากเซิร์ฟเวอร์
   otSend('apiOtSet', [S.code, S.ot.ym, p.name, d, next]);
+}
+const OT_POS = ['นักเทคนิคการแพทย์', 'พยาบาลวิชาชีพ', 'เจ้าพนักงานสาธารณสุข (เวชกิจฉุกเฉิน)', 'ผู้ช่วยพยาบาล', 'พนักงานช่วยเหลือคนไข้', 'พนักงานประจำห้องทดลอง', 'พนักงานบริการ', 'พนักงานบริการขับรถยนต์', 'พนักงานขับรถ', 'แพทย์'];
+function otPos(i) {
+  const p = S.ot.people[i];
+  S.otp = p.name;
+  rsheet('ตำแหน่งในเอกสาร', esc(p.name), `<label class="lbl" for="otposin">ตำแหน่ง</label>
+    <div class="field"><input id="otposin" list="otposlist" autocomplete="off" value="${esc(p.pos || '')}" placeholder="เช่น พยาบาลวิชาชีพ"></div>
+    <datalist id="otposlist">${OT_POS.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
+    <label class="otbank"><input type="checkbox" id="otbank" ${p.code === 'ช' ? 'checked' : ''}><span>เจ้าหน้าที่ธนาคารเลือด (ใช้ <b>ช</b> · 08.00-16.00 น.)<small>ไม่ติ๊ก = ช* · 08.00-15.00 น.</small></span></label>
+    <button class="btn" data-otpsave="1">บันทึก</button><button class="btn ghost" data-otpclose="1">ยกเลิก</button>`);
+}
+function otPosSave() {
+  const pos = $('#otposin').value.trim(), bank = $('#otbank').checked;
+  $('#rsheet').classList.add('hidden');
+  otSend('apiOtPos', [S.code, S.ot.ym, S.otp, pos, bank], 'บันทึกตำแหน่งแล้ว');
 }
 function otAdd() {
   const i = $('#otadd'), name = i.value.trim();
@@ -1767,6 +1792,9 @@ document.addEventListener('click', e => {
   else if (t.dataset.qn) { const i = $('#rsname'), cur = i.value.split(',').map(s => s.trim()).filter(Boolean); if (cur.indexOf(t.dataset.qn) === -1) cur.push(t.dataset.qn); i.value = cur.join(', '); t.classList.add('on'); }
   else if (t.id === 'radmin') toggleRosterAdmin();
   else if (t.dataset.otc) otTap(t);
+  else if (t.dataset.otpos) otPos(Number(t.dataset.otpos));
+  else if (t.dataset.otpsave) otPosSave();
+  else if (t.dataset.otpclose) $('#rsheet').classList.add('hidden');
   else if (t.id === 'otaddbtn') otAdd();
   else if (t.id === 'otreset') { if (t.classList.contains('confirm')) { t.classList.remove('confirm'); t.textContent = 'ล้างที่แก้เอง กลับตามข้อมูลจริง'; otSend('apiOtReset', [S.code, S.ym], 'กลับตามข้อมูลจริงแล้ว'); } else { t.classList.add('confirm'); t.textContent = 'แตะอีกครั้งเพื่อยืนยันการล้าง'; } }
   else if (t.id === 'rprint') printReport('roster');
