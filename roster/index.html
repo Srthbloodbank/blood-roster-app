@@ -750,18 +750,49 @@ function upd(){
   render();
 }
 render();
-/* เรียก adapter โดยตรง - ไม่ผ่าน claude.use ที่มีปัญหา scope บน Safari */
+/* โหลดข้อมูล JSONP แบบเรียบง่าย เลียนแบบ Supply BB ที่ใช้งานได้ */
 (function(){
-  window.dbg&&window.dbg("🚀 เรียก adapter ตรง (bypass claude.use)");
-  if(!window.claude||!window.claude.use){nodb=true;render();window.dbg&&window.dbg("❌ window.claude.use ไม่พร้อม");return}
-  window.claude.use("db").then(function(c){
-    if(!c){nodb=true;render();window.dbg&&window.dbg("❌ use(\"db\") return null");return}
-    db=c;
-    window.dbg&&window.dbg("💾 ตั้ง db และผูก subscribers");
-    db.doc("cfg/main").onSnapshot(function(sn){var d=sn.data()||{};S.docs=(d.docs||[]).slice().sort(dsort);S.places=d.places||[];S.coords=d.coords||[];S.reserve=d.reserve||"";S.note=d.note||"";upd();window.dbg&&window.dbg("📊 cfg อัปเดต "+S.docs.length+" หมอ "+S.places.length+" หน่วย")},function(){});
-    db.collection("events").onSnapshot(function(q){S.events=q.docs.map(function(x){var d=x.data();return {id:x.id,date:d.date,n:d.n||0,codes:d.codes||[],orig:d.orig||null,travel:d.travel||null,tent:!!d.tent,time:d.time||"8.30 น.",type:d.type||"",vans:d.vans||""}});evl=true;upd();window.dbg&&window.dbg("📅 events อัปเดต "+S.events.length+" วัน")},function(){});
-    db.collection("log").orderBy("ts","desc").limit(5).onSnapshot(function(q){S.log=q.docs.map(function(x){return x.data().t});upd()},function(){});
-  }).catch(function(e){nodb=true;render();window.dbg&&window.dbg("❌ use ล้มเหลว: "+(e&&e.message||e))});
+  var API="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec";
+  function jsonp(url,cb){var sc=document.createElement("script");var name="__r_"+Date.now()+Math.floor(Math.random()*1e4);var done=false;
+    window[name]=function(d){done=true;clean();cb(null,d)};
+    function clean(){try{delete window[name]}catch(e){window[name]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
+    sc.onerror=function(){if(done)return;clean();cb(new Error("net"))};
+    sc.src=url+(url.indexOf("?")>=0?"&":"?")+"callback="+name+"&_="+Date.now();
+    document.head.appendChild(sc);
+    setTimeout(function(){if(done)return;clean();cb(new Error("timeout"))},20000);
+  }
+  function loadData(){
+    window.dbg&&window.dbg("📡 โหลดข้อมูล JSONP จาก Google Sheet...");
+    jsonp(API,function(err,data){
+      if(err){window.dbg&&window.dbg("❌ โหลดล้มเหลว: "+err.message);nodb=true;render();return}
+      if(!data||!data.cfg){window.dbg&&window.dbg("⚠ ข้อมูลไม่สมบูรณ์");nodb=true;render();return}
+      window.dbg&&window.dbg("✅ ได้ข้อมูล "+(data.cfg.docs?data.cfg.docs.length:0)+" หมอ "+(data.events?data.events.length:0)+" วัน");
+      nodb=false;evl=true;
+      S.docs=(data.cfg.docs||[]).slice().sort(dsort);
+      S.places=data.cfg.places||[];
+      S.coords=data.cfg.coords||[];
+      S.reserve=data.cfg.reserve||"";
+      S.note=data.cfg.note||"";
+      S.events=(data.events||[]).map(function(e){return {id:e.id,date:e.date,n:e.n||0,codes:e.codes||[],orig:e.orig||null,travel:e.travel||null,tent:!!e.tent,time:e.time||"8.30 น.",type:e.type||"",vans:e.vans||""}});
+      S.log=(data.log||[]).map(function(l){return l.t||l});
+      // db mock เพื่อไม่ให้โค้ด write พัง (write จะส่ง POST)
+      db={doc:function(path){var parts=path.split("/"),col=parts[0],id=parts[1];return {
+        set:function(d){return postWrite([{t:col==="cfg"?"cfg":"ev",id:id,d:d}])},
+        update:function(d){return postWrite([{t:col==="cfg"?"cfg":"ev",id:id,d:d}])},
+        delete:function(){return postWrite([{t:"del",id:id}])},
+        onSnapshot:function(){return function(){}}
+      }},collection:function(name){return {orderBy:function(){return this},limit:function(){return this},onSnapshot:function(){return function(){}},add:function(d){return postWrite([{t:"log",d:d}])}}}};
+      upd();render();
+    });
+  }
+  function postWrite(ops){
+    window.dbg&&window.dbg("💾 ส่งข้อมูลกลับ Google Sheet: "+ops.length+" ops");
+    return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({ops:ops}),redirect:"follow"})
+      .then(function(){setTimeout(loadData,800)})
+      .catch(function(e){window.dbg&&window.dbg("⚠ ส่งไม่สำเร็จ: "+e.message)});
+  }
+  loadData();
+  setInterval(loadData,15000); // ซิงค์ทุก 15 วิ
 })();
 </script>
 <script>
