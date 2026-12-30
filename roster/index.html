@@ -152,6 +152,11 @@ tr.lnrow td{padding:0;background:transparent !important;border:0}
 tr.tentrow td{background:var(--soft)}
 @media (max-width:640px){table.r tr.tentrow{border-left:5px dashed var(--warn)}table.r tr.tentrow td{background:none}}
 </style>
+<script>
+/* ล้าง Service Worker เก่าทิ้งทันทีเพื่อให้โหลดข้อมูลใหม่ได้ */
+if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}
+if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}
+</script>
 <script src="api-adapter-v3.js?t=202612300945"></script>
 </head>
 <body>
@@ -688,13 +693,7 @@ c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.prev
 c.addEventListener("animationend",function(e){if(e.animationName==="hop")c.classList.remove("hop")})})})();
 </script>
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function (e) {
-      console.warn('SW register failed', e);
-    });
-  });
-}
+/* SW disabled - ไม่ลงทะเบียน SW เพื่อเลี่ยงแคชเก่า */
 </script>
 </body>
 </html>
