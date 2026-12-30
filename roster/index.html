@@ -181,17 +181,40 @@ window.dbg("🔧 เริ่มโหลด api-adapter...");
   var _cb=1, _state=null, _subs={cfg:[],events:[],log:[]}, _loading=null, _writeQ=[];
 
   function jsonp(){
+    // ลอง fetch ตรงก่อน (Apps Script Anyone รองรับ CORS)
+    var u=API+(API.indexOf("?")<0?"?":"&")+"_="+Date.now();
+    window.dbg&&window.dbg("➡ fetch: "+u.slice(0,80)+"...");
+    return fetch(u,{method:"GET",redirect:"follow"}).then(function(r){
+      window.dbg&&window.dbg("📥 ตอบกลับ: status="+r.status+" type="+r.type);
+      if(!r.ok&&r.type!=="opaqueredirect")throw new Error("HTTP "+r.status);
+      return r.text();
+    }).then(function(t){
+      window.dbg&&window.dbg("📄 ได้ข้อความ "+t.length+" ตัวอักษร");
+      // ตอบกลับอาจเป็น JSON ตรงๆ หรือ JSONP wrap
+      t=t.trim();
+      if(t.charAt(0)==="{")return JSON.parse(t);
+      // ลอง unwrap JSONP: func({...})
+      var m=t.match(/^[^(]+\(([\s\S]*)\)[;\s]*$/);
+      if(m)return JSON.parse(m[1]);
+      throw new Error("รูปแบบข้อมูลไม่ถูก: "+t.slice(0,60));
+    }).catch(function(e){
+      window.dbg&&window.dbg("❌ fetch ล้มเหลว: "+e.message+" - ลอง JSONP fallback");
+      return jsonpFallback();
+    });
+  }
+  function jsonpFallback(){
     return new Promise(function(res,rej){
       var name="__bc_"+(_cb++)+"_"+Math.random().toString(36).slice(2,8);
       var sc=document.createElement("script");
       var done=false;
-      var to=setTimeout(function(){if(done)return;done=true;cleanup();rej(new Error("หมดเวลา — เน็ตช้า หรือ Apps Script ไม่ตอบ"))},30000);
+      var to=setTimeout(function(){if(done)return;done=true;cleanup();rej(new Error("JSONP หมดเวลา 30 วิ"))},30000);
       window[name]=function(d){if(done)return;done=true;clearTimeout(to);cleanup();res(d)};
       function cleanup(){try{sc.parentNode&&sc.parentNode.removeChild(sc)}catch(e){}try{delete window[name]}catch(e){window[name]=undefined}}
-      sc.onerror=function(){if(done)return;done=true;clearTimeout(to);cleanup();window.dbg&&window.dbg("❌ Script tag onerror - เน็ตปัญหา หรือ URL ผิด");rej(new Error("โหลดไม่ได้"))};
+      sc.onerror=function(){if(done)return;done=true;clearTimeout(to);cleanup();window.dbg&&window.dbg("❌ JSONP script onerror");rej(new Error("JSONP โหลดไม่ได้"))};
       sc.async=true;
       sc.src=API+(API.indexOf("?")<0?"?":"&")+"callback="+name+"&_="+Date.now();
-      window.dbg&&window.dbg("➡ เรียก JSONP: "+sc.src.slice(0,80)+"...");(document.head||document.documentElement).appendChild(sc);
+      window.dbg&&window.dbg("➡ JSONP fallback: "+sc.src.slice(0,80)+"...");
+      (document.head||document.documentElement).appendChild(sc);
     });
   }
 
