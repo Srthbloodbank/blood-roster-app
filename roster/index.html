@@ -7,28 +7,39 @@
 <meta name="description" content="ตารางเวรแพทย์ออกหน่วยรับบริจาคโลหิต ธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14263a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="เวรออกหน่วย">
 <style>
-html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#14263a;font-family:-apple-system,system-ui,"IBM Plex Sans Thai",sans-serif}
-#loading{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:1;background:#14263a}
-#loading h1{font-size:18px;margin:16px 0 4px}
-#loading p{font-size:14px;color:#b8c6d4;margin:0}
-.spin{width:40px;height:40px;border:4px solid rgba(255,255,255,.2);border-top-color:#a4162b;border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff;z-index:2;display:none}
-iframe.ready{display:block}
+html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#14263a;font-family:-apple-system,"IBM Plex Sans Thai",sans-serif;-webkit-text-size-adjust:100%}
+iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff}
+#fb{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:20px;text-align:center;background:#14263a}
+#fb.hide{display:none}
+#fb h1{font-size:22px;margin:16px 0 6px}
+#fb .sub{color:#b8c6d4;font-size:14px;margin-bottom:28px}
+#fb a{display:inline-block;background:#a4162b;color:#fff;padding:14px 32px;border-radius:999px;text-decoration:none;font-weight:700;font-size:16px;margin:6px;min-width:240px}
+#fb a.sec{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff}
+#fb p.small{color:#8295a8;font-size:12px;margin-top:20px;max-width:340px;line-height:1.5}
+.drop{width:60px;height:60px}
 </style>
 </head>
 <body>
-<div id="loading">
-<div class="spin"></div>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec" title="เวรแพทย์ออกหน่วย" onload="document.getElementById('fb').classList.add('hide')" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-top-navigation"></iframe>
+<div id="fb">
+<svg class="drop" viewBox="0 0 60 60"><path d="M30 5c-8 12-18 22-18 34a18 18 0 0 0 36 0c0-12-10-22-18-34z" fill="#a4162b"/><circle cx="24" cy="38" r="3" fill="#fff" opacity=".6"/></svg>
 <h1>เวรแพทย์ออกหน่วย</h1>
-<p>ธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</p>
-<p style="margin-top:12px;font-size:12px">กำลังโหลดข้อมูล...</p>
+<div class="sub">ธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</div>
+<a href="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec" target="_top">เปิดเว็บเวรแพทย์</a>
+<a class="sec" href="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec" target="_blank" rel="noopener">เปิดในแท็บใหม่</a>
+<p class="small">หน้านี้เชื่อมกับ Google Sheet ของงานธนาคารเลือด<br>กดปุ่มด้านบนเพื่อเริ่มใช้งาน</p>
 </div>
-<iframe id="app" src="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec" title="เวรแพทย์ออกหน่วย" onload="setTimeout(function(){document.getElementById('app').classList.add('ready');document.getElementById('loading').style.display='none'},500)"></iframe>
+<script>
+// ซ่อน fallback ถ้า iframe โหลดได้ภายใน 8 วิ, มิฉะนั้นแสดง fallback
+setTimeout(function(){
+  var fb=document.getElementById('fb');
+  if(!fb.classList.contains('hide')){
+    // ถ้า iframe ยังไม่โหลด = แสดง fallback ให้กดปุ่ม
+    fb.classList.remove('hide');
+  }
+},8000);
+</script>
 </body>
 </html>
