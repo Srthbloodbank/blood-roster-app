@@ -43,7 +43,7 @@ jobs:
              shirt/apple-touch-icon.png _site/shirt/
 
           mkdir -p _site/outreach
-          cp outreach/index.html outreach/config.js outreach/manifest.json outreach/*.png _site/outreach/
+          cp outreach/index.html outreach/config.js outreach/*.json outreach/*.png _site/outreach/
 
           mkdir -p _site/roster
           cp roster/index.html _site/roster/
