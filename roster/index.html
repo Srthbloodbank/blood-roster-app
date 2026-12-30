@@ -158,6 +158,20 @@ if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(func
 if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}
 </script>
 <script>
+/* ---- DEBUG PANEL ---- */
+(function(){
+  if(window.__dbg_setup)return;window.__dbg_setup=1;
+  function mk(){var d=document.createElement("div");d.id="__dbg";
+    d.style.cssText="position:fixed;top:0;left:0;right:0;background:#000;color:#0f0;padding:8px 12px;font:12px/1.4 ui-monospace,monospace;z-index:999999;max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-all;border-bottom:2px solid #0f0";
+    d.innerHTML="⏳ เริ่มทำงาน...";document.body.appendChild(d);
+    var btn=document.createElement("button");btn.textContent="✕ ปิด";btn.style.cssText="position:absolute;top:4px;right:8px;background:#f00;color:#fff;border:0;padding:4px 10px;border-radius:4px;cursor:pointer";btn.onclick=function(){d.style.display="none"};d.appendChild(btn);
+  }
+  window.dbg=function(msg){var d=document.getElementById("__dbg");if(!d){if(document.body)mk();else{setTimeout(function(){window.dbg(msg)},100);return}d=document.getElementById("__dbg")}
+    var t=new Date().toLocaleTimeString("th-TH");d.insertAdjacentHTML("afterbegin",t+" | "+msg+"<br>");};
+  if(document.body)mk();else document.addEventListener("DOMContentLoaded",mk);
+})();
+window.dbg("Debug panel พร้อม");
+window.dbg("API URL: "+"https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec");
 /* api-adapter inline v4 */
 /* ตัวเชื่อม Google Apps Script API v2 - มีการ retry และแสดง error ชัดเจน */
 (function(){
@@ -173,10 +187,10 @@ if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.
       var to=setTimeout(function(){if(done)return;done=true;cleanup();rej(new Error("หมดเวลา — เน็ตช้า หรือ Apps Script ไม่ตอบ"))},30000);
       window[name]=function(d){if(done)return;done=true;clearTimeout(to);cleanup();res(d)};
       function cleanup(){try{sc.parentNode&&sc.parentNode.removeChild(sc)}catch(e){}try{delete window[name]}catch(e){window[name]=undefined}}
-      sc.onerror=function(){if(done)return;done=true;clearTimeout(to);cleanup();rej(new Error("โหลดไม่ได้ — อาจเป็น Apps Script Deploy ไม่ได้ตั้งเป็น Anyone"))};
+      sc.onerror=function(){if(done)return;done=true;clearTimeout(to);cleanup();window.dbg&&window.dbg("❌ Script tag onerror - เน็ตปัญหา หรือ URL ผิด");rej(new Error("โหลดไม่ได้"))};
       sc.async=true;
       sc.src=API+(API.indexOf("?")<0?"?":"&")+"callback="+name+"&_="+Date.now();
-      (document.head||document.documentElement).appendChild(sc);
+      window.dbg&&window.dbg("➡ เรียก JSONP: "+sc.src.slice(0,80)+"...");(document.head||document.documentElement).appendChild(sc);
     });
   }
 
@@ -199,7 +213,7 @@ if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.
   function load(){
     if(_loading)return _loading;
     _loading=tryLoad().then(function(d){
-      console.log("[API] ✓ โหลดข้อมูล:",d&&d.cfg&&d.cfg.docs?(d.cfg.docs.length+" หมอ, "+(d.events||[]).length+" แผน"):"ว่าง");
+      window.dbg&&window.dbg("✓ โหลดสำเร็จ "+(d&&d.cfg&&d.cfg.docs?(d.cfg.docs.length+" หมอ"):"ว่าง"));console.log("[API] ✓ โหลดข้อมูล:",d&&d.cfg&&d.cfg.docs?(d.cfg.docs.length+" หมอ, "+(d.events||[]).length+" แผน"):"ว่าง");
       _loading=null;_state=d||{cfg:{},events:[],log:[]};
       fireAll();
       return _state;
