@@ -14,7 +14,7 @@
       var to=setTimeout(function(){cleanup();rej(new Error("timeout"))},25000);
       window[name]=function(d){clearTimeout(to);cleanup();res(d)};
       function cleanup(){sc.remove();try{delete window[name]}catch(e){window[name]=undefined}}
-      sc.onerror=function(){clearTimeout(to);cleanup();rej(new Error("load"))};
+      sc.onerror=function(){clearTimeout(to);cleanup();console.error("[API] โหลดไม่สำเร็จ ตรวจ Who has access ว่าเป็น Anyone");rej(new Error("load"))};
       sc.src=API+(API.indexOf("?")<0?"?":"&")+"callback="+name+"&t="+Date.now();
       document.head.appendChild(sc);
     });
@@ -29,10 +29,11 @@
   function load(){
     if(_loading)return _loading;
     _loading=jsonp().then(function(d){
+      console.log("[API] โหลดข้อมูลสำเร็จ",d&&d.cfg&&d.cfg.docs?d.cfg.docs.length+" หมอ":"ไม่มีข้อมูล");
       _loading=null;_state=d||{cfg:{},events:[],log:[]};
       fireAll();
       return _state;
-    }).catch(function(e){_loading=null;throw e});
+    }).catch(function(e){console.error("[API] ผิดพลาด:",e.message);_loading=null;throw e});
     return _loading;
   }
 
