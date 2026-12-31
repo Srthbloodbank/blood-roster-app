@@ -743,7 +743,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-1';
+const BUILD = '20261231-2';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -757,7 +757,7 @@ const BUILD = '20261231-1';
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();
 </script>
-<script src="config.js?v=20261231-1"></script>
+<script src="config.js?v=20261231-2"></script>
 <script>
 // เชื่อมหน้าเว็บกับ Apps Script (แทน google.script.run)
 (function () {
@@ -910,9 +910,9 @@ function makeFinder_(byKey, byFirst) {
     const sheet = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' }) : null;
     const log = sheet('ออกหน่วย'), pos = sheet('ตำแหน่ง');
     if (!log) throw new Error('ไม่พบแท็บ "ออกหน่วย" ในไฟล์นี้');
-    const head = log[0].map(x => String(x).trim()), col = n => head.indexOf(n), D = col('วันที่'), U = col('เลขหน่วย'), N = col('ชื่อ');
+    const head = log[0].map(x => String(x).trim()), col = n => head.indexOf(n), D = col('วันที่'), U = col('เลขหน่วย'), N = col('ชื่อ'), M = col('ชื่อ-สกุล (เทียบรายชื่อห้อง)');
     if (D < 0 || U < 0 || N < 0) throw new Error('แท็บ "ออกหน่วย" ต้องมีหัวตาราง วันที่ เลขหน่วย ชื่อ');
-    const rows = log.slice(1).map(r => [iso(r[D]), no(String(r[U]).trim()), String(r[N]).trim()]).filter(r => r[0] && r[2]);
+    const rows = log.slice(1).map(r => [iso(r[D]), no(String(r[U]).trim()), String((M >= 0 && r[M]) || r[N]).trim()]).filter(r => r[0] && r[2]);
     if (!rows.length) throw new Error('แท็บ "ออกหน่วย" ไม่มีรายชื่อ');
     put('logs', { rows: rows, at: Date.now() });
     if (pos) put('pos', pos.slice(1).filter(r => String(r[0]).trim()).map(r => [String(r[0]).trim(), String(r[1]).trim(), String(r[2]).trim()]));
