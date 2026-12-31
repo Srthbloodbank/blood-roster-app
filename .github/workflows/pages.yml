@@ -35,6 +35,27 @@ jobs:
              supply/ic-water.png supply/ic-snack.png supply/ic-rice.png \
              supply/icon-192.png supply/icon-512.png supply/icon-maskable-512.png \
              supply/apple-touch-icon.png supply/favicon.ico _site/supply/
+          mkdir -p _site/shirt
+          cp shirt/index.html shirt/admin.html \
+             shirt/manifest.json shirt/admin-manifest.json \
+             shirt/icon-192.png shirt/icon-512.png \
+             shirt/admin-icon-192.png shirt/admin-icon-512.png \
+             shirt/apple-touch-icon.png _site/shirt/
+
+          mkdir -p _site/outreach
+          cp outreach/index.html outreach/*.js outreach/*.json outreach/*.png _site/outreach/
+
+          mkdir -p _site/roster
+          cp roster/index.html _site/roster/
+          cp roster/manifest.json _site/roster/ 2>/dev/null || true
+          cp roster/apple-touch-icon.png roster/icon-192.png roster/icon-512.png roster/icon-maskable-512.png roster/favicon.ico _site/roster/ 2>/dev/null || true
+          cp roster/test-api.html _site/roster/ 2>/dev/null || true
+          [ -f roster/manifest.json ] && cp roster/manifest.json _site/roster/ || true
+          [ -f roster/sw.js ] && cp roster/sw.js _site/roster/ || true
+          [ -f roster/favicon.ico ] && cp roster/favicon.ico _site/roster/ || true
+          for f in roster/icon-192.png roster/icon-512.png roster/icon-maskable-512.png roster/apple-touch-icon.png; do
+            [ -f "$f" ] && cp "$f" _site/roster/ || true
+          done
 
       - name: Configure Pages (เปิด Pages ให้อัตโนมัติ)
         uses: actions/configure-pages@v5

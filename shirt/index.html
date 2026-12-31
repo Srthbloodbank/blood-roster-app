@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ลงทะเบียนรับเสื้อผู้บริจาคโลหิต</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👕</text></svg>">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d9488">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="รับเสื้อ">
+<meta property="og:title" content="ลงทะเบียนรับเสื้อผู้บริจาคโลหิต">
+<meta property="og:description" content="ระบบลงทะเบียนรับเสื้อสำหรับผู้บริจาคโลหิตครบ 3 ครั้ง">
+<meta property="og:image" content="icon-512.png">
+<meta property="og:type" content="website">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --teal:rgb(13,148,136);--teal-dark:rgb(15,118,110);--teal-light:rgb(204,251,241);
+  --bg:#fafbfc;--white:#fff;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+  --gray-400:#94a3b8;--gray-500:#64748b;--gray-700:#334155;--gray-900:#0f172a;
+  --red:#ef4444;--green:#22c55e;--yellow:#eab308;
+  --radius:16px;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+}
+body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--gray-900);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* === HEADER === */
+.header{
+  background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);
+  padding:1.4rem 1rem 1.2rem;text-align:center;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 12px rgba(13,148,136,.25);
+}
+.header-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:rgba(255,255,255,.2);color:#fff;
+  padding:.25rem .7rem;border-radius:100px;font-size:.7rem;font-weight:700;
+  letter-spacing:.03em;margin-bottom:.5rem;backdrop-filter:blur(4px);
+}
+.header h1{font-size:1.15rem;font-weight:800;color:#fff;line-height:1.3;letter-spacing:-.01em}
+.header .sub{font-size:.78rem;color:rgba(255,255,255,.75);margin-top:.2rem;font-weight:400}
+
+/* === HERO BANNER === */
+.hero-banner{
+  margin:1rem;border-radius:var(--radius);overflow:hidden;position:relative;
+  background:var(--white);
+  padding:1.5rem;
+  box-shadow:var(--shadow);border:1px solid var(--gray-100);
+}
+.hero-banner h2{font-size:1.15rem;font-weight:800;margin-bottom:.3rem;line-height:1.4;color:var(--gray-900)}
+.hero-banner p{font-size:.82rem;color:var(--gray-500);line-height:1.5}
+.hero-deadline{
+  display:inline-flex;align-items:center;gap:.3rem;
+  background:#fef3c7;color:#92400e;
+  padding:.3rem .7rem;border-radius:8px;font-size:.75rem;font-weight:700;
+  margin-top:.7rem;
+}
+
+/* === STATS === */
+.container{max-width:600px;margin:0 auto;padding:0 1rem 2rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:0 1rem 1rem}
+.stat{
+  background:var(--white);border-radius:14px;padding:.8rem .4rem;text-align:center;
+  box-shadow:var(--shadow);border:1px solid var(--gray-100);
+}
+.stat .num{font-size:1.4rem;font-weight:900}
+.stat .num.c-teal{color:var(--teal)}
+.stat .num.c-blue{color:#3b82f6}
+.stat .num.c-green{color:#22c55e}
+.stat .lbl{font-size:.65rem;color:var(--gray-500);margin-top:.15rem;font-weight:600;letter-spacing:.03em}
+
+/* === TAB BAR === */
+.tabs{display:flex;gap:4px;margin:1rem 0;background:var(--gray-100);border-radius:12px;padding:3px}
+.tabs button{
+  flex:1;padding:.65rem;border:none;border-radius:10px;background:transparent;
+  cursor:pointer;font-weight:700;font-size:.8rem;transition:all .2s;
+  color:var(--gray-400);font-family:inherit;
+}
+.tabs button.active{background:var(--white);color:var(--teal);box-shadow:0 2px 8px rgba(13,148,136,.12)}
+
+/* === CARD === */
+.card{
+  background:var(--white);border-radius:var(--radius);padding:1.4rem;margin:0 0 .8rem;
+  box-shadow:var(--shadow);border:1px solid var(--gray-100);
+}
+.card-title{font-size:1rem;font-weight:700;color:var(--gray-900);margin-bottom:.2rem;display:flex;align-items:center;gap:.5rem}
+.card-desc{font-size:.8rem;color:var(--gray-500);margin-bottom:1.2rem}
+
+/* === FORM === */
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.35rem;color:var(--gray-700)}
+.field label .req{color:var(--red);margin-left:.15rem}
+.field input,.field select{
+  width:100%;padding:.7rem .9rem;border:1.5px solid var(--gray-200);border-radius:10px;
+  font-size:.92rem;transition:border-color .2s,box-shadow .2s;background:var(--white);font-family:inherit;
+  color:var(--gray-900);
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.1)}
+.field input::placeholder{color:var(--gray-400)}
+
+/* Size grid */
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.size-btn{
+  padding:.6rem;border:1.5px solid var(--gray-200);border-radius:10px;background:var(--white);
+  cursor:pointer;font-size:.88rem;font-weight:700;transition:all .15s;font-family:inherit;color:var(--gray-500);
+}
+.size-btn:hover{border-color:var(--teal);color:var(--teal)}
+.size-btn.active{border-color:var(--teal);background:var(--teal-light);color:var(--teal-dark)}
+
+/* Buttons */
+.btn{
+  width:100%;padding:.8rem;border:none;border-radius:12px;font-size:.95rem;
+  font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;
+}
+.btn-main{background:var(--teal);color:#fff}
+.btn-main:hover{background:var(--teal-dark)}
+.btn-main:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+
+/* Search */
+.search-row{display:flex;gap:.5rem;margin:0 0 .8rem}
+.search-row input{
+  flex:1;padding:.7rem .9rem;border:1.5px solid var(--gray-200);border-radius:10px;
+  font-size:.92rem;background:var(--white);font-family:inherit;
+}
+.search-row input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.1)}
+.search-row button{
+  padding:.7rem 1.1rem;background:var(--teal);color:#fff;border:none;
+  border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;font-size:.88rem;
+}
+
+/* Results */
+.result{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:14px;padding:1rem;margin:.5rem 0}
+.result .name{font-size:1rem;font-weight:700;color:var(--gray-900)}
+.result .meta{font-size:.8rem;color:var(--gray-500);margin:.3rem 0;display:flex;flex-wrap:wrap;gap:.5rem}
+.tag{display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .6rem;border-radius:8px;font-size:.72rem;font-weight:700}
+.tag-green{background:#dcfce7;color:#15803d}
+.tag-amber{background:#fef3c7;color:#92400e}
+
+/* QR */
+.qr-area{text-align:center;margin:1rem 0;padding:1.2rem;background:var(--gray-50);border-radius:14px;border:1.5px dashed var(--gray-200)}
+.qr-area p{font-size:.78rem;color:var(--gray-500);margin-top:.5rem;font-weight:500}
+
+/* Timeline */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:.8rem;position:relative;padding-bottom:1.2rem}
+.step:last-child{padding-bottom:0}
+.step:not(:last-child)::after{
+  content:'';position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--gray-200);
+}
+.step-dot{
+  width:32px;height:32px;border-radius:50%;background:var(--teal-light);
+  display:flex;align-items:center;justify-content:center;font-size:.8rem;
+  flex-shrink:0;position:relative;z-index:1;font-weight:800;color:var(--teal);
+}
+.step-text .step-label{font-size:.85rem;font-weight:700;color:var(--gray-900)}
+.step-text .step-desc{font-size:.78rem;color:var(--gray-500);margin-top:.1rem}
+
+/* FAQ */
+.faq{border-bottom:1px solid var(--gray-100);padding:.7rem 0}
+.faq:last-child{border:none}
+.faq-q{font-size:.88rem;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--gray-700);padding:.2rem 0}
+.faq-q:hover{color:var(--teal)}
+.faq-q .arrow{font-size:.7rem;color:var(--gray-400);transition:transform .2s}
+.faq.open .faq-q .arrow{transform:rotate(90deg)}
+.faq-a{display:none;padding:.3rem 0 .2rem;font-size:.82rem;color:var(--gray-500);line-height:1.6}
+.faq.open .faq-a{display:block}
+
+/* PDPA */
+.pdpa{background:var(--gray-50);border-radius:12px;padding:.9rem 1rem;margin:1rem 0;font-size:.75rem;color:var(--gray-500);border:1px solid var(--gray-200);display:flex;gap:.5rem;align-items:flex-start;line-height:1.5}
+.pdpa b{color:var(--gray-700)}
+
+/* Footer */
+.footer{text-align:center;padding:.5rem 1rem 1.5rem;color:var(--gray-400);font-size:.7rem}
+
+/* Modal */
+.overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.overlay.show{display:flex}
+.modal{background:var(--white);border-radius:20px;padding:2rem 1.5rem;max-width:380px;width:90%;text-align:center}
+.modal .m-icon{font-size:3rem;margin-bottom:.3rem}
+.modal h3{font-size:1.1rem;font-weight:800;color:var(--gray-900);margin-bottom:.3rem}
+
+/* Loading */
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid var(--gray-200);border-top-color:var(--teal);border-radius:50%;animation:sp .5s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:#fef2f2;color:#dc2626;padding:.7rem;border-radius:10px;margin:.5rem 0;font-size:.85rem;text-align:center;border:1px solid #fecaca}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-badge">👕 บริจาคครบ 3 ครั้ง</div>
+  <h1>ลงทะเบียนรับเสื้อผู้บริจาคโลหิต</h1>
+  <p class="sub">งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</p>
+</div>
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+  <h2>👕 โครงการบริจาคโลหิต ครบ 3 ครั้ง ประจำปี 2569</h2>
+  <p>ลงทะเบียนรับเสื้อฟรี! ภายใน 31 ธ.ค. 2569</p>
+  <div class="hero-deadline">⏰ ผู้มีสิทธิ์ <span id="hero-count" style="font-weight:900">—</span> คน</div>
+</div>
+
+<div class="container">
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="num c-teal" id="s-total">—</div>
+      <div class="lbl">ผู้มีสิทธิ์</div>
+    </div>
+    <div class="stat">
+      <div class="num c-blue" id="s-confirmed">—</div>
+      <div class="lbl">ลงทะเบียนแล้ว</div>
+    </div>
+    <div class="stat">
+      <div class="num c-green" id="s-received">—</div>
+      <div class="lbl">รับเสื้อแล้ว</div>
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tabs" id="tab-bar">
+    <button class="active" onclick="showTab('register')">📝 ลงทะเบียน</button>
+    <button onclick="showTab('search')">🔍 ตรวจสอบรายชื่อ</button>
+  </div>
+
+  <!-- Register Tab -->
+  <div id="tab-register" class="card">
+    <div class="card-title">📝 กรอกข้อมูลลงทะเบียน</div>
+    <div class="card-desc">หมดเขตลงทะเบียน 31 ธันวาคม 2569</div>
+    <div id="register-form">
+      <div class="field">
+        <label>ชื่อ-นามสกุล<span class="req">*</span></label>
+        <input type="text" id="r-name" placeholder="เช่น นายสมชาย ใจดี">
+      </div>
+      <div class="field">
+        <label>เบอร์โทรศัพท์<span class="req">*</span></label>
+        <input type="tel" id="r-phone" placeholder="0812345678" maxlength="10">
+      </div>
+      <div class="field">
+        <label>หมายเลขบัตรผู้บริจาค (ถ้ามี)</label>
+        <input type="text" id="r-donor" placeholder="เลข Donor ID">
+      </div>
+      <div class="field">
+        <label>ไซส์เสื้อ<span class="req">*</span></label>
+        <div class="sizes">
+          <button class="size-btn" onclick="pickSize(this)">SS</button>
+          <button class="size-btn" onclick="pickSize(this)">S</button>
+          <button class="size-btn" onclick="pickSize(this)">M</button>
+          <button class="size-btn" onclick="pickSize(this)">L</button>
+          <button class="size-btn" onclick="pickSize(this)">XL</button>
+          <button class="size-btn" onclick="pickSize(this)">2XL</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>สถานที่ต้องการรับเสื้อ<span class="req">*</span></label>
+        <select id="r-location" onchange="toggleUnitName()">
+          <option value="">-- เลือกสถานที่ --</option>
+          <option value="ธนาคารเลือด รพ.สุราษฎร์ธานี">ธนาคารเลือด รพ.สุราษฎร์ธานี</option>
+          <option value="หน่วยเคลื่อนที่">หน่วยเคลื่อนที่</option>
+        </select>
+      </div>
+      <div class="field hidden" id="unit-name-field">
+        <label>ชื่อสถานที่/หน่วย<span class="req">*</span></label>
+        <input type="text" id="r-unit-name" placeholder="เช่น วัดพระบรมธาตุไชยา, อบต.ท่าทอง">
+      </div>
+      <div id="register-error"></div>
+      <button class="btn btn-main" id="btn-register" onclick="doRegister()">ลงทะเบียนรับเสื้อ</button>
+    </div>
+    <div id="register-locked" class="hidden" style="text-align:center;padding:1.5rem 0">
+      <div style="font-size:3rem">🔒</div>
+      <p style="font-weight:800;margin:.5rem 0;font-size:1.05rem">หมดเขตลงทะเบียนแล้ว</p>
+      <p style="font-size:.82rem;color:var(--gray-500)">ลงทะเบียนได้ถึง 31 ธันวาคม 2569</p>
+    </div>
+  </div>
+
+  <!-- Search Tab -->
+  <div id="tab-search" class="card hidden">
+    <div class="card-title">🔍 ตรวจสอบรายชื่อผู้มีสิทธิ์</div>
+    <div class="card-desc">เปิดให้ตรวจสอบ มกราคม 2570 เป็นต้นไป</div>
+    <div class="search-row">
+      <input type="text" id="search-input" placeholder="ชื่อ-นามสกุล / เบอร์โทร / Donor ID">
+      <button onclick="doSearch()">ค้นหา</button>
+    </div>
+    <div id="search-results"></div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem">📅 ขั้นตอนการรับเสื้อ</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-dot">1</div>
+        <div class="step-text">
+          <div class="step-label">ลงทะเบียน</div>
+          <div class="step-desc">กรอกข้อมูลลงทะเบียนภายใน 31 ธ.ค. 2569</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-dot">2</div>
+        <div class="step-text">
+          <div class="step-label">ตรวจสอบรายชื่อ</div>
+          <div class="step-desc">มกราคม 2570 เข้ามาตรวจสอบรายชื่อผู้มีสิทธิ์</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-dot">3</div>
+        <div class="step-text">
+          <div class="step-label">รับเสื้อ</div>
+          <div class="step-desc">นำบัตรผู้บริจาคมารับเสื้อตามสถานที่ที่ระบุ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:.8rem">❓ คำถามที่พบบ่อย</div>
+    <div class="faq" onclick="this.classList.toggle('open')">
+      <div class="faq-q">ใครมีสิทธิ์รับเสื้อ? <span class="arrow">▸</span></div>
+      <div class="faq-a">ผู้บริจาคโลหิตที่บริจาคครบ 3 ครั้งในปี 2569</div>
+    </div>
+    <div class="faq" onclick="this.classList.toggle('open')">
+      <div class="faq-q">รับเสื้อที่ไหน? <span class="arrow">▸</span></div>
+      <div class="faq-a">งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี หรือตามหน่วยรับบริจาคที่ท่านระบุ</div>
+    </div>
+    <div class="faq" onclick="this.classList.toggle('open')">
+      <div class="faq-q">ให้คนอื่นรับแทนได้ไหม? <span class="arrow">▸</span></div>
+      <div class="faq-a">ได้ โดยแคปหน้าจอ QR Code มาแสดงต่อเจ้าหน้าที่</div>
+    </div>
+  </div>
+
+  <!-- PDPA -->
+  <div class="pdpa">
+    <span style="flex-shrink:0">🔒</span>
+    <div><b>PDPA</b> — ข้อมูลของท่านถูกจัดเก็บตามพ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล ใช้สำหรับการจัดส่งเสื้อเท่านั้น</div>
+  </div>
+
+  <div class="footer">© 2569 งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</div>
+</div>
+
+<!-- Success Modal -->
+<div class="overlay" id="success-modal">
+  <div class="modal">
+    <div class="m-icon">✅</div>
+    <h3>ลงทะเบียนสำเร็จ!</h3>
+    <p id="modal-name" style="font-size:1rem;font-weight:700;color:var(--teal);margin:.3rem 0"></p>
+    <div id="modal-qr" class="qr-area">
+      <div id="qr-canvas"></div>
+      <p>📸 กรุณาแคปหน้าจอเก็บไว้สำหรับรับเสื้อ</p>
+    </div>
+    <p style="font-size:.8rem;color:var(--gray-500);margin-bottom:.8rem">รอตรวจสอบรายชื่อ มกราคม 2570</p>
+    <button class="btn btn-main" onclick="closeModal()">ปิด</button>
+  </div>
+</div>
+
+<script>
+var SUPABASE_URL = 'https://ggetillzewdnzkreggii.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdnZXRpbGx6ZXdkbnprcmVnZ2lpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxNDQzMDgsImV4cCI6MjEwOTcyMDMwOH0.LQK6UhSxh83U5g_cvCSWRgcUHjBQe91wBvc9hkzVSk8';
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var selectedSize = '';
+
+function makeQR(container, text, size) {
+  container.innerHTML = '';
+  // ลอง QRCode.js ก่อน
+  if (typeof QRCode !== 'undefined') {
+    try {
+      new QRCode(container, { text: text, width: size, height: size, colorDark: '#0d9488', colorLight: '#ffffff' });
+      return true;
+    } catch(e) {}
+  }
+  // Fallback: ใช้ QR API
+  var img = document.createElement('img');
+  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=' + size + 'x' + size + '&data=' + encodeURIComponent(text) + '&color=0d9488';
+  img.width = size; img.height = size;
+  img.alt = 'QR Code';
+  img.style.cssText = 'border-radius:8px;display:block;margin:0 auto';
+  container.appendChild(img);
+  return true;
+}
+
+function showTab(tab) {
+  document.getElementById('tab-register').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('tab-search').classList.toggle('hidden', tab !== 'search');
+  var btns = document.querySelectorAll('#tab-bar button');
+  btns[0].classList.toggle('active', tab === 'register');
+  btns[1].classList.toggle('active', tab === 'search');
+}
+
+function pickSize(el) {
+  document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); });
+  el.classList.add('active');
+  selectedSize = el.textContent;
+}
+
+function toggleUnitName() {
+  var loc = document.getElementById('r-location').value;
+  var field = document.getElementById('unit-name-field');
+  if (loc === 'หน่วยเคลื่อนที่') {
+    field.classList.remove('hidden');
+  } else {
+    field.classList.add('hidden');
+    document.getElementById('r-unit-name').value = '';
+  }
+}
+
+async function loadStats() {
+  try {
+    // นับจากทั้ง 2 ตาราง: donors + new_registrations
+    var [d1, d2, d3, n1, n2] = await Promise.all([
+      sb.from('donors').select('*', { count: 'exact', head: true }),
+      sb.from('donors').select('*', { count: 'exact', head: true }).eq('received', true),
+      sb.from('new_registrations').select('*', { count: 'exact', head: true }),
+      sb.from('new_registrations').select('*', { count: 'exact', head: true }).eq('received', true),
+      sb.from('new_registrations').select('*', { count: 'exact', head: true })
+    ]);
+    var totalEligible = (d1.count || 0) + (d3.count || 0);
+    var totalRegistered = (d3.count || 0); // new_registrations = ลงทะเบียนใหม่
+    var totalReceived = (d2.count || 0) + (n1.count || 0);
+    document.getElementById('s-total').textContent = totalEligible;
+    document.getElementById('s-confirmed').textContent = totalRegistered;
+    document.getElementById('s-received').textContent = totalReceived;
+    document.getElementById('hero-count').textContent = totalEligible;
+  } catch(e) {
+    document.getElementById('s-total').textContent = '?';
+    document.getElementById('s-confirmed').textContent = '?';
+    document.getElementById('s-received').textContent = '?';
+  }
+}
+
+async function checkToggles() {
+  var regOpen = true, searchOpen = false;
+  try {
+    var { data } = await sb.from('admin_config').select('key,value').in('key', ['register_open','search_open','deadline']);
+    if (data) {
+      data.forEach(function(r) {
+        if (r.key === 'register_open') regOpen = r.value === 'true';
+        if (r.key === 'search_open') searchOpen = r.value === 'true';
+        if (r.key === 'deadline') {
+          var deadline = new Date(r.value);
+          if (new Date() > deadline) regOpen = false;
+        }
+      });
+    }
+  } catch(e) {
+    if (new Date() > new Date(2026, 11, 31, 23, 59, 59)) regOpen = false;
+  }
+  // ลงทะเบียน
+  if (!regOpen) {
+    document.getElementById('register-form').classList.add('hidden');
+    document.getElementById('register-locked').classList.remove('hidden');
+  }
+  // ตรวจสอบรายชื่อ
+  var searchTab = document.getElementById('tab-search');
+  var searchBtn = document.querySelectorAll('#tab-bar button')[1];
+  if (!searchOpen) {
+    searchTab.innerHTML = '<div style="text-align:center;padding:2rem 0">' +
+      '<div style="font-size:3rem">🔒</div>' +
+      '<p style="font-weight:800;margin:.5rem 0;font-size:1.05rem">ยังไม่เปิดให้ตรวจสอบรายชื่อ</p>' +
+      '<p style="font-size:.82rem;color:var(--gray-500)">เปิดให้ตรวจสอบ มกราคม 2570 เป็นต้นไป</p></div>';
+  }
+}
+
+async function doRegister() {
+  var name = document.getElementById('r-name').value.trim();
+  var phone = document.getElementById('r-phone').value.trim();
+  var donor = document.getElementById('r-donor').value.trim();
+  var locationSel = document.getElementById('r-location').value.trim();
+  var unitName = document.getElementById('r-unit-name').value.trim();
+  var errEl = document.getElementById('register-error');
+
+  if (!name) { errEl.innerHTML = '<div class="err">กรุณากรอกชื่อ-นามสกุล</div>'; return; }
+  if (!phone) { errEl.innerHTML = '<div class="err">กรุณากรอกเบอร์โทร</div>'; return; }
+  if (!selectedSize) { errEl.innerHTML = '<div class="err">กรุณาเลือกไซส์เสื้อ</div>'; return; }
+  if (!locationSel) { errEl.innerHTML = '<div class="err">กรุณาเลือกสถานที่รับเสื้อ</div>'; return; }
+  if (locationSel === 'หน่วยเคลื่อนที่' && !unitName) { errEl.innerHTML = '<div class="err">กรุณาใส่ชื่อสถานที่/หน่วย</div>'; return; }
+  var location = (locationSel === 'หน่วยเคลื่อนที่' && unitName) ? 'หน่วยเคลื่อนที่ (' + unitName + ')' : locationSel;
+
+  var btn = document.getElementById('btn-register');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> กำลังลงทะเบียน...';
+  errEl.innerHTML = '';
+
+  try {
+    // ตรวจสอบซ้ำ — เช็คเบอร์โทรว่าเคยลงทะเบียนแล้วหรือยัง
+    var dupCheck = await sb.from('new_registrations').select('id').eq('phone', phone).limit(1);
+    if (dupCheck.data && dupCheck.data.length > 0) {
+      btn.disabled = false;
+      btn.textContent = 'ลงทะเบียนรับเสื้อ';
+      errEl.innerHTML = '<div class="err">⚠️ เบอร์โทรนี้ลงทะเบียนไปแล้ว ไม่สามารถลงซ้ำได้</div>';
+      return;
+    }
+
+    var insertData = {
+      name: name, phone: phone, donor_id: donor || null,
+      size: selectedSize, location: location
+    };
+    var result = await sb.from('new_registrations').insert([insertData]).select();
+
+    if (result.error) {
+      btn.disabled = false;
+      btn.textContent = 'ลงทะเบียนรับเสื้อ';
+      errEl.innerHTML = '<div class="err">ข้อผิดพลาด: ' + escHtml(result.error.message || 'ไม่สามารถบันทึกได้') + '</div>';
+      return;
+    }
+
+    // บันทึกสำเร็จ — แสดง QR Code
+    document.getElementById('modal-name').textContent = name;
+    var qrCanvas = document.getElementById('qr-canvas');
+    qrCanvas.innerHTML = '';
+    var newId = (result.data && result.data[0]) ? result.data[0].id : null;
+    var qrText = newId ? ('SHIRT_NR:' + newId) : ('SHIRT:' + name + '|' + (donor || '-') + '|' + phone);
+    makeQR(qrCanvas, qrText, 180);
+
+    btn.disabled = false;
+    btn.textContent = 'ลงทะเบียนรับเสื้อ';
+    document.getElementById('success-modal').classList.add('show');
+    loadStats();
+
+    // ล้างฟอร์มอัตโนมัติ
+    document.getElementById('r-name').value = '';
+    document.getElementById('r-phone').value = '';
+    document.getElementById('r-donor').value = '';
+    document.getElementById('r-location').selectedIndex = 0;
+    document.getElementById('r-unit-name').value = '';
+    document.getElementById('unit-name-field').classList.add('hidden');
+    selectedSize = '';
+    document.querySelectorAll('.size-btn').forEach(function(b) { b.classList.remove('active'); });
+  } catch(e) {
+    console.error('Register error:', e);
+    btn.disabled = false;
+    btn.textContent = 'ลงทะเบียนรับเสื้อ';
+    errEl.innerHTML = '<div class="err">เกิดข้อผิดพลาด: ' + escHtml(e.message || 'กรุณาลองใหม่') + '</div>';
+  }
+}
+
+
+async function doSearch() {
+  var q = document.getElementById('search-input').value.trim();
+  var box = document.getElementById('search-results');
+  if (!q || q.length < 2) { box.innerHTML = '<div class="err">กรุณาใส่อย่างน้อย 2 ตัวอักษร</div>'; return; }
+
+  box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="spin"></span></div>';
+
+  try {
+    // ค้นจากทั้ง 2 ตาราง: donors (ข้อมูลเดิม) + new_registrations (ลงทะเบียนใหม่)
+    var [res1, res2] = await Promise.all([
+      sb.from('donors')
+        .select('id, name, phone, size, donor_id, received, location, receive_date')
+        .or('name.ilike.%' + q + '%,phone.ilike.%' + q + '%,donor_id.ilike.%' + q + '%')
+        .limit(20),
+      sb.from('new_registrations')
+        .select('id, name, phone, size, donor_id, location, registered_at, received')
+        .or('name.ilike.%' + q + '%,phone.ilike.%' + q + '%,donor_id.ilike.%' + q + '%')
+        .limit(20)
+    ]);
+
+    var allData = [];
+    // ข้อมูลจาก donors (เดิม)
+    if (res1.data) {
+      res1.data.forEach(function(d) { d._src = 'donors'; allData.push(d); });
+    }
+    // ข้อมูลจาก new_registrations (ลงทะเบียนใหม่)
+    if (res2.data) {
+      res2.data.forEach(function(d) { d._src = 'new_reg'; if (d.received === undefined || d.received === null) d.received = false; allData.push(d); });
+    }
+
+    if (allData.length === 0) {
+      box.innerHTML = '<div class="result" style="text-align:center"><div style="font-size:2rem;margin-bottom:.3rem">😔</div><p style="font-weight:600;color:var(--gray-500)">ไม่พบรายชื่อ</p></div>';
+      return;
+    }
+
+    var html = '';
+    allData.forEach(function(d, i) {
+      var mp = d.phone ? d.phone.substring(0, 3) + '****' + d.phone.substring(d.phone.length - 3) : '-';
+      html += '<div class="result">';
+      html += '<div class="name">' + escHtml(d.name) + '</div>';
+      html += '<div class="meta"><span>📱 ' + escHtml(mp) + '</span><span>👕 ไซส์ ' + escHtml(d.size || '-') + '</span></div>';
+      if (d.donor_id) html += '<div class="meta"><span>🆔 ' + escHtml(d.donor_id) + '</span></div>';
+      if (d._src === 'new_reg') {
+        html += '<span class="tag" style="background:#dbeafe;color:#1d4ed8">🆕 ลงทะเบียนใหม่</span>';
+        if (d.location) html += ' <span class="tag tag-amber">📍 ' + escHtml(d.location) + '</span>';
+        html += '<div id="qr-s-' + i + '" class="qr-area" style="margin-top:.5rem"></div>';
+      } else if (d.received) {
+        html += '<span class="tag tag-green">✅ รับเสื้อแล้ว</span>';
+        if (d.receive_date) html += ' <span style="font-size:.75rem;color:var(--gray-400)">' + fmtDate(d.receive_date) + '</span>';
+      } else {
+        if (d.location) html += '<span class="tag tag-amber">📍 ' + escHtml(d.location) + '</span>';
+        html += '<div id="qr-s-' + i + '" class="qr-area" style="margin-top:.5rem"></div>';
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html;
+
+    // สร้าง QR Code สำหรับคนที่ยังไม่ได้รับเสื้อ
+    setTimeout(function() {
+      allData.forEach(function(d, i) {
+        if (!d.received) {
+          var el = document.getElementById('qr-s-' + i);
+          if (el) {
+            var qrText = d._src === 'new_reg' ? ('SHIRT_NR:' + d.id) : ('SHIRT_DB:' + d.id);
+            makeQR(el, qrText, 160);
+            var p = document.createElement('p');
+            p.textContent = '📸 แคปหน้าจอ QR Code ไว้ให้เจ้าหน้าที่สแกนวันรับเสื้อ';
+            p.style.cssText = 'font-size:.78rem;color:#64748b;margin-top:.5rem;font-weight:500';
+            el.appendChild(p);
+          }
+        }
+      });
+    }, 300);
+  } catch(e) {
+    box.innerHTML = '<div class="err">เกิดข้อผิดพลาด กรุณาลองใหม่</div>';
+  }
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  return new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function escHtml(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+function closeModal() { document.getElementById('success-modal').classList.remove('show'); }
+
+loadStats();
+checkToggles();
+document.getElementById('search-input').addEventListener('keypress', function(e) { if (e.key === 'Enter') doSearch(); });
+</script>
+</body>
+</html>
