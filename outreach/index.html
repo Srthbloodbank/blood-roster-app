@@ -405,7 +405,39 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 .pf-cert{text-align:center;font-size:15px;margin:22px 0 0}
 .pf-sign{display:flex;justify-content:space-around;gap:24px;margin-top:30px;text-align:center;font-size:15px;line-height:2.1;break-inside:avoid;page-break-inside:avoid}
 /* ตารางเวรออกหน่วย */
-.rtools{display:flex;gap:8px;margin-bottom:8px}
+.rtag.full{background:var(--mint-soft);color:var(--mint-dk)}
+.fmon{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.fmon::-webkit-scrollbar{display:none}
+.fmon button{flex:none;min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 16px;font:inherit;font-size:15px;cursor:pointer}
+.fmon button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.fcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}
+.fcal i{font-style:normal;font-size:12px;text-align:center;color:var(--muted)}
+.fcal span,.fcal button{min-height:48px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-size:16px;line-height:1.15;padding:2px 0}
+.fcal span{color:var(--muted);opacity:.55}
+.fcal button{border:2px solid var(--red);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.fcal button small{font-size:11px;font-weight:500;color:var(--muted)}
+.fcal button.mine{background:var(--mint-soft);border-color:var(--mint);color:var(--mint-dk)}
+.fcal button.mine small{color:inherit}
+.fcal button.on{background:var(--red);color:#fff}
+.fcal button.on small{color:#fff}
+.fkey{font-size:13px;margin:0 0 12px}
+.fstep{font-weight:600;margin:0 0 6px}
+.fcal+.fkey+.btn:disabled{opacity:.5}
+.fwait{border:2px solid var(--sun)}
+.flack{font-size:14px;margin:8px 0 0;color:var(--red-dk);font-weight:600}
+.flack.ok{color:var(--mint-dk)}
+.fsum{font-size:15px;margin-bottom:12px}
+.radd.big{min-height:44px;font-size:16px;padding:6px 16px}
+#rphotov{position:fixed;inset:0;z-index:200;background:#fff;color:#2A1A1F;overflow:auto;padding:max(10px,env(safe-area-inset-top)) 10px 10px;line-height:1.3}
+#rphotov h2{font-size:1.35em;margin:0 0 2px;text-align:center}
+#rphotov p{margin:0 0 6px;text-align:center}
+#rphotov table{width:100%;border-collapse:collapse}
+#rphotov th,#rphotov td{border:1px solid #d9c9ce;padding:.22em .4em;text-align:left;vertical-align:top}
+#rphotov th{background:#FFE4EA;font-weight:600}
+#rphotov .c{text-align:center;white-space:nowrap}
+#rphotov tr.no td{background:#FFF4DC}
+#rphotov .btn{margin:10px auto 0;max-width:260px}
+.rtools{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .rtool{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:inherit;font-size:14px;cursor:pointer;padding:6px 10px;line-height:1.25}
 .rtool.on{background:var(--red);border-color:var(--red);color:#fff}
 .rtool.sun{background:var(--sun-soft);border-color:var(--sun);color:var(--sun-dk)}
@@ -656,13 +688,16 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
     <b class="mlabel"></b>
     <button class="iconbtn" aria-label="เดือนถัดไป" data-mv="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
+  <div class="seg" id="rseg"><button data-rmode="free" aria-pressed="true">1. ลงวันว่าง</button><button data-rmode="real" aria-pressed="false">2. ตารางเวรจริง</button></div>
   <div class="rtools">
     <button class="rtool" id="radmin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>โหมดจัดเวร (ผู้จัด)</span></button>
+    <button class="rtool sun" id="rphoto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h4l1.5-3h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg><span>ภาพส่งไลน์</span></button>
     <button class="rtool sun" id="rprint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg><span>พิมพ์ตารางเวร</span></button>
   </div>
   <p class="muted rhint" id="rhint"></p>
   <div id="roster"></div>
 </section>
+<div id="rphotov" class="hidden" role="dialog" aria-label="ภาพตารางสำหรับส่งไลน์"></div>
 
 <!-- สรุป -->
 <section id="pg-sum" class="hidden">
@@ -759,7 +794,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-6';
+const BUILD = '20261231-7';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -835,9 +870,10 @@ const BUILD = '20261231-6';
       return { staff: [], plan: p.rows.filter(r => r.date >= from && r.date < t).concat(p.rows.filter(r => r.date >= t).slice(0, 40)), today: t, from: from, info: p.info };
     },
     apiMonth: async ym => { const p = await readPlan(); return { rows: p.rows.filter(r => r.date.indexOf(ym) === 0), info: p.info, today: today() }; },
+    apiFree: async () => { throw new Error('ยังไม่เชื่อม Google Sheet จึงบันทึกไม่ได้'); },
     apiRoster: async ym => {
       const p = await readPlan();
-      return { rows: p.rows.filter(r => r.date.indexOf(ym) === 0).map(r => Object.assign({}, r, { target: '', roles: {} })), roles: ['RN หน่วย', 'RN ห้อง', 'NA', 'BB', 'รพช', 'รถ'], nicks: [], today: today() };
+      return { rows: p.rows.filter(r => r.date.indexOf(ym) === 0).map(r => Object.assign({}, r, { target: '', roles: {} })), roles: ['เจ้าหน้าที่'], nicks: [], today: today() };
     }
   };
   // หน้าสรุป/เอกสารในโหมดนี้: แพทย์มาจากแผนจริง ส่วนชื่อที่เพิ่มเองเก็บในเครื่องนี้เท่านั้น
@@ -1060,7 +1096,7 @@ async function refresh(manual) {
   try {
     if (S.pg === 'home') await loadHome();
     else if (S.pg === 'table') await loadTable(true);
-    else if (S.pg === 'roster') { if ($('#rsheet').classList.contains('hidden')) await loadRoster(true); }
+    else if (S.pg === 'roster') { if ($('#rsheet').classList.contains('hidden') && !(document.activeElement && document.activeElement.id === 'fme')) await loadRoster(true); }
     else await loadSummary();
     if (manual) toast('ดึงข้อมูลล่าสุดแล้ว');
   } finally { b.classList.remove('spin'); }
@@ -1747,15 +1783,20 @@ async function loadRoster(quiet) {
 function setRoster(r) {
   S.ros.rows = r.rows || []; S.ros.roles = r.roles || []; S.ros.nicks = r.nicks || [];
   if (r.today) S.today = r.today;
+  // เดือนนี้ออกหน่วยครบแล้ว → เปิดเดือนถัดไปให้ลงล่วงหน้าเลย (ครั้งแรกที่เปิด)
+  if (!S.ros.seen) { S.ros.seen = true; if (S.ym === S.today.slice(0, 7) && !S.ros.rows.some(x => x.date >= S.today)) { moveMonth(1); return; } }
   $('#nicklist').innerHTML = nickOpts();
   renderRoster();
 }
 function renderRoster() {
-  const ad = S.ros.admin;
+  const ad = S.ros.admin, free = S.ros.mode === 'free';
+  document.querySelectorAll('#rseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rmode === S.ros.mode)));
+  $('#rprint').classList.toggle('hidden', free);
   $('#radmin').classList.toggle('on', ad);
   $('#radmin span').textContent = ad ? 'กำลังจัดเวร · แตะเพื่อปิด' : 'โหมดจัดเวร (ผู้จัด)';
+  if (free) { renderFree(); return; }
   $('#rhint').innerHTML = ad
-    ? 'แตะ <b>+ เพิ่ม</b> ใส่ชื่อเล่นในแต่ละตำแหน่ง · แตะชื่อเพื่อลบหรือแก้ · พิมพ์ยอดในช่องยอด'
+    ? 'แตะ <b>+ เพิ่ม</b> ใส่ชื่อคนไปเวรวันนั้น · แตะชื่อเพื่อลบหรือแก้ · พิมพ์ยอดในช่องยอด'
     : 'แตะ<b>ชื่อของตัวเอง</b>เพื่อ แลกเวร · หาคนอยู่แทน · แจ้งไม่สะดวก';
   const rows = S.ros.rows;
   if (!rows.length) { $('#roster').innerHTML = '<div class="card muted">เดือนนี้ยังไม่มีแผนออกหน่วย</div>'; return; }
@@ -1765,7 +1806,7 @@ function renderRoster() {
       const past = r.date < S.today, roleRows = S.ros.roles.map((k, ki) => {
         const names = r.roles[k] || [];
         if (!names.length && !ad) return '';
-        return `<div class="rrow"><span class="rlab">${esc(k)}</span><div class="rnames">` +
+        return `<div class="rrow"><div class="rnames">` +
           names.map((n, ni) => { const p = parseNm(n), off = p.tag === 'ไม่สะดวก';
             return `<button class="rchip${off ? ' off' : p.tag ? ' sub' : ''}" data-rc="${ri}|${ki}|${ni}"><span class="nm">${esc(p.base)}</span>${p.tag ? `<small>${esc(p.tag)}</small>` : ''}</button>`; }).join('') +
           (ad ? `<button class="radd" data-radd="${ri}|${ki}">+ เพิ่ม</button>` : '') + '</div></div>';
@@ -1781,13 +1822,113 @@ function renderRoster() {
     }).join('') + '</div>';
 }
 
+/* ---------- ลงวันว่าง: ทุกคนลงชื่อวันที่สะดวก ก่อนผู้จัดจัดเวรจริง (ไม่แยกตำแหน่ง) ---------- */
+S.ros.mode = 'free'; S.ros.pick = new Set(); // วันที่กำลังเลือก
+const cleanNick = n => String(n || '').replace(/\s+/g, ' ').trim().replace(/^(RN|NA|BB|พนักงานขับรถ|คนขับรถ|คนขับ)[\s.:]+/i, '').trim();
+const myNick = v => { try { if (v) localStorage.setItem('myNick', v); return localStorage.getItem('myNick') || ''; } catch (e) { return v || ''; } };
+S.ros.me = myNick();
+function renderFree() {
+  const ad = S.ros.admin, rows = S.ros.rows, me = S.ros.me, pick = S.ros.pick, off = typeof API_URL !== 'undefined' && !API_URL;
+  $('#rhint').innerHTML = ad ? 'ใส่<b>จำนวนคนที่ต้องการ</b>ของแต่ละวัน แล้วแอปจะบอกว่าขาดอีกกี่คน' : 'ลงล่วงหน้าได้ทีละเดือน เลือกเดือน แล้วแตะวันที่ตัวเองสะดวก';
+  const y0 = Number(S.today.slice(0, 4)), m0 = Number(S.today.slice(5, 7)) - 1, mons = [];
+  for (let i = 0; i < 6; i++) { const m = (m0 + i) % 12, y = y0 + Math.floor((m0 + i) / 12), k = y + '-' + String(m + 1).padStart(2, '0'); mons.push(`<button data-fmon="${k}" aria-pressed="${k === S.ym}">${MSHORT[m]} ${String(y + 543).slice(2)}</button>`); }
+  const top = `<div class="fmon">${mons.join('')}</div>` + (off ? '<div class="card fwait"><b>ยังไม่เปิดให้ลงชื่อ</b><br>หน้านี้รอเชื่อมกับ Google Sheet ก่อน จึงจะบันทึกชื่อได้</div>' : '');
+  if (!rows.length) { $('#roster').innerHTML = top + '<div class="card muted">เดือนนี้ยังไม่มีแผนออกหน่วย</div>'; return; }
+  const byDay = {}; rows.forEach((r, ri) => (byDay[dayOf(r.date)] = byDay[dayOf(r.date)] || []).push(ri));
+  const Y = Number(S.ym.slice(0, 4)), M = Number(S.ym.slice(5, 7)), n = new Date(Y, M, 0).getDate();
+  let cal = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map(d => `<i>${d}</i>`).join('') + '<i></i>'.repeat(new Date(Y, M - 1, 1).getDay());
+  for (let d = 1; d <= n; d++) {
+    const l = byDay[d], r = l && rows[l[0]];
+    if (!l || r.date < S.today) { cal += `<span>${d}</span>`; continue; }
+    const c = l.reduce((s, i) => s + (rows[i].free || []).length, 0), mine = me && l.some(i => (rows[i].free || []).indexOf(me) !== -1), on = pick.has(r.date + '|' + r.unitNo);
+    cal += `<button data-fday="${d}" class="${mine ? 'mine' : on ? 'on' : ''}" aria-pressed="${!!on}" aria-label="วันที่ ${d} ${esc(r.place)} ลงแล้ว ${c} คน">${d}<small>${mine ? 'ลงแล้ว' : c + ' คน'}</small></button>`;
+  }
+  const next = rows.filter(r => r.date >= S.today), none = next.filter(r => !(r.free || []).length).length;
+  const lack = next.reduce((s, r) => s + Math.max(0, (Number(r.need) || 0) - (r.free || []).length), 0);
+  const sum = !next.length ? 'เดือนนี้ออกหน่วยครบทุกวันแล้ว เลือกเดือนถัดไปด้านบนได้เลย' : `เหลือออกหน่วย <b>${next.length} วัน</b> · ` + (none ? `ยังไม่มีคนลงชื่อ <b>${none} วัน</b>` : 'มีคนลงชื่อทุกวันแล้ว') + (lack ? ` · ขาดรวม <b>${lack} คน</b>` : '');
+  const form = ad || !next.length ? '' : `<div class="card"><p class="fstep">1. ชื่อของฉัน</p>
+    <div class="field"><input id="fme" list="nicklist" autocomplete="off" maxlength="40" placeholder="พิมพ์ชื่อ เช่น ดาว" value="${esc(me)}" aria-label="ชื่อของฉัน"></div>
+    <p class="fstep" style="margin-top:14px">2. แตะวันที่สะดวก เลือกได้หลายวัน</p>
+    <div class="fcal">${cal}</div><p class="muted fkey">กรอบแดง = วันที่ออกหน่วย · สีเขียว = วันที่ลงแล้ว แตะเพื่อเอาออก</p>
+    <button class="btn" id="fsave" ${pick.size && !off ? '' : 'disabled'}>${pick.size ? 'ลงชื่อ ' + pick.size + ' วัน' : 'ยังไม่ได้เลือกวัน'}</button></div>`;
+  $('#roster').innerHTML = top + form + `<div class="card fsum">${sum}</div><div class="rlist">` + rows.map((r, ri) => {
+    const past = r.date < S.today, names = r.free || [], need = Number(r.need) || 0, d = need - names.length;
+    if (past && next.length) return '';
+    return `<div class="card rcard${r.date === S.today ? ' today' : ''}${past ? ' past' : ''}">
+      <div class="rhead"><div class="dbadge">${dayOf(r.date)}<small>${esc(DSHORT[r.dow] || '')}</small></div>
+        <div class="rinfo"><b>${esc(r.place)}</b><div class="meta">${esc(uLbl(r))}${r.time ? ' · ' + esc(r.time) : ''}</div></div>
+        ${ad ? `<label class="rtar">ต้องการ<input inputmode="numeric" value="${esc(r.need || '')}" data-rneed="${ri}" aria-label="จำนวนคนที่ต้องการ"></label>`
+             : `<span class="rtag${need && d <= 0 ? ' full' : ''}">คน<b>${names.length}${need ? '/' + need : ''}</b></span>`}
+      </div>
+      <div class="rnames">${names.map((x, ni) => `<button class="rchip" data-rfree="${ri}|${ni}"><span class="nm">${esc(x)}</span></button>`).join('')}
+        ${past ? (names.length ? '' : '<span class="muted">ไม่มีคนลงชื่อ</span>') : off ? '<span class="muted">ยังไม่มีคนลงชื่อ</span>' : `<button class="radd big" data-rfadd="${ri}">+ ลงชื่อ</button>`}</div>
+      ${need && !past ? `<p class="flack${d <= 0 ? ' ok' : ''}">${d > 0 ? 'ขาดอีก ' + d + ' คน' : 'คนครบแล้ว'}</p>` : ''}
+    </div>`;
+  }).join('') + '</div>';
+}
+function tapDay(d) {
+  const rows = S.ros.rows, l = rows.map((r, i) => i).filter(i => dayOf(rows[i].date) === d), r = rows[l[0]], me = S.ros.me;
+  if (l.length > 1) { toast('วันนี้มี ' + l.length + ' หน่วย แตะ + ลงชื่อ ในรายการด้านล่าง', true); return; }
+  const ni = me ? (r.free || []).indexOf(me) : -1;
+  if (ni !== -1) { openFreeDel(l[0], ni); return; }
+  const k = r.date + '|' + r.unitNo;
+  if (!S.ros.pick.delete(k)) S.ros.pick.add(k);
+  renderFree();
+}
+function saveDays() {
+  const n = cleanNick($('#fme').value), keys = [...S.ros.pick];
+  if (n.length < 2) { toast('พิมพ์ชื่อของฉันก่อน', true); $('#fme').focus(); return; }
+  if (!keys.length) { toast('แตะเลือกวันก่อน', true); return; }
+  S.ros.me = myNick(n);
+  rosterDo('apiFreeDays', [n, keys], `ลงชื่อ ${n} ${keys.length} วันแล้ว`).then(ok => { if (ok) { S.ros.pick.clear(); renderFree(); } });
+}
+function openFree(ri) {
+  const r = S.ros.rows[ri], have = r.free || [], me = myNick();
+  S.ros.act = { ri, r, k: '' };
+  const quick = S.ros.nicks.filter(x => have.indexOf(x.nick) === -1 && x.nick !== me).map(x => `<button class="qnick" data-fq="${esc(x.nick)}">${esc(x.nick)}</button>`).join('');
+  rsheet('ลงชื่อวันที่สะดวก', `${esc(r.place)} · ${esc(r.dow)} ${thaiDate(r.date)}`,
+    (me && have.indexOf(me) === -1 ? `<button class="btn" data-fq="${esc(me)}">ลงชื่อ ${esc(me)}</button><p class="muted" style="margin:12px 0 4px">หรือลงให้คนอื่น</p>` : '') +
+    `<label class="lbl" for="rsname">พิมพ์ชื่อ ไม่ต้องใส่ RN / NA / คนขับ</label>
+    <div class="field"><input id="rsname" list="nicklist" autocomplete="off" maxlength="40" placeholder="เช่น ดาว"></div>
+    <button class="btn" data-rgo="free">เพิ่มชื่อ</button>
+    ${quick ? `<p class="muted" style="margin:14px 0 4px">หรือแตะชื่อเพื่อเพิ่มทันที</p><div class="qnicks">${quick}</div>` : ''}
+    <button class="btn ghost" data-rclose="1">ยกเลิก</button>`);
+}
+function freeAdd(v) {
+  const n = cleanNick(v), r = S.ros.act && S.ros.act.r;
+  if (!r) return;
+  if (n.length < 2) { toast('พิมพ์ชื่อก่อน', true); return; }
+  if ((r.free || []).indexOf(n) !== -1) { toast(n + ' ลงชื่อวันนี้ไว้แล้ว', true); return; }
+  if (!myNick()) S.ros.me = myNick(n);
+  rosterDo('apiFree', ['add', r.date, r.unitNo, n], `ลงชื่อ ${n} แล้ว`);
+}
+function openFreeDel(ri, ni) {
+  const r = S.ros.rows[ri], n = r.free[ni];
+  if (r.date < S.today) { toast('วันนี้ผ่านไปแล้ว แก้ไม่ได้', true); return; }
+  S.ros.act = { ri, r, k: '', n };
+  rsheet('เอาชื่อ ' + n + ' ออก', `${esc(r.place)} · ${esc(r.dow)} ${thaiDate(r.date)}`, `<button class="act del" data-rgo="freedel">${ICO.del}<span><b>เอาชื่อออก</b><small>ไม่สะดวกวันนี้แล้ว</small></span></button><button class="btn ghost" data-rclose="1">ยกเลิก</button>`);
+}
+// ภาพทั้งเดือนในจอเดียว ให้หัวหน้าถ่ายหน้าจอส่งไลน์
+function openPhoto() {
+  const free = S.ros.mode === 'free', v = $('#rphotov');
+  if (!S.ros.rows.length) { toast('เดือนนี้ยังไม่มีแผนออกหน่วย', true); return; }
+  const list = r => free ? (r.free || []) : S.ros.roles.flatMap(k => r.roles[k] || []).map(parseNm).filter(p => p.tag !== 'ไม่สะดวก').map(p => p.base);
+  v.innerHTML = `<h2>${free ? 'ลงวันว่างออกหน่วย' : 'ตารางเวรออกหน่วย'} ${monthLabel()}</h2><p>งานธนาคารเลือด รพ.สุราษฎร์ธานี · ข้อมูล ${thaiDate(S.today)}</p>
+    <table><tr><th class="c">วันที่</th><th>สถานที่</th><th>รายชื่อ</th><th class="c">คน</th></tr>` +
+    S.ros.rows.map(r => { const l = list(r), need = free ? Number(r.need) || 0 : 0, d = need - l.length;
+      return `<tr${!l.length || d > 0 ? ' class="no"' : ''}><td class="c">${esc(DSHORT[r.dow] || '')} ${dayOf(r.date)}</td><td>${esc(r.place)}</td><td>${l.map(esc).join(', ') || '-'}</td><td class="c">${l.length}${need ? '/' + need : ''}</td></tr>`; }).join('') +
+    '</table><button class="btn ghost" id="rphotox">ปิด</button>';
+  document.body.appendChild(v); v.classList.remove('hidden');
+  let f = 15; do { v.style.fontSize = f + 'px'; f -= .5; } while (f >= 9 && v.scrollHeight > v.clientHeight);
+}
+
 /* หน้าต่างคำสั่ง */
 function rsheet(title, info, body) {
   $('#rstitle').textContent = title; $('#rsinfo').innerHTML = info; $('#rsbody').innerHTML = body;
   $('#rsheet').classList.remove('hidden');
 }
 function closeRs() { $('#rsheet').classList.add('hidden'); S.ros.act = null; }
-const slotInfo = (r, k) => `${esc(k)} · ${esc(r.place)} · ${esc(r.dow)} ${thaiDate(r.date)}`;
+const slotInfo = (r, k) => `${esc(r.place)} · ${esc(r.dow)} ${thaiDate(r.date)}`;
 
 function openChip(ri, ki, ni) {
   const r = S.ros.rows[ri], k = S.ros.roles[ki], n = r.roles[k][ni], p = parseNm(n), past = r.date < S.today;
@@ -1814,7 +1955,7 @@ function actStep(kind) {
     const groups = S.ros.rows.map((r, ri) => {
       if (r.date < S.today) return '';
       const opts = S.ros.roles.map((k, ki) => (r.roles[k] || []).map((n, ni) =>
-        (ri === a.ri && ki === a.ki && ni === a.ni) ? '' : `<option value="${ri}|${ki}|${ni}">${esc(parseNm(n).base)} · ${esc(k)}</option>`).join('')).join('');
+        (ri === a.ri && ki === a.ki && ni === a.ni) ? '' : `<option value="${ri}|${ki}|${ni}">${esc(parseNm(n).base)}</option>`).join('')).join('');
       return opts ? `<optgroup label="${esc(r.dow)} ${dayOf(r.date)} ${MSHORT[Number(r.date.slice(5, 7)) - 1]} · ${esc(r.place)}">${opts}</optgroup>` : '';
     }).join('');
     rsheet('แลกเวร: ' + base, slotInfo(a.r, a.k), groups ? `<label class="lbl" for="rsswap">แลกกับใคร (วันไหน)</label>
@@ -1830,7 +1971,7 @@ async function rosterDo(fn, args, msg) {
   document.querySelectorAll('#rsheet .btn, #rsheet .act').forEach(x => x.disabled = true);
   try {
     const r = await run(fn, ...args);
-    closeRs(); setRoster(r); toast(msg);
+    closeRs(); setRoster(r); toast(msg); S.busy = false; return true;
   } catch (e) {
     toast(e.message || e, true);
     document.querySelectorAll('#rsheet .btn, #rsheet .act').forEach(x => x.disabled = false);
@@ -1859,9 +2000,11 @@ function openAdd(ri, ki) {
   const r = S.ros.rows[ri], k = S.ros.roles[ki];
   S.ros.act = { ri, ki, r, k };
   const used = new Set(S.ros.roles.flatMap(x => (r.roles[x] || []).map(n => parseNm(n).base)));
-  const quick = S.ros.nicks.filter(x => !used.has(x.nick)).map(x => `<button class="qnick" data-qn="${esc(x.nick)}">${esc(x.nick)}</button>`).join('');
-  rsheet('เพิ่มชื่อ · ' + k, slotInfo(r, k), `<label class="lbl" for="rsname">ชื่อเล่น (หลายคนคั่นด้วย , )</label>
+  const qb = n => `<button class="qnick" data-qn="${esc(n)}">${esc(n)}</button>`, fr = (r.free || []).filter(n => !used.has(n));
+  const quick = S.ros.nicks.filter(x => !used.has(x.nick) && fr.indexOf(x.nick) === -1).map(x => qb(x.nick)).join('');
+  rsheet('เพิ่มชื่อเข้าเวร', slotInfo(r, k), `<label class="lbl" for="rsname">ชื่อเล่น (หลายคนคั่นด้วย , )</label>
     <div class="field"><input id="rsname" list="nicklist" autocomplete="off" placeholder="เช่น ดาว, เมษ หรือ ป้อม ortho"></div>
+    ${fr.length ? `<p style="margin:12px 0 4px"><b>คนที่ลงว่างวันนี้</b></p><div class="qnicks">${fr.map(qb).join('')}</div><p class="muted" style="margin:12px 0 4px">คนอื่น</p>` : ''}
     ${quick ? `<div class="qnicks">${quick}</div>` : '<p class="muted" style="font-size:13px">ใส่ชื่อเล่นในแท็บ "ชื่อเล่น" ของชีต แล้วจะขึ้นให้แตะเลือก</p>'}
     <button class="btn" data-rgo="add">เพิ่มเข้าเวร</button><button class="btn ghost" data-rclose="1">ยกเลิก</button>`);
 }
@@ -1895,6 +2038,8 @@ function rosterReport() {
 }
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'fme') { S.ros.me = cleanNick(t.value); if (S.ros.me.length > 1) myNick(S.ros.me); setTimeout(() => { if (S.ros.mode === 'free' && document.activeElement.id !== 'fme') renderFree(); }, 350); }
+  if (t.dataset.rneed !== undefined && S.ros.admin) { const r = S.ros.rows[Number(t.dataset.rneed)]; rosterDo('apiRosterSave', [S.code, r.date, r.unitNo, { need: t.value }], 'บันทึกจำนวนแล้ว'); }
   if (t.dataset.rtar !== undefined && S.ros.admin) { const r = S.ros.rows[Number(t.dataset.rtar)]; rosterDo('apiRosterSave', [S.code, r.date, r.unitNo, { target: t.value }], 'บันทึกยอดแล้ว'); }
 });
 $('#rsheet').addEventListener('click', e => { if (e.target.id === 'rsheet') closeRs(); });
@@ -1983,9 +2128,18 @@ document.addEventListener('click', e => {
   else if (t.dataset.rc) { const [ri, ki, ni] = t.dataset.rc.split('|').map(Number); openChip(ri, ki, ni); }
   else if (t.dataset.radd) { const [ri, ki] = t.dataset.radd.split('|').map(Number); openAdd(ri, ki); }
   else if (t.dataset.ract) { const k = t.dataset.ract; if (k === 'swap' || k === 'cover') actStep(k); else runAct(k); }
-  else if (t.dataset.rgo) { const g = t.dataset.rgo; if (g === 'add') runAdd(); else if (g === 'code') checkRosterCode(); else runAct(g); }
+  else if (t.dataset.rgo) { const g = t.dataset.rgo; if (g === 'add') runAdd(); else if (g === 'free') freeAdd($('#rsname').value); else if (g === 'freedel') { const a = S.ros.act; rosterDo('apiFree', ['del', a.r.date, a.r.unitNo, a.n], `เอา ${a.n} ออกแล้ว`); } else if (g === 'code') checkRosterCode(); else runAct(g); }
   else if (t.dataset.rclose) closeRs();
   else if (t.dataset.qn) { const i = $('#rsname'), cur = i.value.split(',').map(s => s.trim()).filter(Boolean); if (cur.indexOf(t.dataset.qn) === -1) cur.push(t.dataset.qn); i.value = cur.join(', '); t.classList.add('on'); }
+  else if (t.dataset.rmode) { S.ros.mode = t.dataset.rmode; renderRoster(); }
+  else if (t.dataset.fmon) { S.ros.pick.clear(); const [y, m] = t.dataset.fmon.split('-').map(Number), [a, b] = S.ym.split('-').map(Number); moveMonth((y - a) * 12 + m - b); }
+  else if (t.dataset.fday) tapDay(Number(t.dataset.fday));
+  else if (t.id === 'fsave') saveDays();
+  else if (t.dataset.rfadd) openFree(Number(t.dataset.rfadd));
+  else if (t.dataset.rfree) { const [ri, ni] = t.dataset.rfree.split('|').map(Number); openFreeDel(ri, ni); }
+  else if (t.dataset.fq) freeAdd(t.dataset.fq);
+  else if (t.id === 'rphoto') openPhoto();
+  else if (t.id === 'rphotox') $('#rphotov').classList.add('hidden');
   else if (t.id === 'radmin') toggleRosterAdmin();
   else if (t.dataset.otc) otTap(t);
   else if (t.dataset.otview) { otOpt.view = t.dataset.otview; renderOt(); }
