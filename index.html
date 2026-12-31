@@ -435,6 +435,15 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .food-tbl th{background:var(--card2);font-weight:600;font-size:11px}
 .food-tbl td input{width:100%;border:none;text-align:center;font:inherit;font-size:13px;background:transparent;color:var(--ink);padding:2px 0;outline:none}
 .food-tbl td input:focus{background:var(--blueBg)}
+.vfy-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.vfy-tbl th,.vfy-tbl td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+.vfy-tbl th{background:var(--card2);font-weight:600;font-size:12px;position:sticky;top:0}
+.vfy-tbl td:first-child{text-align:left}
+.vfy-tbl .bill-sep td{background:var(--amberBg);font-weight:600;font-size:12px}
+.vfy-sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.vfy-box{background:var(--card2);border-radius:10px;padding:10px 14px;text-align:center;min-width:80px}
+.vfy-box b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.vfy-box span{font-size:11px;color:var(--mute)}
 
 /* ===== MODAL ===== */
 .modal-ov{position:fixed;inset:0;background:rgba(0,20,50,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
@@ -603,6 +612,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
   <button class="btn sm" id="supMemoBtn" style="background:var(--purpleBg);color:var(--purple)">📄 บันทึกข้อความ</button>
   <button class="btn sm" id="supEstBtn" style="background:var(--amberBg);color:var(--amber)">📊 แผนประมาณการ</button>
   <button class="btn sm" id="supFoodBtn" style="background:var(--tealBg);color:var(--teal)">🍱 ใบเบิกอาหาร</button>
+  <button class="btn sm" id="supVerifyBtn" style="background:var(--redBg);color:var(--red)">🍪 ทวนสอบขนม</button>
  </div>
  <div class="api-status" id="apiSup"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
 </div>
@@ -668,6 +678,11 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
   <button class="btn sm" id="foodCopyAll" style="background:var(--tealBg);color:var(--teal)">📋 คัดลอกทั้งหมด</button>
  </div>
  <div id="foodBody"></div>
+</div>
+
+<div class="sec" id="secSupVerify" style="display:none">
+ <div class="sec-hd"><div class="ic">🍪</div><h3>ทวนสอบขนม</h3><button class="more" id="supVerifyClose">ปิด</button></div>
+ <div id="verifyBody"></div>
 </div>
 
 <!-- FORECAST & SUMMARY -->
@@ -2083,6 +2098,51 @@ document.getElementById('foodCopyAll').onclick=function(){
   navigator.clipboard.writeText(lines.join('\n')).then(function(){toast('คัดลอกใบเบิกอาหารทั้งหมดแล้ว')}).catch(function(){prompt('คัดลอก:',lines.join('\n'))});
 };
 
+/* ===== SNACK VERIFICATION (ทวนสอบขนม) ===== */
+document.getElementById('supVerifyBtn').onclick=function(){
+  document.getElementById('secSupVerify').style.display='';renderSnackVerify();
+};
+document.getElementById('supVerifyClose').onclick=function(){document.getElementById('secSupVerify').style.display='none'};
+
+function renderSnackVerify(){
+  var el=document.getElementById('verifyBody');
+  var N=function(v){return(+v||0).toLocaleString()};
+  var recs=supplyData.filter(function(r){return+r.snack>0}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
+  if(!recs.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--mute)">ยังไม่มีรายการขนม</div>';return}
+  var BILL_CAP=2000,cum=0,totalSnack=0;
+  recs.forEach(function(r){totalSnack+=+r.snack||0});
+  var base=0;try{base=+(JSON.parse(localStorage.getItem('supBillBase'))||0)}catch(e){}
+  var round=Math.max(0,totalSnack-base);
+  var fullBills=Math.floor(round/BILL_CAP);
+  var rem=round%BILL_CAP;if(round>0&&rem===0){fullBills--;rem=BILL_CAP}
+  var curBill=fullBills+1;
+
+  var h='<div class="vfy-sum">';
+  h+='<div class="vfy-box"><b>'+N(totalSnack)+'</b><span>ขนมทั้งหมด</span></div>';
+  h+='<div class="vfy-box"><b>'+N(round)+'</b><span>รอบปัจจุบัน</span></div>';
+  h+='<div class="vfy-box"><b>'+curBill+'</b><span>บิลที่</span></div>';
+  h+='<div class="vfy-box"><b>'+N(rem)+'/'+N(BILL_CAP)+'</b><span>คงเหลือในบิล</span></div>';
+  h+='</div>';
+
+  h+='<div style="max-height:400px;overflow-y:auto;border:1px solid var(--line);border-radius:10px">';
+  h+='<table class="vfy-tbl"><thead><tr><th>วันที่</th><th>สถานที่</th><th>ขนม</th><th>สะสม</th><th>บิลที่</th><th>ตำแหน่งในบิล</th></tr></thead><tbody>';
+
+  cum=0;var prevBill=0;
+  recs.forEach(function(r){
+    var s=+r.snack||0;cum+=s;
+    var billNo=Math.ceil(cum/BILL_CAP)||1;
+    var pos=cum%BILL_CAP;if(pos===0)pos=BILL_CAP;
+    if(billNo>prevBill&&prevBill>0){
+      h+='<tr class="bill-sep"><td colspan="6">บิลที่ '+prevBill+' ครบ '+N(BILL_CAP)+' ชิ้น</td></tr>';
+    }
+    prevBill=billNo;
+    var p=(r.date||'').split('-');var dmy=(+p[2]||0)+'/'+(+p[1]||0)+'/'+((+p[0]||0)+543);
+    h+='<tr><td>'+dmy+'</td><td style="text-align:left">'+esc(r.place||'(ไม่ระบุ)')+'</td><td>'+N(s)+'</td><td>'+N(cum)+'</td><td>'+billNo+'</td><td>'+N(pos)+'/'+N(BILL_CAP)+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  el.innerHTML=h;
+}
+
 /* ===== ADMIN: DB OPERATIONS ===== */
 function rosterOp(o){return fetch(ROSTER_POST_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ops:[o]})}).catch(function(){})}
 function rosterCfgSave(msg){
@@ -2290,6 +2350,19 @@ function renderAdmSettings(){
   h+='<label style="font-weight:600;font-size:13px">📋 คัดลอกข้อความ LINE</label>';
   h+='<button class="btn sm" id="admLineCopy" style="margin-top:6px">📋 คัดลอกสรุปทั้งเดือนส่ง LINE</button>';
   h+='</div>';
+  h+='<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">';
+  h+='<label style="font-weight:600;font-size:13px">🗑️ ลบเดือนเก่า</label>';
+  h+='<p style="font-size:12px;color:var(--mute);margin:4px 0 8px">ระบบลบแผนที่เก่ากว่า 12 เดือนให้อัตโนมัติ รายชื่อแพทย์และสถานที่ไม่ถูกลบ</p>';
+  var evs=liveEvents||SEED_EVENTS,ms={};evs.forEach(function(e){var k=e.date.slice(0,7);ms[k]=(ms[k]||0)+1});
+  var mk=Object.keys(ms).sort().reverse();
+  if(!mk.length)h+='<p style="font-size:13px;color:var(--mute)">ยังไม่มีแผนที่บันทึกไว้</p>';
+  mk.forEach(function(k){
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0">';
+    h+='<span style="font-size:13px">'+M[(+k.split("-")[1])-1]+' '+((+k.split("-")[0])+543)+' <span style="color:var(--mute)">('+ms[k]+' วัน)</span></span>';
+    h+='<button class="btn sm adm-delmonth'+(admCF==='m'+k?' danger':'')+'" data-delm="'+k+'" style="font-size:11px;'+(admCF==='m'+k?'background:var(--redBg);color:var(--red)':'')+'">'+(admCF==='m'+k?'ยืนยันลบ':'ลบ')+'</button>';
+    h+='</div>';
+  });
+  h+='</div>';
   return h;
 }
 function bindAdminEvents(){
@@ -2361,6 +2434,20 @@ function bindAdminEvents(){
   };
   var lineCopy=document.getElementById('admLineCopy');
   if(lineCopy)lineCopy.onclick=copyLineMonth;
+  el.querySelectorAll('.adm-delmonth').forEach(function(b){
+    b.onclick=function(){
+      var ym=this.getAttribute('data-delm');
+      if(admCF!=='m'+ym){admCF='m'+ym;renderAdmin();return}
+      admCF='';
+      var evs=liveEvents||SEED_EVENTS;
+      liveEvents=evs.filter(function(e){return e.date.slice(0,7)!==ym});
+      var ops=liveEvents.map(function(e){return{t:'ev',id:e.date,d:e}});
+      evs.filter(function(e){return e.date.slice(0,7)===ym}).forEach(function(e){ops.push({t:'del',id:e.date})});
+      rosterPostOps(ops);
+      toast('ลบแผนเดือน '+M[(+ym.split("-")[1])-1]+' แล้ว');
+      renderAdmin();refreshAll();
+    };
+  });
   ['admDocQ','admPlaceQ','admCoordQ'].forEach(function(id){
     var inp=document.getElementById(id);
     if(inp)inp.oninput=function(){
