@@ -74,7 +74,15 @@ var SEED={
 var GH_URL='https://srthbloodbank.github.io/blood-roster-app/roster/';
 
 function doGet(e){
-  // ย้ายไปใช้งานที่ GitHub Pages แล้ว - เปลี่ยนเส้นทางให้อัตโนมัติ
+  var p=(e&&e.parameter)||{},cb=p.callback;
+  // === API MODE: JSONP สำหรับ dashboard / sub-apps ===
+  if(cb){
+    var data=getState();
+    var json=JSON.stringify(data);
+    return ContentService.createTextOutput(cb+'('+json+')')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  // === REDIRECT MODE: ย้ายไปใช้งานที่ GitHub Pages ===
   return HtmlService.createHtmlOutput(
     '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url='+GH_URL+'">'+
     '<title>เวรแพทย์ออกหน่วย</title>'+
