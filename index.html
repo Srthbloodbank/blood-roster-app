@@ -693,6 +693,8 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
   <button class="btn pri sm" id="btnDocSum">สรุปเวรแพทย์ + เงิน</button>
   <button class="btn ok sm" id="btnStaffSum">สรุปเจ้าหน้าที่ + เงิน</button>
   <button class="btn sm" id="btnMonthTbl" style="background:var(--amberBg);color:var(--amber)">ตารางรายเดือน</button>
+  <button class="btn sm" id="btnUnitSum" style="background:var(--tealBg);color:var(--teal)">สรุปตามหน่วย</button>
+  <button class="btn sm" id="btnOtDoc" style="background:var(--purpleBg);color:var(--purple)">📋 รายชื่อผู้ออกหน่วยจริง (OT)</button>
  </div>
 </div>
 
@@ -1557,6 +1559,82 @@ function renderMonthTable(){
   return h;
 }
 
+/* ===== BY-UNIT SUMMARY (panel) ===== */
+function renderUnitSummary(){
+  var events=liveEvents||SEED_EVENTS,now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var monthEv=events.filter(function(e){return e.date&&e.date.slice(0,7)===ym&&e.n>0});
+  if(!monthEv.length)return '<div style="text-align:center;padding:20px;color:var(--mute)">ไม่มีข้อมูลเดือนนี้</div>';
+  var units={};
+  monthEv.forEach(function(ev){
+    var pn=placeName(ev.n);
+    if(!units[pn])units[pn]={place:pn,n:ev.n,dates:[],docs:[],staff:[]};
+    units[pn].dates.push(ev.date);
+    (ev.codes||[]).forEach(function(c){if(units[pn].docs.indexOf(docName(c))<0)units[pn].docs.push(docName(c))});
+    var names=getOcNames(ev.date,''+ev.n);
+    names.forEach(function(nm){if(units[pn].staff.indexOf(nm)<0)units[pn].staff.push(nm)});
+  });
+  var list=Object.values(units).sort(function(a,b){return a.dates[0]<b.dates[0]?-1:1});
+  var h='<div style="font-size:12px;color:var(--mute);margin-bottom:8px">'+M[now.getMonth()]+' '+(now.getFullYear()+543)+' — '+list.length+' หน่วย · '+monthEv.length+' ครั้ง</div>';
+  list.forEach(function(u){
+    h+='<div style="background:var(--card2);border-radius:12px;padding:12px;margin-bottom:10px">';
+    h+='<div style="font-weight:600;font-size:15px">📍 '+esc(u.place)+' <span style="font-weight:400;font-size:12px;color:var(--mute)">(หน่วย '+u.n+')</span></div>';
+    h+='<div style="font-size:13px;margin-top:4px"><b>ออกหน่วย:</b> '+u.dates.map(function(d){return new Date(d.replace(/-/g,'/')).getDate()}).join(', ')+' ('+u.dates.length+' ครั้ง)</div>';
+    if(u.docs.length)h+='<div style="font-size:13px;margin-top:2px"><b>แพทย์:</b> '+u.docs.map(esc).join(', ')+'</div>';
+    if(u.staff.length)h+='<div style="font-size:13px;margin-top:2px"><b>เจ้าหน้าที่:</b> '+u.staff.map(esc).join(', ')+'</div>';
+    h+='</div>';
+  });
+  return h;
+}
+
+/* ===== OT DOCUMENT (รายชื่อผู้ออกหน่วยจริง) panel ===== */
+function renderOtDocument(){
+  var now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var counts={};
+  Object.keys(ocCheckins).forEach(function(key){
+    var parts=key.split('_'),dateStr=parts[0];
+    if(!dateStr||dateStr.slice(0,7)!==ym)return;
+    var day=+dateStr.split('-')[2];
+    var names=ocCheckins[key];
+    if(Array.isArray(names))names.forEach(function(n){
+      if(!counts[n])counts[n]={name:n,days:{}};
+      counts[n].days[day]=true;
+    });
+  });
+  var people=Object.values(counts).sort(function(a,b){return a.name.localeCompare(b.name,'th')});
+  if(!people.length)return '<div style="text-align:center;padding:20px;color:var(--mute)">ไม่มีข้อมูลลงชื่อเดือนนี้</div>';
+  var daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  var WDAY=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  var h='<div style="font-size:12px;color:var(--mute);margin-bottom:8px">รายชื่อผู้ออกหน่วยจริง '+M[now.getMonth()]+' '+(now.getFullYear()+543)+' — '+people.length+' คน</div>';
+  h+='<div style="overflow-x:auto;border:1px solid var(--line);border-radius:10px"><table class="vfy-tbl" style="min-width:600px"><thead><tr><th style="width:30px">ลำดับ</th><th style="text-align:left;min-width:120px">ชื่อ-สกุล</th>';
+  for(var d=1;d<=daysInMonth;d++){
+    var dow=new Date(now.getFullYear(),now.getMonth(),d).getDay();
+    var we=dow===0||dow===6;
+    h+='<th style="width:22px;font-size:10px'+(we?';background:var(--amberBg)':'')+'" title="'+WDAY[dow]+'">'+d+'</th>';
+  }
+  h+='<th style="width:30px">รวม</th></tr></thead><tbody>';
+  people.forEach(function(p,i){
+    h+='<tr><td>'+(i+1)+'</td><td style="text-align:left;white-space:nowrap">'+esc(p.name)+'</td>';
+    var total=0;
+    for(var d=1;d<=daysInMonth;d++){
+      var dow=new Date(now.getFullYear(),now.getMonth(),d).getDay();
+      var we=dow===0||dow===6;
+      if(p.days[d]){total++;h+='<td style="font-weight:600;color:var(--teal)'+(we?';background:var(--amberBg)':'')+'">ช</td>'}
+      else h+='<td style="'+(we?'background:var(--amberBg)':'')+'"></td>';
+    }
+    h+='<td style="font-weight:600">'+total+'</td></tr>';
+  });
+  var totalShifts=people.reduce(function(s,p){return s+Object.keys(p.days).length},0);
+  h+='<tr style="font-weight:600;background:var(--card2)"><td colspan="2">รวม '+people.length+' คน</td>';
+  for(var d2=1;d2<=daysInMonth;d2++){
+    var dayCount=people.filter(function(p){return p.days[d2]}).length;
+    h+='<td style="font-size:10px">'+(dayCount||'')+'</td>';
+  }
+  h+='<td>'+totalShifts+'</td></tr>';
+  h+='</tbody></table></div>';
+  h+='<div style="margin-top:8px;font-size:12px;color:var(--mute)">ช = ออกหน่วย · ว/ด สีเหลือง = เสาร์-อาทิตย์</div>';
+  return h;
+}
+
 /* ===== REFRESH ALL ===== */
 function refreshAll(){
   renderHero();renderSched();renderOutreach();renderRoom();renderSupply();renderDir();updateStats();
@@ -1599,6 +1677,14 @@ function openPanel(mod){
     title.textContent='ตารางออกหน่วยรายเดือน';
     body.innerHTML=renderMonthTable();
   }
+  else if(mod==='unitSum'){
+    title.textContent='สรุปตามหน่วย';
+    body.innerHTML=renderUnitSummary();
+  }
+  else if(mod==='otDoc'){
+    title.textContent='รายชื่อผู้ออกหน่วยจริง (OT)';
+    body.innerHTML=renderOtDocument();
+  }
   document.getElementById('pnl').classList.add('open');
   document.getElementById('pov').classList.add('open');
 }
@@ -1623,6 +1709,8 @@ var _tt;function toast(msg){var el=document.getElementById('toast');el.textConte
 document.getElementById('btnDocSum').onclick=function(){openPanel('docSum')};
 document.getElementById('btnStaffSum').onclick=function(){openPanel('staffSum')};
 document.getElementById('btnMonthTbl').onclick=function(){openPanel('monthTbl')};
+document.getElementById('btnUnitSum').onclick=function(){openPanel('unitSum')};
+document.getElementById('btnOtDoc').onclick=function(){openPanel('otDoc')};
 
 /* ===== REFRESH BUTTON ===== */
 document.getElementById('refreshBtn').onclick=function(){
