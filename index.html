@@ -228,6 +228,36 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .oc-sugg button.add{color:var(--blue);font-weight:600}
 .oc-noev{text-align:center;padding:16px 0;color:var(--mute);font-size:13px}
 
+/* ===== FORECAST ===== */
+.fc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fc-item{text-align:center;padding:14px 6px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--cardBr)}
+.fc-item .ic{font-size:22px}.fc-item .v{font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700}.fc-item .l{font-size:10px;color:var(--mute);margin-top:1px}
+.fc-item.red .v{color:var(--red)}.fc-item.blue .v{color:var(--blue)}.fc-item.teal .v{color:var(--teal)}
+/* ===== SUMMARY TABLE ===== */
+.sum-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.sum-tbl th{text-align:left;font-size:11px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
+.sum-tbl td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.sum-tbl tr:last-child td{border-bottom:0}
+.sum-tbl .nm{font-weight:600}.sum-tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-family:"Fredoka",sans-serif;font-weight:600}
+.sum-tbl .total td{font-weight:700;border-top:2px solid var(--line)}
+/* ===== SHIRT STATS ===== */
+.shirt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shirt-item{text-align:center;padding:14px 6px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--cardBr)}
+.shirt-item .ic{font-size:22px}.shirt-item .v{font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700}.shirt-item .l{font-size:10px;color:var(--mute);margin-top:1px}
+.shirt-item.pink .v{color:var(--pink)}.shirt-item.teal .v{color:var(--teal)}.shirt-item.amber .v{color:var(--amber)}
+/* ===== DOC LINKS ===== */
+.doc-links{display:flex;flex-direction:column;gap:6px}
+.doc-link{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border:1px solid var(--cardBr);border-radius:var(--r1);text-decoration:none;color:var(--ink);transition:all .2s}
+.doc-link:hover{transform:translateY(-1px);box-shadow:var(--sh1)}
+.doc-link .doc-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none}
+.doc-link .doc-nm{font-weight:600;font-size:13px}.doc-link .doc-desc{font-size:10px;color:var(--mute)}
+/* ===== COORD DIR ===== */
+.coord-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.coord-row:last-child{border-bottom:0}
+.coord-row .unitn{font-size:11px;font-weight:700;color:var(--amber);width:28px;flex:none;text-align:center}
+.coord-row .cinfo{flex:1;min-width:0}.coord-row .cname{font-size:13px;font-weight:500}.coord-row .cnote{font-size:10px;color:var(--mute)}
+.coord-row .tel{font-size:11px;color:var(--blue)}.coord-row .tel a{color:inherit;text-decoration:none}
+
 /* ===== SUPPLY GRID ===== */
 .sup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .sup-item{text-align:center;padding:12px 6px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--cardBr)}
@@ -418,6 +448,42 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
  <div class="api-status" id="apiSup"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
 </div>
 
+<!-- FORECAST & SUMMARY -->
+<div class="sec" id="secForecast">
+ <div class="sec-hd"><div class="ic">📊</div><h3>แผนประมาณการ</h3></div>
+ <div id="forecastBody"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+  <button class="btn pri sm" id="btnDocSum">สรุปเวรแพทย์ + เงิน</button>
+  <button class="btn ok sm" id="btnStaffSum">สรุปเจ้าหน้าที่ + เงิน</button>
+  <button class="btn sm" id="btnMonthTbl" style="background:var(--amberBg);color:var(--amber)">ตารางรายเดือน</button>
+ </div>
+</div>
+
+<!-- SHIRT STATS -->
+<div class="sec" id="secShirt">
+ <div class="sec-hd"><div class="ic">👕</div><h3>สถิติเสื้อผู้บริจาค</h3><a class="more" href="shirt/" target="_blank">เปิดแอป</a></div>
+ <div id="shirtBody"></div>
+</div>
+
+<!-- DOCUMENT LINKS -->
+<div class="sec" id="secDocs">
+ <div class="sec-hd"><div class="ic">📄</div><h3>เอกสาร / บันทึกข้อความ</h3></div>
+ <div class="doc-links">
+  <a class="doc-link" href="supply/" target="_blank">
+   <div class="doc-ic" style="background:var(--tealBg)">📝</div>
+   <div><div class="doc-nm">บันทึกข้อความเบิกของ</div><div class="doc-desc">สร้างเอกสารบันทึกข้อความสำหรับเบิกขนม/น้ำ/ข้าว</div></div>
+  </a>
+  <a class="doc-link" href="outreach/" target="_blank">
+   <div class="doc-ic" style="background:var(--blueBg)">📋</div>
+   <div><div class="doc-nm">สรุปรายงานออกหน่วย</div><div class="doc-desc">พิมพ์สรุปเวรแพทย์ เจ้าหน้าที่ OT และรายงานประจำเดือน</div></div>
+  </a>
+  <a class="doc-link" href="shirt/admin.html" target="_blank">
+   <div class="doc-ic" style="background:var(--amberBg)">👕</div>
+   <div><div class="doc-nm">จัดการเสื้อผู้บริจาค</div><div class="doc-desc">ระบบหลังบ้าน — ค้นหา สแกน QR ยืนยันรับเสื้อ</div></div>
+  </a>
+ </div>
+</div>
+
 <!-- APPS -->
 <div class="sec">
  <div class="sec-hd"><div class="ic">🔗</div><h3>แอปพลิเคชัน</h3></div>
@@ -452,6 +518,12 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
  <div class="dir-list" id="dirList"></div>
 </div>
 
+<!-- COORDINATOR DIRECTORY -->
+<div class="sec" id="secCoord">
+ <div class="sec-hd"><div class="ic">📞</div><h3>ผู้ประสานงาน</h3><span class="cnt" id="coordCnt">0</span></div>
+ <div class="dir-list" id="coordList" style="max-height:240px"></div>
+</div>
+
 </div><!-- /wrap -->
 
 <!-- Panel -->
@@ -483,6 +555,7 @@ var SUPPLY_API='https://script.google.com/macros/s/AKfycbxXzn1pFVTcPKeH2NhZvCEh_
 var HOSPITAL_API='https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec';
 var SUBMARINE_API='https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec';
 var OUTREACH_API='https://script.google.com/macros/s/AKfycbzhxZUkb31DrIgsfV1qI0oBUpCvYfu8s-phYwDN7083mPza0DQYk7WBn1zzDxMNiR2y/exec';
+var DOC_RATE=500,STAFF_RATE=300;
 
 /* ===== SEED DATA (fallback) ===== */
 var SEED_EVENTS=[
@@ -515,11 +588,18 @@ var SEED_DOCS=[
 ];
 var SEED_PLACES={1:"ค่ายวิภาวดีรังสิต",2:"ธนาคารเลือด รพ.สุราษฎร์ธานี",3:"ม.ราชภัฏสุราษฎร์ธานี",4:"กองบิน 7",5:"ค่ายวิภาวดีฯ(นศ.วิชาทหาร)",6:"อ.กาญจนดิษฐ์",7:"อ.คีรีรัฐนิคม",8:"อ.เคียนซา",9:"อ.ชัยบุรี",10:"อ.ไชยา",11:"อ.ดอนสัก",12:"อ.ท่าฉาง",13:"อ.ท่าชนะ",14:"อ.บ้านตาขุน",15:"อ.บ้านนาสาร",16:"อ.พนม",17:"อ.พุนพิน",18:"อ.วิภาวดี",19:"บ.ซีพีแรม",20:"บ.โตโยต้า ตาปี",21:"บ.ทรงพรเจริญฯ",22:"บ.บ้านดอนปิยะกลการ(Honda)",23:"บ.ประดิษฐ์พงศ์มอเตอร์",24:"บ.เพชรศรีวิชัย",25:"บ.ศรีตรังโกลฟส์ฯ",26:"บ.ศรีสุบรรณฟาร์ม4",27:"บ.ศุภกิตต์มอเตอร์",28:"บ.สิริสิน อ.เวียงสระ",29:"บ้านรักสุขภาพ อ.เวียงสระ",30:"ม.สงขลานครินทร์ฯ",31:"เรือนจำกลางสุราษฎร์ธานี",32:"รพ.กรุงเทพสุราษฎร์ธานี",33:"รพสต.บ้านกงตาก",34:"ร.ร.เทพมิตรศึกษา",35:"ร.ร.บางสวรรค์",36:"ร.ร.บ้านนาวิทยาคม",37:"ร.ร.พระแสงวิทยา",38:"ร.ร.เมืองสุราษฎร์ธานี",39:"ร.ร.สุราษฎร์ธานี",40:"รร.ไดมอนด์พลาซ่า(คุมประพฤติ)",41:"วิทยาลัยอาชีวศึกษาฯ",42:"ศาลจังหวัดเวียงสระ",43:"ศูนย์ฝึกตำรวจภูธรภาค 8",44:"รพสต.เฉลิมพระเกียรติควนยูง",45:"สนง.ตำรวจภูธรจังหวัดฯ",46:"ห้างบิ๊กซีฯ",47:"ห้างเซ็นทรัลพลาซ่า",48:"ห้างสหไทย",49:"บ.สิริสินสุราษฎร์ธานี",50:"บ.โฮมโปร",51:"ร.ร.ราชประชานุเคราะห์",52:"รร.สุราษฎร์ธานี2",53:"ศูนย์บริการโลหิตแห่งชาติ",54:"ภาคบริการโลหิตที่ 11",55:"รพ.กาญจนดิษฐ์",56:"เขื่อนรัชชประภา",57:"รพ.สวนสราญรมณ์",58:"วิทยาลัยการอาชีพไชยา",59:"ห้างแม็คโคร",60:"รพ.มะเร็ง สุราษฎร์ธานี",61:"รพ.เกาะสมุย",62:"รร.วังใต้",63:"วิทยาลัยเทคนิคฯ",64:"ศูนย์การค้าโคลีเซี่ยมฯ",65:"รพ.หาดใหญ่",66:"รพ.สต.คลองสระ",67:"ศาลเยาวชน",68:"สนง.เทศบาลนครสุราษฎร์ธานี",69:"วิทยาลัยพยาบาล"};
 
+var SEED_COORDS=[
+  {n:19,name:"กิ่ง",tel:"088-784-2259",note:"บริษัทซีพีแรม"},
+  {n:47,name:"พี่แมว",tel:"077-275-009",note:"ห้างเซ็นทรัลพลาซ่า"},
+  {n:3,name:"พี่อ้อ",tel:"077-913-333",note:"ม.ราชภัฏสุราษฎร์ธานี"}
+];
+
 /* ===== STATE ===== */
 var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null,liveReserve='',liveNote='';
 var supplyData=[],roomData={},curShift='morning',showAllSched=false;
 var apiHospOk=null,apiSubOk=null,apiSupOk=null,apiOcOk=null;
 var ocCheckins={},ocPicked=[],ocStaff=[];
+var shirtStats={total:0,received:0,remaining:0};
 
 /* ===== UTILS ===== */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -949,9 +1029,113 @@ function fetchOutreach(){
   setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('ocJsonp');if(el)el.remove();if(apiOcOk===null){apiOcOk=false;setApiStatus('apiOc',apiHospOk||false)}}},12000);
 }
 
+/* ===== FORECAST ===== */
+function renderForecast(){
+  var events=liveEvents||SEED_EVENTS,now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var monthEv=events.filter(function(e){return e.date&&e.date.slice(0,7)===ym&&e.n>0});
+  var estDonors=monthEv.length*80;
+  var h='<div style="font-size:11px;color:var(--mute);margin-bottom:6px">'+M[now.getMonth()]+' '+(now.getFullYear()+543)+'</div>';
+  h+='<div class="fc-grid">';
+  h+='<div class="fc-item red"><div class="ic">🗓️</div><div class="v">'+monthEv.length+'</div><div class="l">ครั้ง/เดือน</div></div>';
+  h+='<div class="fc-item blue"><div class="ic">🩸</div><div class="v">~'+estDonors+'</div><div class="l">ผู้บริจาค (ประมาณ)</div></div>';
+  h+='<div class="fc-item teal"><div class="ic">📦</div><div class="v">'+monthEv.length+'</div><div class="l">ชุดเบิกของ</div></div>';
+  h+='</div>';
+  document.getElementById('forecastBody').innerHTML=h;
+}
+
+/* ===== SHIRT STATS ===== */
+function renderShirt(){
+  var s=shirtStats;
+  var h='<div class="shirt-grid">';
+  h+='<div class="shirt-item pink"><div class="ic">📝</div><div class="v">'+(s.total||'—')+'</div><div class="l">ลงทะเบียน</div></div>';
+  h+='<div class="shirt-item teal"><div class="ic">✅</div><div class="v">'+(s.received||'—')+'</div><div class="l">รับเสื้อแล้ว</div></div>';
+  h+='<div class="shirt-item amber"><div class="ic">👕</div><div class="v">'+(s.remaining||'—')+'</div><div class="l">รอรับ</div></div>';
+  h+='</div>';
+  if(!s.total)h+='<div style="font-size:11px;color:var(--mute);margin-top:6px;text-align:center">กดเปิดแอปเพื่อดูข้อมูลจริง</div>';
+  document.getElementById('shirtBody').innerHTML=h;
+}
+
+/* ===== COORDINATOR DIRECTORY ===== */
+function renderCoord(){
+  var coords=liveCoords||SEED_COORDS;
+  document.getElementById('coordCnt').textContent=coords.length+' คน';
+  var h='';
+  coords.forEach(function(c){
+    var pn=placeName(c.n);
+    h+='<div class="coord-row">';
+    h+='<div class="unitn">'+c.n+'</div>';
+    h+='<div class="cinfo"><div class="cname">'+esc(c.name)+'</div><div class="cnote">'+esc(pn)+(c.note?' · '+esc(c.note):'')+'</div></div>';
+    h+='<div class="tel"><a href="tel:'+esc(c.tel)+'">'+esc(c.tel)+'</a></div>';
+    h+='</div>';
+  });
+  if(!h)h='<div style="text-align:center;padding:16px;color:var(--mute);font-size:13px">ไม่มีข้อมูลผู้ประสานงาน</div>';
+  document.getElementById('coordList').innerHTML=h;
+}
+
+/* ===== DOCTOR SUMMARY (panel) ===== */
+function renderDocSummary(){
+  var events=liveEvents||SEED_EVENTS,now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var monthEv=events.filter(function(e){return e.date&&e.date.slice(0,7)===ym&&e.n>0});
+  var counts={};
+  monthEv.forEach(function(e){(e.codes||[]).forEach(function(c){counts[c]=(counts[c]||0)+1})});
+  var rows=Object.keys(counts).sort().map(function(c){var d=docObj(c);return{code:c,name:d.name,count:counts[c],pay:counts[c]*DOC_RATE}});
+  var totalPay=0;rows.forEach(function(r){totalPay+=r.pay});
+  var h='<div style="font-size:12px;color:var(--mute);margin-bottom:8px">'+M[now.getMonth()]+' '+(now.getFullYear()+543)+' · อัตรา '+DOC_RATE.toLocaleString()+' บาท/ครั้ง</div>';
+  if(!rows.length)return h+'<div style="text-align:center;padding:20px;color:var(--mute)">ยังไม่มีข้อมูลเวรแพทย์เดือนนี้</div>';
+  h+='<table class="sum-tbl"><tr><th>รหัส</th><th>ชื่อแพทย์</th><th style="text-align:right">ครั้ง</th><th style="text-align:right">เงิน (บาท)</th></tr>';
+  rows.forEach(function(r){h+='<tr><td>'+esc(r.code)+'</td><td class="nm">'+esc(r.name)+'</td><td class="num">'+r.count+'</td><td class="num">'+r.pay.toLocaleString()+'</td></tr>'});
+  h+='<tr class="total"><td colspan="2">รวม '+rows.length+' คน</td><td class="num">'+monthEv.length+'</td><td class="num">'+totalPay.toLocaleString()+'</td></tr>';
+  h+='</table>';
+  return h;
+}
+
+/* ===== STAFF SUMMARY (panel) ===== */
+function renderStaffSummary(){
+  var now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var counts={};
+  Object.keys(ocCheckins).forEach(function(key){
+    var parts=key.split('_'),dateStr=parts[0];
+    if(!dateStr||dateStr.slice(0,7)!==ym)return;
+    var names=ocCheckins[key];
+    if(Array.isArray(names))names.forEach(function(n){counts[n]=(counts[n]||0)+1});
+  });
+  var rows=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]}).map(function(n){return{name:n,count:counts[n],pay:counts[n]*STAFF_RATE}});
+  var totalPay=0;rows.forEach(function(r){totalPay+=r.pay});
+  var h='<div style="font-size:12px;color:var(--mute);margin-bottom:8px">'+M[now.getMonth()]+' '+(now.getFullYear()+543)+(STAFF_RATE?' · อัตรา '+STAFF_RATE.toLocaleString()+' บาท/ครั้ง':'')+'</div>';
+  if(!rows.length)return h+'<div style="text-align:center;padding:20px;color:var(--mute)">ยังไม่มีข้อมูลลงชื่อออกหน่วยเดือนนี้</div>';
+  h+='<table class="sum-tbl"><tr><th>ชื่อ</th><th style="text-align:right">ครั้ง</th>'+(STAFF_RATE?'<th style="text-align:right">เงิน (บาท)</th>':'')+'</tr>';
+  rows.forEach(function(r){h+='<tr><td class="nm">'+esc(r.name)+'</td><td class="num">'+r.count+'</td>'+(STAFF_RATE?'<td class="num">'+r.pay.toLocaleString()+'</td>':'')+'</tr>'});
+  var totalCount=rows.reduce(function(s,r){return s+r.count},0);
+  h+='<tr class="total"><td>รวม '+rows.length+' คน</td><td class="num">'+totalCount+'</td>'+(STAFF_RATE?'<td class="num">'+totalPay.toLocaleString()+'</td>':'')+'</tr>';
+  h+='</table>';
+  return h;
+}
+
+/* ===== MONTHLY OUTREACH TABLE (panel) ===== */
+function renderMonthTable(){
+  var events=liveEvents||SEED_EVENTS,now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var monthEv=events.filter(function(e){return e.date&&e.date.slice(0,7)===ym&&e.n>0}).sort(function(a,b){return a.date<b.date?-1:1});
+  if(!monthEv.length)return '<div style="text-align:center;padding:20px;color:var(--mute)">ไม่มีรายการออกหน่วยเดือนนี้</div>';
+  var h='<div style="font-size:12px;color:var(--mute);margin-bottom:8px">'+M[now.getMonth()]+' '+(now.getFullYear()+543)+' — '+monthEv.length+' ครั้ง</div>';
+  monthEv.forEach(function(ev){
+    var d=new Date(ev.date.replace(/-/g,'/')),tdy=todayISO(),isT=ev.date===tdy;
+    var names=getOcNames(ev.date,''+ev.n);
+    h+='<div class="ev'+(isT?' ev-today':'')+'">';
+    h+='<div class="ev-day"><div class="n">'+d.getDate()+'</div><div class="w">'+W[d.getDay()]+'</div></div>';
+    h+='<div class="ev-info"><div class="place">'+esc(placeName(ev.n));
+    if(isT)h+='<span class="tag tag-today">วันนี้</span>';
+    h+='</div><div class="meta">'+esc(ev.time||'')+' · '+esc((ev.codes||[]).map(docName).join(', '))+'</div>';
+    if(names.length)h+='<div style="margin-top:3px;font-size:11px;color:var(--teal)">ลงชื่อ: '+names.map(function(n){return esc(n)}).join(', ')+'</div>';
+    else h+='<div style="margin-top:2px;font-size:11px;color:var(--mute2)">ยังไม่มีคนลงชื่อ</div>';
+    h+='</div></div>';
+  });
+  return h;
+}
+
 /* ===== REFRESH ALL ===== */
 function refreshAll(){
   renderHero();renderSched();renderOutreach();renderRoom();renderSupply();renderDir();updateStats();
+  renderForecast();renderShirt();renderCoord();
 }
 
 /* ===== PANEL ===== */
@@ -982,6 +1166,18 @@ function openPanel(mod){
     title.textContent='เพิ่มรายการเบิกของ Supply';
     body.innerHTML=renderSupplyForm();bindSupplyForm();
   }
+  else if(mod==='docSum'){
+    title.textContent='สรุปเวรแพทย์รายคน + เงิน';
+    body.innerHTML=renderDocSummary();
+  }
+  else if(mod==='staffSum'){
+    title.textContent='สรุปเวรเจ้าหน้าที่ + เงิน';
+    body.innerHTML=renderStaffSummary();
+  }
+  else if(mod==='monthTbl'){
+    title.textContent='ตารางออกหน่วยรายเดือน';
+    body.innerHTML=renderMonthTable();
+  }
   document.getElementById('pnl').classList.add('open');
   document.getElementById('pov').classList.add('open');
 }
@@ -1001,6 +1197,11 @@ document.querySelectorAll('.stat').forEach(function(el){
 
 /* ===== TOAST ===== */
 var _tt;function toast(msg){var el=document.getElementById('toast');el.textContent=msg;el.className='toast show';clearTimeout(_tt);_tt=setTimeout(function(){el.className='toast'},2800)}
+
+/* ===== SUMMARY PANEL BUTTONS ===== */
+document.getElementById('btnDocSum').onclick=function(){openPanel('docSum')};
+document.getElementById('btnStaffSum').onclick=function(){openPanel('staffSum')};
+document.getElementById('btnMonthTbl').onclick=function(){openPanel('monthTbl')};
 
 /* ===== REFRESH BUTTON ===== */
 document.getElementById('refreshBtn').onclick=function(){
