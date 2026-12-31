@@ -70,6 +70,15 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
 .slider:before{content:'';position:absolute;height:22px;width:22px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
 .switch input:checked+.slider{background:#0d9488}
 .switch input:checked+.slider:before{transform:translateX(22px)}
+.filter-btn{padding:.4rem .8rem;border:2px solid #e2e8f0;border-radius:20px;background:#fff;cursor:pointer;font-size:.75rem;font-weight:600;transition:all .2s;color:#64748b}
+.filter-btn.active{border-color:#0d9488;background:#f0fdfa;color:#0d9488}
+.size-btn{padding:.5rem .9rem;border:2px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;font-weight:600;font-size:.9rem;transition:all .2s}
+.size-btn.active{border-color:#0d9488;background:#0d9488;color:#fff}
+.donor-row{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:.8rem;margin:.4rem 0;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.donor-row .left{flex:1;min-width:0}
+.donor-row .name{font-weight:700;font-size:1rem;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.donor-row .info{font-size:.78rem;color:#64748b;margin-top:.15rem}
+.donor-row .right{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -109,6 +118,7 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
       <button class="active" onclick="switchTab('scan')">📷 สแกน QR</button>
       <button onclick="switchTab('search')">🔍 ค้นหา</button>
       <button onclick="switchTab('stats')">📊 สถิติ</button>
+      <button onclick="switchTab('list')">📋 รายชื่อ</button>
       <button onclick="switchTab('settings')">⚙️ ตั้งค่า</button>
     </div>
 
@@ -138,6 +148,74 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
       <h2>📊 สถิติภาพรวม</h2>
       <div id="stats-content">
         <div style="text-align:center;padding:1rem"><span class="loading"></span></div>
+      </div>
+    </div>
+
+    <!-- List Tab -->
+    <div id="tab-list" class="card hidden">
+      <h2>📋 รายชื่อทั้งหมด</h2>
+
+      <!-- Quick search within list -->
+      <div class="search-box" style="margin:0 0 .8rem 0">
+        <input type="text" id="list-search" placeholder="พิมพ์ชื่อค้นหา..." oninput="filterList()">
+      </div>
+
+      <!-- Filter buttons -->
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem">
+        <button class="filter-btn active" onclick="setListFilter('all',this)">ทั้งหมด</button>
+        <button class="filter-btn" onclick="setListFilter('not_received',this)">⏳ ยังไม่ได้รับ</button>
+        <button class="filter-btn" onclick="setListFilter('received',this)">✅ รับแล้ว</button>
+        <button class="filter-btn" onclick="setListFilter('donors',this)">📁 รายชื่อเดิม</button>
+        <button class="filter-btn" onclick="setListFilter('new_registrations',this)">🆕 ลงทะเบียนใหม่</button>
+      </div>
+
+      <!-- Add new donor button -->
+      <button class="btn btn-primary" style="margin-bottom:1rem" onclick="toggleAddForm()">➕ เพิ่มรายชื่อใหม่</button>
+
+      <!-- Add donor form (hidden by default) -->
+      <div id="add-form" class="hidden" style="background:#f0fdfa;border:2px solid #0d9488;border-radius:12px;padding:1rem;margin-bottom:1rem">
+        <div style="font-weight:700;margin-bottom:.8rem;color:#0d9488">➕ เพิ่มรายชื่อใหม่</div>
+        <div class="form-group"><label>ชื่อ-นามสกุล *</label><input type="text" id="add-name" placeholder="ชื่อ-นามสกุล"></div>
+        <div class="form-group"><label>เบอร์โทร</label><input type="tel" id="add-phone" placeholder="08x-xxxxxxx"></div>
+        <div class="form-group"><label>Donor ID</label><input type="text" id="add-donor-id" placeholder="เลขที่บริจาค"></div>
+        <div class="form-group">
+          <label>ไซส์เสื้อ *</label>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap" id="add-size-btns">
+            <button type="button" class="size-btn" onclick="pickAddSize(this)">SS</button>
+            <button type="button" class="size-btn" onclick="pickAddSize(this)">S</button>
+            <button type="button" class="size-btn" onclick="pickAddSize(this)">M</button>
+            <button type="button" class="size-btn" onclick="pickAddSize(this)">L</button>
+            <button type="button" class="size-btn" onclick="pickAddSize(this)">XL</button>
+            <button type="button" class="size-btn" onclick="pickAddSize(this)">2XL</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>สถานที่รับ</label>
+          <select id="add-location" style="width:100%;padding:.7rem;border:2px solid #e2e8f0;border-radius:10px;font-size:1rem">
+            <option value="ธนาคารเลือด">ธนาคารเลือด</option>
+            <option value="หน่วยเคลื่อนที่">หน่วยเคลื่อนที่</option>
+          </select>
+        </div>
+        <div id="add-unit-wrap" class="hidden form-group">
+          <label>ชื่อหน่วย</label>
+          <input type="text" id="add-unit-name" placeholder="ชื่อหน่วยเคลื่อนที่">
+        </div>
+        <div id="add-msg"></div>
+        <div style="display:flex;gap:.5rem;margin-top:.5rem">
+          <button class="btn btn-success" onclick="addDonor()">💾 บันทึก</button>
+          <button class="btn btn-secondary" onclick="toggleAddForm()">ยกเลิก</button>
+        </div>
+      </div>
+
+      <!-- Summary count -->
+      <div id="list-summary" style="font-size:.85rem;color:#64748b;margin-bottom:.5rem"></div>
+
+      <!-- The list -->
+      <div id="donor-list"></div>
+
+      <!-- Load more button -->
+      <div id="list-load-more" class="hidden" style="text-align:center;margin-top:1rem">
+        <button class="btn btn-secondary" onclick="loadMoreList()">โหลดเพิ่ม...</button>
       </div>
     </div>
 
@@ -233,13 +311,14 @@ function doLogout() {
 
 // === Tab switching ===
 function switchTab(tab) {
-  ['scan','search','stats','settings'].forEach(function(t) {
+  ['scan','search','stats','list','settings'].forEach(function(t) {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
   });
   var btns = document.querySelectorAll('.tab-bar button');
-  var tabs = ['scan','search','stats','settings'];
+  var tabs = ['scan','search','stats','list','settings'];
   btns.forEach(function(b, i) { b.classList.toggle('active', tabs[i] === tab); });
   if (tab === 'stats') loadAdminStats();
+  if (tab === 'list') loadFullList();
   if (tab !== 'scan') stopScan();
 }
 
@@ -629,6 +708,234 @@ function escHtml(s) {
 
 // Enter key on search
 document.getElementById('adm-search-input').addEventListener('keypress', function(e) { if (e.key === 'Enter') admSearch(); });
+
+// === Full List Tab ===
+var allListData = [];
+var listFilter = 'all';
+var listPage = 0;
+var LIST_PAGE_SIZE = 50;
+var listLoaded = false;
+var addSize = '';
+
+async function loadFullList() {
+  if (listLoaded) return; // already loaded
+  var box = document.getElementById('donor-list');
+  box.innerHTML = '<div style="text-align:center;padding:1rem"><span class="loading"></span> กำลังโหลดรายชื่อ...</div>';
+
+  try {
+    var [res1, res2] = await Promise.all([
+      sb.from('donors').select('*').order('name'),
+      sb.from('new_registrations').select('*').order('name')
+    ]);
+
+    var d1 = (res1.data || []).map(function(d) { d._src = 'donors'; return d; });
+    var d2 = (res2.data || []).map(function(d) { d._src = 'new_registrations'; return d; });
+    allListData = d1.concat(d2);
+    // Sort by name
+    allListData.sort(function(a, b) { return (a.name || '').localeCompare(b.name || '', 'th'); });
+    listLoaded = true;
+    listPage = 0;
+    renderList();
+  } catch(e) {
+    box.innerHTML = '<div class="error-msg">โหลดข้อมูลไม่สำเร็จ</div>';
+  }
+}
+
+function getFilteredList() {
+  var q = (document.getElementById('list-search').value || '').trim().toLowerCase();
+  return allListData.filter(function(d) {
+    // Filter by category
+    if (listFilter === 'received' && !d.received) return false;
+    if (listFilter === 'not_received' && d.received) return false;
+    if (listFilter === 'donors' && d._src !== 'donors') return false;
+    if (listFilter === 'new_registrations' && d._src !== 'new_registrations') return false;
+    // Filter by search text
+    if (q) {
+      var nameMatch = (d.name || '').toLowerCase().indexOf(q) !== -1;
+      var phoneMatch = (d.phone || '').indexOf(q) !== -1;
+      var idMatch = (d.donor_id || '').toLowerCase().indexOf(q) !== -1;
+      if (!nameMatch && !phoneMatch && !idMatch) return false;
+    }
+    return true;
+  });
+}
+
+function renderList() {
+  var filtered = getFilteredList();
+  var end = Math.min((listPage + 1) * LIST_PAGE_SIZE, filtered.length);
+  var showing = filtered.slice(0, end);
+
+  // Summary
+  var recCount = filtered.filter(function(d) { return d.received; }).length;
+  var notRecCount = filtered.length - recCount;
+  document.getElementById('list-summary').innerHTML =
+    'แสดง ' + showing.length + ' / ' + filtered.length + ' รายการ &nbsp;|&nbsp; ' +
+    '✅ รับแล้ว ' + recCount + ' &nbsp; ⏳ รอรับ ' + notRecCount;
+
+  var html = '';
+  showing.forEach(function(d) {
+    var tbl = d._src || 'donors';
+    html += '<div class="donor-row" id="row-' + tbl + '-' + d.id + '">';
+    html += '<div class="left">';
+    html += '<div class="name">' + escHtml(d.name) + '</div>';
+    html += '<div class="info">';
+    html += '📱 ' + escHtml(d.phone || '-') + ' &nbsp; 👕 ' + escHtml(d.size || '-');
+    if (d.donor_id) html += ' &nbsp; 🆔 ' + escHtml(d.donor_id);
+    html += '</div>';
+    html += '<div class="info">';
+    html += (tbl === 'donors' ? '📁 รายชื่อเดิม' : '🆕 ลงทะเบียนใหม่');
+    if (d.location) html += ' &nbsp; 📍 ' + escHtml(d.location);
+    html += '</div>';
+    html += '</div>';
+    html += '<div class="right">';
+    if (d.received) {
+      html += '<span class="badge badge-green">✅ รับแล้ว</span>';
+    } else {
+      html += '<button class="btn btn-success" style="width:auto;padding:.5rem .8rem;font-size:.85rem" onclick="listConfirmReceive(' + d.id + ',\'' + tbl + '\',this)">✅ รับเสื้อ</button>';
+    }
+    html += '</div>';
+    html += '</div>';
+  });
+
+  document.getElementById('donor-list').innerHTML = html || '<div style="text-align:center;padding:1rem;color:#94a3b8">ไม่พบรายชื่อ</div>';
+
+  // Show/hide load more
+  if (end < filtered.length) {
+    document.getElementById('list-load-more').classList.remove('hidden');
+  } else {
+    document.getElementById('list-load-more').classList.add('hidden');
+  }
+}
+
+function loadMoreList() {
+  listPage++;
+  renderList();
+}
+
+function filterList() {
+  listPage = 0;
+  renderList();
+}
+
+function setListFilter(f, btn) {
+  listFilter = f;
+  listPage = 0;
+  document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderList();
+}
+
+async function listConfirmReceive(id, table, btn) {
+  if (!confirm('ยืนยันว่าผู้บริจาคได้รับเสื้อแล้ว?')) return;
+  btn.disabled = true;
+  btn.textContent = '⏳...';
+
+  try {
+    var { error } = await sb.from(table).update({
+      received: true,
+      receive_date: new Date().toISOString()
+    }).eq('id', id);
+
+    if (error) { alert('เกิดข้อผิดพลาด: ' + error.message); btn.disabled = false; btn.textContent = '✅ รับเสื้อ'; return; }
+
+    // Update local data
+    var item = allListData.find(function(d) { return d.id === id && d._src === table; });
+    if (item) { item.received = true; item.receive_date = new Date().toISOString(); }
+
+    // Update the row in place
+    var row = document.getElementById('row-' + table + '-' + id);
+    if (row) {
+      var rightDiv = row.querySelector('.right');
+      if (rightDiv) rightDiv.innerHTML = '<span class="badge badge-green">✅ รับแล้ว</span>';
+    }
+
+    // Update summary counts
+    var filtered = getFilteredList();
+    var recCount = filtered.filter(function(d) { return d.received; }).length;
+    var notRecCount = filtered.length - recCount;
+    var showing = Math.min((listPage + 1) * LIST_PAGE_SIZE, filtered.length);
+    document.getElementById('list-summary').innerHTML =
+      'แสดง ' + showing + ' / ' + filtered.length + ' รายการ &nbsp;|&nbsp; ' +
+      '✅ รับแล้ว ' + recCount + ' &nbsp; ⏳ รอรับ ' + notRecCount;
+  } catch(e) {
+    alert('เกิดข้อผิดพลาด');
+    btn.disabled = false;
+    btn.textContent = '✅ รับเสื้อ';
+  }
+}
+
+// === Add Donor Form ===
+function toggleAddForm() {
+  document.getElementById('add-form').classList.toggle('hidden');
+  document.getElementById('add-msg').innerHTML = '';
+}
+
+function pickAddSize(btn) {
+  document.querySelectorAll('#add-size-btns .size-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  addSize = btn.textContent;
+}
+
+// Location dropdown toggle for unit name
+document.getElementById('add-location').addEventListener('change', function() {
+  document.getElementById('add-unit-wrap').classList.toggle('hidden', this.value !== 'หน่วยเคลื่อนที่');
+});
+
+async function addDonor() {
+  var name = document.getElementById('add-name').value.trim();
+  var phone = document.getElementById('add-phone').value.trim();
+  var donorId = document.getElementById('add-donor-id').value.trim();
+  var loc = document.getElementById('add-location').value;
+  var msg = document.getElementById('add-msg');
+
+  if (!name) { msg.innerHTML = '<div class="error-msg">กรุณาใส่ชื่อ-นามสกุล</div>'; return; }
+  if (!addSize) { msg.innerHTML = '<div class="error-msg">กรุณาเลือกไซส์เสื้อ</div>'; return; }
+
+  if (loc === 'หน่วยเคลื่อนที่') {
+    var unitName = document.getElementById('add-unit-name').value.trim();
+    if (unitName) loc = 'หน่วยเคลื่อนที่ — ' + unitName;
+  }
+
+  msg.innerHTML = '<div style="text-align:center"><span class="loading"></span></div>';
+
+  try {
+    // Check duplicate
+    var { data: dup1 } = await sb.from('donors').select('id').ilike('name', name).limit(1);
+    var { data: dup2 } = await sb.from('new_registrations').select('id').ilike('name', name).limit(1);
+    if ((dup1 && dup1.length > 0) || (dup2 && dup2.length > 0)) {
+      if (!confirm('มีชื่อ "' + name + '" ในระบบแล้ว ต้องการเพิ่มซ้ำหรือไม่?')) {
+        msg.innerHTML = '';
+        return;
+      }
+    }
+
+    var row = { name: name, phone: phone || null, donor_id: donorId || null, size: addSize, location: loc, received: false };
+    var { data, error } = await sb.from('donors').insert(row).select().single();
+
+    if (error) { msg.innerHTML = '<div class="error-msg">' + escHtml(error.message) + '</div>'; return; }
+
+    msg.innerHTML = '<div class="success-msg">✅ เพิ่ม ' + escHtml(name) + ' เรียบร้อย</div>';
+
+    // Clear form
+    document.getElementById('add-name').value = '';
+    document.getElementById('add-phone').value = '';
+    document.getElementById('add-donor-id').value = '';
+    document.querySelectorAll('#add-size-btns .size-btn').forEach(function(b) { b.classList.remove('active'); });
+    addSize = '';
+
+    // Add to local list and re-render
+    if (data) {
+      data._src = 'donors';
+      allListData.push(data);
+      allListData.sort(function(a, b) { return (a.name || '').localeCompare(b.name || '', 'th'); });
+      renderList();
+    }
+
+    setTimeout(function() { msg.innerHTML = ''; }, 3000);
+  } catch(e) {
+    msg.innerHTML = '<div class="error-msg">เกิดข้อผิดพลาด</div>';
+  }
+}
 </script>
 </body>
 </html>
