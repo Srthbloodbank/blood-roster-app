@@ -27,7 +27,7 @@ const COL = { ORDER:0, NAME:1, PHONE:2, SIZE:3, DONOR_ID:4, RECEIVED:5, LOCATION
 function doGet(e) {
   var p = (e && e.parameter) || {};
 
-  // === API MODE (สำหรับ GitHub Pages) ===
+  // === API MODE (สำหรับ GitHub Pages / Dashboard) ===
   if (p.api === '1') {
     var result;
     switch (p.action) {
@@ -35,8 +35,9 @@ function doGet(e) {
       case 'search':   result = pub_search(p.q || ''); break;
       default:         result = { error: 'unknown action' };
     }
-    return ContentService.createTextOutput(JSON.stringify(result))
-      .setMimeType(ContentService.MimeType.JSON);
+    var json = JSON.stringify(result), cb = p.callback;
+    if (cb) return ContentService.createTextOutput(cb + '(' + json + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+    return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
   }
 
   // === HTML MODE (เดิม) ===
