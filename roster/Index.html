@@ -343,7 +343,7 @@ function todayBar(){
 }
 var HELP_URL="https://docs.google.com/forms/d/1AJXx71PvvDXJoI6uw0naQsXAkKjB7t7IbKZwjY5gTDs/viewform";
 function vView(){
-  var h='<a class="helplink" href="'+HELP_URL+'" target="_blank" rel="noopener">📖 <b>วิธีใช้งานสำหรับแพทย์</b> <span class="mute">— กดอ่านก่อนใช้งานครั้งแรก</span></a>';
+  var h='<a class="helplink" href="'+HELP_URL+'" target="_blank" rel="noopener">📖 <b>การคัดเลือกผู้บริจาคโลหิต</b> <span class="mute">(สำหรับแพทย์)</span></a>';
   h+=todayBar()+mbar()+tbl(evs(S.ym),true);
   var rs=doc(S.reserve);
   h+='<div class="note">'+(rs?'<b>แพทย์สำรอง</b> '+esc(rs.name)+(rs.tel?' <span class="tel">'+esc(rs.tel)+'</span>':'')+'<br>':'')+'<b>หมายเหตุ</b> '+esc(S.note)+'</div>';
