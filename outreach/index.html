@@ -416,6 +416,10 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 .phadd label:focus-within{outline:3px solid var(--sun)}
 .phadd input{position:absolute;opacity:0;width:1px;height:1px}
 #rphotov img{width:100%;height:auto;display:block}
+.fgrp{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+.fgrp>b{flex:none;width:66px;font-size:13px;color:var(--muted);padding-top:7px}
+.rchip.room{background:var(--sun-soft);color:var(--sun-dk)}
+.rtag small{font-size:11px;white-space:nowrap}
 .fmon{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
 .fmon::-webkit-scrollbar{display:none}
 .fmon button{flex:none;min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 16px;font:inherit;font-size:15px;cursor:pointer}
@@ -804,7 +808,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-10';
+const BUILD = '20261231-11';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -1838,7 +1842,12 @@ function renderRoster() {
 S.ros.mode = 'free'; S.ros.pick = new Set(); // วันที่กำลังเลือก
 const cleanNick = n => String(n || '').replace(/\s+/g, ' ').trim().replace(/^(RN|NA|BB|พนักงานขับรถ|คนขับรถ|คนขับ)[\s.:]+/i, '').trim();
 const myNick = v => { try { if (v) localStorage.setItem('myNick', v); return localStorage.getItem('myNick') || ''; } catch (e) { return v || ''; } };
-S.ros.me = myNick();
+S.ros.me = myNick(); S.ros.room = false;
+// คนอยู่ห้องเก็บชื่อเป็น "จิ๊ก (ห้อง)" แยกจากคนไปหน่วย
+const isRoom = n => /\s*\(ห้อง\)$/.test(n), noRoom = n => String(n).replace(/\s*\(ห้อง\)$/, ''), withRoom = (n, r) => noRoom(n) + (r ? ' (ห้อง)' : '');
+const goers = r => (r.free || []).filter(n => !isRoom(n)), roomers = r => (r.free || []).filter(isRoom);
+const meAt = (r, me) => (r.free || []).findIndex(n => noRoom(n) === me);
+const roomSeg = () => `<div class="seg"><button data-froom="0" aria-pressed="${!S.ros.room}">ไปหน่วย</button><button data-froom="1" aria-pressed="${!!S.ros.room}">อยู่ห้อง</button></div>`;
 function renderFree() {
   const ad = S.ros.admin, rows = S.ros.rows, me = S.ros.me, pick = S.ros.pick, off = typeof API_URL !== 'undefined' && !API_URL;
   $('#rhint').innerHTML = ad ? 'ใส่<b>จำนวนคนที่ต้องการ</b>ของแต่ละวัน แล้วแอปจะบอกว่าขาดอีกกี่คน' : 'ลงล่วงหน้าได้ทีละเดือน เลือกเดือน แล้วแตะวันที่ตัวเองสะดวก';
@@ -1853,28 +1862,31 @@ function renderFree() {
   for (let d = 1; d <= n; d++) {
     const l = byDay[d], r = l && rows[l[0]];
     if (!l || r.date < S.today) { cal += `<span>${d}</span>`; continue; }
-    const c = l.reduce((s, i) => s + (rows[i].free || []).length, 0), mine = me && l.some(i => (rows[i].free || []).indexOf(me) !== -1), on = pick.has(r.date + '|' + r.unitNo);
-    cal += `<button data-fday="${d}" class="${mine ? 'mine' : on ? 'on' : ''}" aria-pressed="${!!on}" aria-label="วันที่ ${d} ${esc(r.place)} ลงแล้ว ${c} คน">${d}<small>${mine ? 'ลงแล้ว' : c + ' คน'}</small></button>`;
+    const c = l.reduce((s, i) => s + goers(rows[i]).length, 0), mi = me ? l.map(i => rows[i].free[meAt(rows[i], me)]).find(Boolean) : '', mine = !!mi, on = pick.has(r.date + '|' + r.unitNo);
+    cal += `<button data-fday="${d}" class="${mine ? 'mine' : on ? 'on' : ''}" aria-pressed="${!!on}" aria-label="วันที่ ${d} ${esc(r.place)} ลงแล้ว ${c} คน">${d}<small>${mine ? (isRoom(mi) ? 'อยู่ห้อง' : 'ลงแล้ว') : c + ' คน'}</small></button>`;
   }
-  const next = rows.filter(r => r.date >= S.today), none = next.filter(r => !(r.free || []).length).length;
-  const lack = next.reduce((s, r) => s + Math.max(0, (Number(r.need) || 0) - (r.free || []).length), 0);
+  const next = rows.filter(r => r.date >= S.today), none = next.filter(r => !goers(r).length).length;
+  const lack = next.reduce((s, r) => s + Math.max(0, (Number(r.need) || 0) - goers(r).length), 0);
   const sum = !next.length ? 'เดือนนี้ออกหน่วยครบทุกวันแล้ว เลือกเดือนถัดไปด้านบนได้เลย' : `เหลือออกหน่วย <b>${next.length} วัน</b> · ` + (none ? `ยังไม่มีคนลงชื่อ <b>${none} วัน</b>` : 'มีคนลงชื่อทุกวันแล้ว') + (lack ? ` · ขาดรวม <b>${lack} คน</b>` : '');
   const form = ad || !next.length ? '' : `<div class="card"><p class="fstep">1. ชื่อของฉัน</p>
     <div class="field"><input id="fme" list="nicklist" autocomplete="off" maxlength="40" placeholder="พิมพ์ชื่อ เช่น ดาว" value="${esc(me)}" aria-label="ชื่อของฉัน"></div>
-    <p class="fstep" style="margin-top:14px">2. แตะวันที่สะดวก เลือกได้หลายวัน</p>
+    <p class="fstep" style="margin-top:14px">2. ไปหน่วย หรืออยู่ห้อง</p>${roomSeg()}
+    <p class="fstep" style="margin-top:14px">3. แตะวันที่สะดวก เลือกได้หลายวัน</p>
     <div class="fcal">${cal}</div><p class="muted fkey">กรอบแดง = วันที่ออกหน่วย · สีเขียว = วันที่ลงแล้ว แตะเพื่อเอาออก</p>
-    <button class="btn" id="fsave" ${pick.size && !off ? '' : 'disabled'}>${pick.size ? 'ลงชื่อ ' + pick.size + ' วัน' : 'ยังไม่ได้เลือกวัน'}</button></div>`;
+    <button class="btn" id="fsave" ${pick.size && !off ? '' : 'disabled'}>${pick.size ? 'ลงชื่อ' + (S.ros.room ? 'อยู่ห้อง ' : 'ไปหน่วย ') + pick.size + ' วัน' : 'ยังไม่ได้เลือกวัน'}</button></div>`;
   $('#roster').innerHTML = top + form + `<div class="card fsum">${sum}</div><div class="rlist">` + rows.map((r, ri) => {
-    const past = r.date < S.today, names = r.free || [], need = Number(r.need) || 0, d = need - names.length;
+    const past = r.date < S.today, names = goers(r), rooms = roomers(r), need = Number(r.need) || 0, d = need - names.length;
+    const chip = n => `<button class="rchip${isRoom(n) ? ' room' : ''}" data-rfree="${ri}|${r.free.indexOf(n)}"><span class="nm">${esc(noRoom(n))}</span></button>`;
     if (past && next.length) return '';
     return `<div class="card rcard${r.date === S.today ? ' today' : ''}${past ? ' past' : ''}">
       <div class="rhead"><div class="dbadge">${dayOf(r.date)}<small>${esc(DSHORT[r.dow] || '')}</small></div>
         <div class="rinfo"><b>${esc(r.place)}</b><div class="meta">${esc(uLbl(r))}${r.time ? ' · ' + esc(r.time) : ''}</div></div>
         ${ad ? `<label class="rtar">ต้องการ<input inputmode="numeric" value="${esc(r.need || '')}" data-rneed="${ri}" aria-label="จำนวนคนที่ต้องการ"></label>`
-             : `<span class="rtag${need && d <= 0 ? ' full' : ''}">คน<b>${names.length}${need ? '/' + need : ''}</b></span>`}
+             : `<span class="rtag${need && d <= 0 ? ' full' : ''}">ไปหน่วย<b>${names.length}${need ? '/' + need : ''}</b>${rooms.length ? `<small>ห้อง ${rooms.length}</small>` : ''}</span>`}
       </div>
-      <div class="rnames">${names.map((x, ni) => `<button class="rchip" data-rfree="${ri}|${ni}"><span class="nm">${esc(x)}</span></button>`).join('')}
-        ${past ? (names.length ? '' : '<span class="muted">ไม่มีคนลงชื่อ</span>') : off ? '<span class="muted">ยังไม่มีคนลงชื่อ</span>' : `<button class="radd big" data-rfadd="${ri}">+ ลงชื่อ</button>`}</div>
+      <div class="fgrp"><b>ไปหน่วย</b><div class="rnames">${names.map(chip).join('')}
+        ${past ? (names.length ? '' : '<span class="muted">ไม่มีคนลงชื่อ</span>') : off ? '<span class="muted">ยังไม่มีคนลงชื่อ</span>' : `<button class="radd big" data-rfadd="${ri}">+ ลงชื่อ</button>`}</div></div>
+      ${rooms.length ? `<div class="fgrp"><b>อยู่ห้อง</b><div class="rnames">${rooms.map(chip).join('')}</div></div>` : ''}
       ${need && !past ? `<p class="flack${d <= 0 ? ' ok' : ''}">${d > 0 ? 'ขาดอีก ' + d + ' คน' : 'คนครบแล้ว'}</p>` : ''}
     </div>`;
   }).join('') + '</div>';
@@ -1882,7 +1894,7 @@ function renderFree() {
 function tapDay(d) {
   const rows = S.ros.rows, l = rows.map((r, i) => i).filter(i => dayOf(rows[i].date) === d), r = rows[l[0]], me = S.ros.me;
   if (l.length > 1) { toast('วันนี้มี ' + l.length + ' หน่วย แตะ + ลงชื่อ ในรายการด้านล่าง', true); return; }
-  const ni = me ? (r.free || []).indexOf(me) : -1;
+  const ni = me ? meAt(r, me) : -1;
   if (ni !== -1) { openFreeDel(l[0], ni); return; }
   const k = r.date + '|' + r.unitNo;
   if (!S.ros.pick.delete(k)) S.ros.pick.add(k);
@@ -1893,14 +1905,14 @@ function saveDays() {
   if (n.length < 2) { toast('พิมพ์ชื่อของฉันก่อน', true); $('#fme').focus(); return; }
   if (!keys.length) { toast('แตะเลือกวันก่อน', true); return; }
   S.ros.me = myNick(n);
-  rosterDo('apiFreeDays', [n, keys], `ลงชื่อ ${n} ${keys.length} วันแล้ว`).then(ok => { if (ok) { S.ros.pick.clear(); renderFree(); } });
+  rosterDo('apiFreeDays', [withRoom(n, S.ros.room), keys], `ลงชื่อ ${n} ${S.ros.room ? 'อยู่ห้อง' : 'ไปหน่วย'} ${keys.length} วันแล้ว`).then(ok => { if (ok) { S.ros.pick.clear(); renderFree(); } });
 }
 function openFree(ri) {
-  const r = S.ros.rows[ri], have = r.free || [], me = myNick();
+  const r = S.ros.rows[ri], have = (r.free || []).map(noRoom), me = myNick();
   S.ros.act = { ri, r, k: '' };
   const quick = S.ros.nicks.filter(x => have.indexOf(x.nick) === -1 && x.nick !== me).map(x => `<button class="qnick" data-fq="${esc(x.nick)}">${esc(x.nick)}</button>`).join('');
   rsheet('ลงชื่อวันที่สะดวก', `${esc(r.place)} · ${esc(r.dow)} ${thaiDate(r.date)}`,
-    (me && have.indexOf(me) === -1 ? `<button class="btn" data-fq="${esc(me)}">ลงชื่อ ${esc(me)}</button><p class="muted" style="margin:12px 0 4px">หรือลงให้คนอื่น</p>` : '') +
+    roomSeg() + (me && have.indexOf(me) === -1 ? `<button class="btn" data-fq="${esc(me)}">ลงชื่อ ${esc(me)}</button><p class="muted" style="margin:12px 0 4px">หรือลงให้คนอื่น</p>` : '') +
     `<label class="lbl" for="rsname">พิมพ์ชื่อ ไม่ต้องใส่ RN / NA / คนขับ</label>
     <div class="field"><input id="rsname" list="nicklist" autocomplete="off" maxlength="40" placeholder="เช่น ดาว"></div>
     <button class="btn" data-rgo="free">เพิ่มชื่อ</button>
@@ -1911,9 +1923,9 @@ function freeAdd(v) {
   const n = cleanNick(v), r = S.ros.act && S.ros.act.r;
   if (!r) return;
   if (n.length < 2) { toast('พิมพ์ชื่อก่อน', true); return; }
-  if ((r.free || []).indexOf(n) !== -1) { toast(n + ' ลงชื่อวันนี้ไว้แล้ว', true); return; }
+  if (meAt(r, noRoom(n)) !== -1) { toast(n + ' ลงชื่อวันนี้ไว้แล้ว', true); return; }
   if (!myNick()) S.ros.me = myNick(n);
-  rosterDo('apiFree', ['add', r.date, r.unitNo, n], `ลงชื่อ ${n} แล้ว`);
+  rosterDo('apiFree', ['add', r.date, r.unitNo, withRoom(n, S.ros.room)], `ลงชื่อ ${n} ${S.ros.room ? 'อยู่ห้อง' : 'ไปหน่วย'}แล้ว`);
 }
 function openFreeDel(ri, ni) {
   const r = S.ros.rows[ri], n = r.free[ni];
@@ -1925,11 +1937,11 @@ function openFreeDel(ri, ni) {
 function openPhoto() {
   const free = S.ros.mode === 'free', v = $('#rphotov');
   if (!S.ros.rows.length) { toast('เดือนนี้ยังไม่มีแผนออกหน่วย', true); return; }
-  const list = r => free ? (r.free || []) : S.ros.roles.flatMap(k => r.roles[k] || []).map(parseNm).filter(p => p.tag !== 'ไม่สะดวก').map(p => p.base);
+  const list = r => free ? goers(r) : S.ros.roles.flatMap(k => r.roles[k] || []).map(parseNm).filter(p => p.tag !== 'ไม่สะดวก').map(p => p.base);
   v.innerHTML = `<h2>${free ? 'ลงวันว่างออกหน่วย' : 'ตารางเวรออกหน่วย'} ${monthLabel()}</h2><p>งานธนาคารเลือด รพ.สุราษฎร์ธานี · ข้อมูล ${thaiDate(S.today)}</p>
-    <table><tr><th class="c">วันที่</th><th>สถานที่</th><th>รายชื่อ</th><th class="c">คน</th></tr>` +
+    <table><tr><th class="c">วันที่</th><th>สถานที่</th><th>รายชื่อ</th><th class="c">${free ? 'ไป' : 'คน'}</th></tr>` +
     S.ros.rows.map(r => { const l = list(r), need = free ? Number(r.need) || 0 : 0, d = need - l.length;
-      return `<tr${!l.length || d > 0 ? ' class="no"' : ''}><td class="c">${esc(DSHORT[r.dow] || '')} ${dayOf(r.date)}</td><td>${esc(r.place)}</td><td>${l.map(esc).join(', ') || '-'}</td><td class="c">${l.length}${need ? '/' + need : ''}</td></tr>`; }).join('') +
+      return `<tr${!l.length || d > 0 ? ' class="no"' : ''}><td class="c">${esc(DSHORT[r.dow] || '')} ${dayOf(r.date)}</td><td>${esc(r.place)}</td><td>${l.map(esc).join(', ') || '-'}${free && roomers(r).length ? '<br><b>ห้อง:</b> ' + roomers(r).map(n => esc(noRoom(n))).join(', ') : ''}</td><td class="c">${l.length}${need ? '/' + need : ''}</td></tr>`; }).join('') +
     '</table><button class="btn ghost" id="rphotox">ปิด</button>';
   document.body.appendChild(v); v.classList.remove('hidden');
   let f = 15; do { v.style.fontSize = f + 'px'; f -= .5; } while (f >= 9 && v.scrollHeight > v.clientHeight);
@@ -2053,8 +2065,8 @@ function openAdd(ri, ki) {
   const r = S.ros.rows[ri], k = S.ros.roles[ki];
   S.ros.act = { ri, ki, r, k };
   const used = new Set(S.ros.roles.flatMap(x => (r.roles[x] || []).map(n => parseNm(n).base)));
-  const qb = n => `<button class="qnick" data-qn="${esc(n)}">${esc(n)}</button>`, fr = (r.free || []).filter(n => !used.has(n));
-  const quick = S.ros.nicks.filter(x => !used.has(x.nick) && fr.indexOf(x.nick) === -1).map(x => qb(x.nick)).join('');
+  const qb = n => `<button class="qnick" data-qn="${esc(n)}">${esc(n)}</button>`, fr = (r.free || []).filter(n => !used.has(parseNm(n).base));
+  const quick = S.ros.nicks.filter(x => !used.has(x.nick) && !fr.some(n => noRoom(n) === x.nick)).map(x => qb(x.nick)).join('');
   rsheet('เพิ่มชื่อเข้าเวร', slotInfo(r, k), `<label class="lbl" for="rsname">ชื่อเล่น (หลายคนคั่นด้วย , )</label>
     <div class="field"><input id="rsname" list="nicklist" autocomplete="off" placeholder="เช่น ดาว, เมษ หรือ ป้อม ortho"></div>
     ${fr.length ? `<p style="margin:12px 0 4px"><b>คนที่ลงว่างวันนี้</b></p><div class="qnicks">${fr.map(qb).join('')}</div><p class="muted" style="margin:12px 0 4px">คนอื่น</p>` : ''}
@@ -2194,6 +2206,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.phv) viewPhoto(Number(t.dataset.phv));
   else if (t.dataset.phopen) toggleRosterAdmin();
   else if (t.dataset.phd) { if (t.dataset.sure) { const p = (S.ros.ph[S.ym] || [])[Number(t.dataset.phd)]; photoDo(ym => run('apiPhotoDel', S.code, ym, p.id), 'ลบรูปแล้ว'); } else { t.dataset.sure = 1; t.textContent = 'แตะอีกครั้งเพื่อลบ'; } }
+  else if (t.dataset.froom) { S.ros.room = t.dataset.froom === '1'; document.querySelectorAll('[data-froom]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.froom === '1') === S.ros.room))); const m = $('#fme'); if (m) S.ros.me = cleanNick(m.value); if ($('#rsheet').classList.contains('hidden')) renderFree(); }
   else if (t.dataset.fday) tapDay(Number(t.dataset.fday));
   else if (t.id === 'fsave') saveDays();
   else if (t.dataset.rfadd) openFree(Number(t.dataset.rfadd));
