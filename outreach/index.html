@@ -759,7 +759,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-5';
+const BUILD = '20261231-6';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -1234,8 +1234,7 @@ async function loadSummary() {
     $('#stats').innerHTML = `<button class="stat st1" data-view="trips"><b>${days}</b><span>วันออกหน่วย</span><small>แตะดูรายการ</small></button>
       <button class="stat st2" data-view="units"><b>${r.trips.length}</b><span>หน่วยทั้งหมด</span><small>แตะดูตามหน่วย</small></button>
       <button class="stat st4" data-view="doc"><b>${docs.length}</b><span>แพทย์ (ออกแล้ว)</span><small>รวม ${docTotal} ครั้ง · แตะดู</small></button>
-      <button class="stat st3" data-view="staff"><b>${r.people.length}</b><span>เจ้าหน้าที่/พยาบาล</span><small>รวม ${staffTotal} เวร · แตะดู</small></button>
-      <button class="stat stot" data-view="ot"><b>รายชื่อผู้ออกหน่วยจริง รายเดือน</b><small>เอกสารแนบคำสั่ง แนวนอน · แตะดู</small></button>`;
+      <button class="stat st3" data-view="staff"><b>${r.people.length}</b><span>เจ้าหน้าที่/พยาบาล</span><small>รวม ${staffTotal} เวร · แตะดู</small></button>`;
     $('#units').innerHTML = r.trips.length ? r.trips.map(t => `
       <div class="urow">
         <div class="ubadge"><small>หน่วย</small>${t.unitNo === '0' ? '<span style="font-size:13px">พิเศษ</span>' : esc(t.unitNo)}</div>
@@ -1262,7 +1261,7 @@ async function loadSummary() {
   }
 }
 
-const VIEWS = { trips: ['sec-trips', 'รายการออกหน่วยทั้งเดือน'], units: ['sec-units', 'สรุปตามหน่วย'], doc: ['sec-doc', 'สรุปแพทย์ออกหน่วย'], staff: ['sec-staff', 'สรุปเจ้าหน้าที่และพยาบาล'], ot: ['sec-ot', 'ตารางปฏิบัติงานประจำเดือน'] };
+const VIEWS = { trips: ['sec-trips', 'รายการออกหน่วยทั้งเดือน'], units: ['sec-units', 'สรุปตามหน่วย'], doc: ['sec-doc', 'สรุปแพทย์ออกหน่วย'], staff: ['sec-staff', 'สรุปเจ้าหน้าที่และพยาบาล'] };
 function setView(v) {
   S.view = VIEWS[v] ? v : 'none';
   const only = S.view === 'none' ? null : VIEWS[S.view][0];
@@ -2025,7 +2024,7 @@ if (document.fonts && document.fonts.load) { document.fonts.load('15px Sarabun')
 loadHome();
 setTimeout(greet, 700);
 // เปิดจากลิงก์ ...?page=roster (เช่น ปุ่มในเว็บเวรแพทย์) → ไปหน้าเวรเลย
-if (typeof API_URL !== 'undefined' && !API_URL) { S.code = 'local'; S.view = 'ot'; } // ยังไม่เชื่อม: เปิดหน้าสรุปที่เอกสารเลย ไม่มีข้อมูลลับให้ล็อก
+if (typeof API_URL !== 'undefined' && !API_URL) { S.code = 'local'; } // ยังไม่เชื่อม: ไม่มีข้อมูลลับให้ล็อก
 if (!S.ym) S.ym = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).slice(0, 7);
 if (typeof START_PAGE !== 'undefined' && ['table', 'roster', 'sum'].indexOf(START_PAGE) !== -1) go(START_PAGE);
 // ดึงข้อมูลล่าสุดอัตโนมัติ: ทุก 2 นาที และทุกครั้งที่กลับมาเปิดหน้านี้
