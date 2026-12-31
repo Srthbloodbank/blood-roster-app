@@ -576,10 +576,10 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 <!-- PAGE TITLES -->
 <div class="pg-title" id="pgTitleRoster" style="display:none"><div class="pg-title-ic">🏥</div><div><div class="pg-title-nm">เวรแพทย์ออกหน่วย</div><div class="pg-title-desc">จัดการเวร · ลงแผน · ตั้งค่า</div></div></div>
 <div class="sub-tabs" id="rosterTabs" style="display:none">
- <button class="sub-tab on" data-rt="sched">ตารางเวร</button>
+ <button class="sub-tab" data-rt="sched">ตารางเวร</button>
  <button class="sub-tab" data-rt="plan">ลงแผนเดือน</button>
  <button class="sub-tab" data-rt="places">รายชื่อหน่วย</button>
- <button class="sub-tab" data-rt="admin">แอดมิน</button>
+ <button class="sub-tab on" data-rt="admin">แอดมิน</button>
 </div>
 
 <div class="pg-title" id="pgTitleSupply" style="display:none"><div class="pg-title-ic">📦</div><div><div class="pg-title-nm">เบิกของออกหน่วย</div><div class="pg-title-desc">บันทึก · ประวัติ · บันทึกข้อความ · อาหาร</div></div></div>
@@ -593,9 +593,9 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 
 <div class="pg-title" id="pgTitleOutreach" style="display:none"><div class="pg-title-ic">🚐</div><div><div class="pg-title-nm">ออกหน่วยเคลื่อนที่</div><div class="pg-title-desc">ลงชื่อ · เวรห้อง · สรุปรายงาน</div></div></div>
 <div class="sub-tabs" id="outreachTabs" style="display:none">
- <button class="sub-tab on" data-ot="checkin">ลงชื่อ</button>
+ <button class="sub-tab" data-ot="checkin">ลงชื่อ</button>
  <button class="sub-tab" data-ot="room">เวรห้อง</button>
- <button class="sub-tab" data-ot="summary">สรุป</button>
+ <button class="sub-tab on" data-ot="summary">สรุป</button>
 </div>
 
 <!-- SCHEDULE -->
@@ -2608,7 +2608,7 @@ var HOME_SECS=['clock-bar','heroWrap','stats','secSched','secApps'];
 var ROSTER_SUB={sched:['secSched','secForecast'],plan:['secPlan'],places:['secPlaces','secDir','secCoord'],admin:['secAdmin']};
 var SUPPLY_SUB={main:['secSupply'],hist:['secSupHist'],memo:['secSupMemo','secSupVerify'],food:['secSupFood'],plan:['secSupEst']};
 var OUTREACH_SUB={checkin:['secOutreach'],room:['secRoom'],summary:['secDocs']};
-var curPage='home',curRosterTab='sched',curSupplyTab='main',curOutreachTab='checkin';
+var curPage='home',curRosterTab='admin',curSupplyTab='main',curOutreachTab='summary';
 window.switchPage=switchPage;
 
 function hideAll(){
