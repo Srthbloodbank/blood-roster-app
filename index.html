@@ -691,20 +691,77 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 <!-- SUPPLY -->
 <div class="sec" id="secSupply">
  <div class="sec-hd">
-  <div class="ic">📦</div>
-  <h3>เบิกของ Supply</h3>
-  <button class="more" id="supplyMore">เพิ่มรายการ</button>
+  <div class="ic" style="width:9px;height:26px;border-radius:5px;background:var(--red);font-size:0"></div>
+  <h3 style="color:var(--red)" id="supEntryTitle">บันทึกการเบิกของ</h3>
  </div>
- <div id="supBill" style="margin-bottom:10px"></div>
- <div id="supplyBody"></div>
- <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-  <button class="btn sm" id="supHistBtn">📋 ประวัติ</button>
-  <button class="btn sm" id="supMemoBtn" style="background:var(--purpleBg);color:var(--purple)">📄 บันทึกข้อความ</button>
-  <button class="btn sm" id="supEstBtn" style="background:var(--amberBg);color:var(--amber)">📊 แผนประมาณการ</button>
-  <button class="btn sm" id="supFoodBtn" style="background:var(--tealBg);color:var(--teal)">🍱 ใบเบิกอาหาร</button>
-  <button class="btn sm" id="supVerifyBtn" style="background:var(--redBg);color:var(--red)">🍪 ทวนสอบขนม</button>
+
+ <!-- Date pickers -->
+ <div style="margin-bottom:14px">
+  <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:6px">วันที่ออกหน่วย</div>
+  <div style="display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px">
+   <select id="sup_day" style="min-height:42px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;background:var(--card);color:var(--fg)"></select>
+   <select id="sup_mon" style="min-height:42px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;background:var(--card);color:var(--fg)"></select>
+   <select id="sup_yr" style="min-height:42px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;background:var(--card);color:var(--fg)"></select>
+  </div>
  </div>
- <div class="api-status" id="apiSup"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
+
+ <!-- Place -->
+ <div style="margin-bottom:14px">
+  <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:6px">หน่วย / สถานที่</div>
+  <input type="text" id="sup_place" placeholder="เช่น ห้างสหไทย, ศาลเวียงสระ" style="min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;background:var(--card);color:var(--fg);width:100%">
+ </div>
+
+ <!-- Donors -->
+ <div style="margin-bottom:14px">
+  <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:6px">จำนวนผู้บริจาค — รับจริง (คน)</div>
+  <input type="number" id="sup_donors" min="0" inputmode="numeric" placeholder="0" style="min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;background:var(--card);color:var(--fg);width:100%">
+ </div>
+
+ <!-- Cookie bill box -->
+ <div id="supBill" style="margin-bottom:14px"></div>
+
+ <!-- Item steppers -->
+ <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:10px">จำนวนของที่เบิก</div>
+ <div id="supCatRows" style="margin-bottom:14px">
+  <div class="sup-cat-row" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;margin-bottom:10px;background:linear-gradient(135deg,rgba(240,150,46,0.13),rgba(240,150,46,0.05));border:1px solid rgba(240,150,46,0.35)">
+   <div style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:27px;background:rgba(240,150,46,0.15)">🍪</div>
+   <div style="flex:1;min-width:0"><b style="color:var(--amber)">ขนม</b><br><span style="font-size:12px;color:var(--mute)">หน่วย: ชุด</span></div>
+   <div style="display:flex;flex:none">
+    <button class="sup-step" onclick="supStep('snack',-1)" style="width:40px;height:44px;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--red);font-weight:700;border-radius:11px 0 0 11px;cursor:pointer">−</button>
+    <input type="number" id="sup_snack" value="0" min="0" inputmode="numeric" style="width:52px;height:44px;text-align:center;border:1px solid var(--line);border-left:0;border-right:0;padding:0;font-weight:700;font-size:16px;border-radius:0;background:var(--card);color:var(--fg)">
+    <button class="sup-step" onclick="supStep('snack',1)" style="width:40px;height:44px;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--red);font-weight:700;border-radius:0 11px 11px 0;cursor:pointer">+</button>
+   </div>
+  </div>
+  <div class="sup-cat-row" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;margin-bottom:10px;background:linear-gradient(135deg,rgba(47,159,224,0.13),rgba(47,159,224,0.05));border:1px solid rgba(47,159,224,0.35)">
+   <div style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:27px;background:rgba(47,159,224,0.15)">🧃</div>
+   <div style="flex:1;min-width:0"><b style="color:var(--blue)">น้ำหวาน</b><br><span style="font-size:12px;color:var(--mute)">หน่วย: ที่</span></div>
+   <div style="display:flex;flex:none">
+    <button class="sup-step" onclick="supStep('water',-1)" style="width:40px;height:44px;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--red);font-weight:700;border-radius:11px 0 0 11px;cursor:pointer">−</button>
+    <input type="number" id="sup_water" value="0" min="0" inputmode="numeric" style="width:52px;height:44px;text-align:center;border:1px solid var(--line);border-left:0;border-right:0;padding:0;font-weight:700;font-size:16px;border-radius:0;background:var(--card);color:var(--fg)">
+    <button class="sup-step" onclick="supStep('water',1)" style="width:40px;height:44px;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--red);font-weight:700;border-radius:0 11px 11px 0;cursor:pointer">+</button>
+   </div>
+  </div>
+  <div class="sup-cat-row" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;margin-bottom:10px;background:linear-gradient(135deg,rgba(47,174,118,0.13),rgba(47,174,118,0.05));border:1px solid rgba(47,174,118,0.35)">
+   <div style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:27px;background:rgba(47,174,118,0.15)">🍚</div>
+   <div style="flex:1;min-width:0"><b style="color:var(--teal)">ข้าว</b><br><span style="font-size:12px;color:var(--mute)">หน่วย: กล่อง</span></div>
+   <div style="display:flex;flex:none">
+    <button class="sup-step" onclick="supStep('rice',-1)" style="width:40px;height:44px;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--red);font-weight:700;border-radius:11px 0 0 11px;cursor:pointer">−</button>
+    <input type="number" id="sup_rice" value="0" min="0" inputmode="numeric" style="width:52px;height:44px;text-align:center;border:1px solid var(--line);border-left:0;border-right:0;padding:0;font-weight:700;font-size:16px;border-radius:0;background:var(--card);color:var(--fg)">
+    <button class="sup-step" onclick="supStep('rice',1)" style="width:40px;height:44px;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--red);font-weight:700;border-radius:0 11px 11px 0;cursor:pointer">+</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- Note -->
+ <div style="margin-bottom:14px">
+  <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:6px">หมายเหตุ (ถ้ามี)</div>
+  <textarea id="sup_note" rows="2" placeholder="เช่น ของเหลือ, ฝากคนอื่นไปส่ง" style="min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;background:var(--card);color:var(--fg);width:100%;resize:vertical"></textarea>
+ </div>
+
+ <!-- Save button -->
+ <button class="btn sm" id="supSaveBtn" style="width:100%;background:var(--red);color:#fff;padding:14px;font-size:16px;font-weight:700;border-radius:12px">💾 บันทึกการเบิก</button>
+ <button class="btn sm" id="supCancelEdit" style="display:none;width:100%;margin-top:8px;background:var(--card2);color:var(--mute);padding:12px;border-radius:12px">ยกเลิกการแก้ไข</button>
+ <div class="api-status" id="apiSup" style="margin-top:10px"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
 </div>
 
 <!-- SUPPLY HISTORY -->
@@ -1316,61 +1373,71 @@ function bindRoom(){
 
 /* ===== SUPPLY ===== */
 function loadSupply(){try{var r=localStorage.getItem('bbSupplyDash');if(r)supplyData=JSON.parse(r)}catch(e){supplyData=[]}if(!Array.isArray(supplyData)||!supplyData.length)supplyData=SEED_SUPPLY.slice()}
+var supEditId=null;
+window.supStep=function(cat,dir){
+  var el=document.getElementById('sup_'+cat);if(!el)return;
+  var v=parseInt(el.value)||0;v+=dir;if(v<0)v=0;el.value=v;
+};
+function initSupDate(){
+  var d=new Date(),dy=document.getElementById('sup_day'),mo=document.getElementById('sup_mon'),yr=document.getElementById('sup_yr');
+  if(!dy||!mo||!yr)return;
+  dy.innerHTML='';for(var i=1;i<=31;i++){var o=document.createElement('option');o.value=i;o.textContent=i;dy.appendChild(o)}dy.value=d.getDate();
+  mo.innerHTML='';M.forEach(function(m,i){var o=document.createElement('option');o.value=i;o.textContent=m;mo.appendChild(o)});mo.value=d.getMonth();
+  yr.innerHTML='';var cy=d.getFullYear()+543;for(var y=cy-2;y<=cy+1;y++){var o=document.createElement('option');o.value=y;o.textContent='พ.ศ. '+y;yr.appendChild(o)}yr.value=cy;
+}
+function getSupDate(){
+  var d=parseInt(document.getElementById('sup_day').value);
+  var m=parseInt(document.getElementById('sup_mon').value);
+  var y=parseInt(document.getElementById('sup_yr').value)-543;
+  return y+'-'+pad(m+1)+'-'+pad(d);
+}
+function resetSupForm(){
+  supEditId=null;
+  document.getElementById('supEntryTitle').textContent='บันทึกการเบิกของ';
+  document.getElementById('supSaveBtn').textContent='💾 บันทึกการเบิก';
+  document.getElementById('supCancelEdit').style.display='none';
+  initSupDate();
+  document.getElementById('sup_place').value='';
+  document.getElementById('sup_donors').value='';
+  document.getElementById('sup_snack').value='0';
+  document.getElementById('sup_water').value='0';
+  document.getElementById('sup_rice').value='0';
+  document.getElementById('sup_note').value='';
+}
 function renderSupply(){
-  var now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
-  var recs=supplyData.filter(function(r){return r.date&&r.date.slice(0,7)===ym});
-  var ts=0,tw=0,tr=0;recs.forEach(function(r){ts+=(r.snack||0);tw+=(r.water||0);tr+=(r.rice||0)});
-  var h='<div class="sup-grid">';
-  h+='<div class="sup-item snack"><div class="ic">🍪</div><div class="v tnum">'+(ts||'—')+'</div><div class="l">ขนม (ชิ้น)</div></div>';
-  h+='<div class="sup-item water"><div class="ic">💧</div><div class="v tnum">'+(tw||'—')+'</div><div class="l">น้ำ (ขวด)</div></div>';
-  h+='<div class="sup-item rice"><div class="ic">🍚</div><div class="v tnum">'+(tr||'—')+'</div><div class="l">ข้าว (กล่อง)</div></div>';
-  h+='</div>';
-  if(recs.length){var last=recs[recs.length-1];h+='<div class="sup-recent">ล่าสุด: <b>'+esc(last.place||last.date)+'</b> — ขนม '+(last.snack||0)+', น้ำ '+(last.water||0)+', ข้าว '+(last.rice||0)+'</div>'}
-  else h+='<div class="sup-recent">'+M[now.getMonth()]+' '+(now.getFullYear()+543)+' — ยังไม่มีรายการ</div>';
-  document.getElementById('supplyBody').innerHTML=h;
   if(typeof renderSupBill==='function')renderSupBill();
 }
-document.getElementById('supplyMore').onclick=function(){openPanel('market')};
-
-/* ===== SUPPLY FORM (panel) ===== */
-function renderSupplyForm(){
-  var h='<div style="font-weight:700;font-size:14px;margin-bottom:10px">เพิ่มรายการเบิก</div>';
-  h+='<div class="sup-form">';
-  h+='<div class="fg row2"><div><label>วันที่</label><input type="date" id="sfDate" value="'+todayISO()+'"></div>';
-  h+='<div><label>สถานที่</label><input type="text" id="sfPlace" placeholder="ชื่อสถานที่"></div></div>';
-  h+='<div class="fg row3"><div><label>ขนม</label><input type="number" id="sfSnack" min="0" value="0"></div>';
-  h+='<div><label>น้ำ</label><input type="number" id="sfWater" min="0" value="0"></div>';
-  h+='<div><label>ข้าว</label><input type="number" id="sfRice" min="0" value="0"></div></div>';
-  h+='<div class="fg"><label>หมายเหตุ</label><input type="text" id="sfNote" placeholder="(ไม่จำเป็น)"></div>';
-  h+='<button class="btn ok" id="sfSave" style="width:100%">บันทึกรายการ</button>';
-  h+='</div>';return h;
-}
-function bindSupplyForm(){
-  var btn=document.getElementById('sfSave');if(!btn)return;
+(function(){
+  var btn=document.getElementById('supSaveBtn');if(!btn)return;
   btn.onclick=function(){
     var rec={
-      id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-      date:document.getElementById('sfDate').value,
-      place:document.getElementById('sfPlace').value,
-      donors:0,
-      snack:parseInt(document.getElementById('sfSnack').value)||0,
-      water:parseInt(document.getElementById('sfWater').value)||0,
-      rice:parseInt(document.getElementById('sfRice').value)||0,
-      note:document.getElementById('sfNote').value,
+      id:supEditId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      date:getSupDate(),
+      place:document.getElementById('sup_place').value,
+      donors:parseInt(document.getElementById('sup_donors').value)||0,
+      snack:parseInt(document.getElementById('sup_snack').value)||0,
+      water:parseInt(document.getElementById('sup_water').value)||0,
+      rice:parseInt(document.getElementById('sup_rice').value)||0,
+      note:document.getElementById('sup_note').value,
       createdAt:new Date().toISOString()
     };
-    if(!rec.date||!rec.place){toast('กรุณากรอกวันที่และสถานที่');return}
+    if(!rec.date||!rec.place){showToast('กรุณากรอกวันที่และสถานที่');return}
     btn.disabled=true;btn.textContent='กำลังบันทึก...';
     fetch(SUPPLY_API,{method:'POST',body:JSON.stringify({action:'save',record:rec}),headers:{'Content-Type':'text/plain'},mode:'no-cors'}).then(function(){
-      toast('บันทึกสำเร็จ');
-      supplyData.push(rec);try{localStorage.setItem('bbSupplyDash',JSON.stringify(supplyData))}catch(e){}
-      updateStats();renderSupply();closePanel();
+      showToast('บันทึกสำเร็จ');
+      if(supEditId){var idx=supplyData.findIndex(function(r){return r.id===supEditId});if(idx>=0)supplyData[idx]=rec;else supplyData.push(rec)}
+      else supplyData.push(rec);
+      try{localStorage.setItem('bbSupplyDash',JSON.stringify(supplyData))}catch(e){}
+      updateStats();renderSupply();resetSupForm();
+      btn.disabled=false;
       setTimeout(function(){fetchSupply()},1500);
     }).catch(function(){
-      toast('บันทึกไม่สำเร็จ');btn.disabled=false;btn.textContent='บันทึกรายการ';
+      showToast('บันทึกไม่สำเร็จ');btn.disabled=false;btn.textContent='💾 บันทึกการเบิก';
     });
   };
-}
+  var cancel=document.getElementById('supCancelEdit');
+  if(cancel)cancel.onclick=resetSupForm;
+})();
 
 /* ===== DOCTOR DIRECTORY ===== */
 function renderDir(){
@@ -1926,7 +1993,7 @@ document.getElementById('placeQ').addEventListener('input',renderPlaces);
 
 /* ===== SUPPLY HISTORY ===== */
 var supHistOpen=false;
-document.getElementById('supHistBtn').onclick=function(){
+var shb=document.getElementById('supHistBtn');if(shb)shb.onclick=function(){
   supHistOpen=!supHistOpen;
   document.getElementById('secSupHist').style.display=supHistOpen?'':'none';
   if(supHistOpen){buildSupHistMonths();renderSupHist()}
@@ -2074,7 +2141,7 @@ function loadMemoRows(mk){try{var s=JSON.parse(localStorage.getItem('bbMemoRows_
 function memoMonthLabel(mk){var p=mk.split('-');return M[(+p[1])-1]+' '+((+p[0])+543)}
 function thDate(iso){var p=String(iso).split('-');return (+p[2]||'')+' '+M[(+p[1])-1]+' '+((+p[0])+543)}
 
-document.getElementById('supMemoBtn').onclick=function(){
+var smb=document.getElementById('supMemoBtn');if(smb)smb.onclick=function(){
   document.getElementById('secSupMemo').style.display='';buildMemoMonths();initMemo();
 };
 document.getElementById('supMemoClose').onclick=function(){document.getElementById('secSupMemo').style.display='none'};
@@ -2160,7 +2227,7 @@ document.getElementById('memoPdf').onclick=function(){window.print()};
 var estMonth='',estRows=[],estSaveT=null;
 var WDAYS=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 
-document.getElementById('supEstBtn').onclick=function(){
+var seb=document.getElementById('supEstBtn');if(seb)seb.onclick=function(){
   document.getElementById('secSupEst').style.display='';buildEstMonths();renderEstimate();
 };
 document.getElementById('supEstClose').onclick=function(){document.getElementById('secSupEst').style.display='none'};
@@ -2235,7 +2302,7 @@ document.getElementById('estCopy').onclick=function(){
 };
 
 /* ===== SUPPLY FOOD REQUISITION (ใบเบิกอาหาร) ===== */
-document.getElementById('supFoodBtn').onclick=function(){
+var sfb=document.getElementById('supFoodBtn');if(sfb)sfb.onclick=function(){
   document.getElementById('secSupFood').style.display='';buildFoodMonths();renderFood();
 };
 document.getElementById('supFoodClose').onclick=function(){document.getElementById('secSupFood').style.display='none'};
@@ -2285,7 +2352,7 @@ document.getElementById('foodCopyAll').onclick=function(){
 };
 
 /* ===== SNACK VERIFICATION (ทวนสอบขนม) ===== */
-document.getElementById('supVerifyBtn').onclick=function(){
+var svb=document.getElementById('supVerifyBtn');if(svb)svb.onclick=function(){
   document.getElementById('secSupVerify').style.display='';renderSnackVerify();
 };
 document.getElementById('supVerifyClose').onclick=function(){document.getElementById('secSupVerify').style.display='none'};
@@ -2687,9 +2754,10 @@ function renderDutyBody(){
       var dt=new Date(gYear,dutyMonth,d);
       var dow=dt.getDay(),isWE=(dow===0||dow===6);
       var ev=null;
-      if(hospitalEvents){
+      var evs=liveEvents||SEED_EVENTS;
+      if(evs){
         var key=gYear+'-'+pad(dutyMonth+1)+'-'+pad(d);
-        hospitalEvents.forEach(function(e){if(e.id===key)ev=e});
+        evs.forEach(function(e){if(e.id===key)ev=e});
       }
       var need=ev?1:0,signed=0,lack=Math.max(0,need-signed);
       h+='<tr style="'+(isWE?'background:var(--redBg)':'')+'"><td class="r-day"><div class="dow" style="font-size:11px">'+W[dow]+'</div></td>';
@@ -2706,9 +2774,10 @@ function renderDutyBody(){
       var dt=new Date(gYear,dutyMonth,d);
       var dow=dt.getDay(),isWE=(dow===0||dow===6);
       var ev=null;
-      if(hospitalEvents){
+      var evs2=liveEvents||SEED_EVENTS;
+      if(evs2){
         var key=gYear+'-'+pad(dutyMonth+1)+'-'+pad(d);
-        hospitalEvents.forEach(function(e){if(e.id===key)ev=e});
+        evs2.forEach(function(e){if(e.id===key)ev=e});
       }
       if(!ev)continue;
       h+='<tr style="'+(isWE?'background:var(--redBg)':'')+'"><td style="text-align:center;font-weight:700">'+d+' '+W[dow]+'</td>';
@@ -2837,7 +2906,7 @@ document.getElementById('outreachTabs').addEventListener('click',function(e){
 tickClock();setInterval(tickClock,1000);applyTheme();
 curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();
 setApiStatus('apiHosp','seed');setApiStatus('apiSup','seed');setApiStatus('apiOc','seed');
-initPlanYM();initDutyYM();
+initPlanYM();initDutyYM();initSupDate();
 refreshAll();renderPlan();renderPlaces();renderSupBill();renderDutyMonth();
 fetchHospital();fetchSupply();fetchOutreach();
 switchPage('home');
