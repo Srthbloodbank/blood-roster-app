@@ -488,6 +488,10 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 .otsheet .ot-page{width:1200px;zoom:var(--z,1);background:#fff;padding:20px 24px;box-sizing:border-box;margin-bottom:12px}
 .otzoom{margin:8px 0;width:100%}
 .otpaperon .otadd,.otpaperon #otreset,.otpaperon #otlink{display:none}
+.otimport{display:grid;gap:8px;margin-bottom:12px;padding:12px;border:2px dashed var(--line);border-radius:14px;text-align:center}
+.otimport .btn{position:relative;display:flex;justify-content:center;align-items:center;margin:0;cursor:pointer}
+.otimport input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.otimport .btn:focus-within{outline:3px solid var(--sun,#FFB020)}
 .otlink{display:inline-block;margin-top:4px;color:inherit;font-size:13px}
 .ot-page{page:ot;font-family:Sarabun,'TH Sarabun New',Anuphan,sans-serif;color:#000;break-after:page;font-size:12px}
 .ot-page:last-child{break-after:auto}
@@ -739,7 +743,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261230-2';
+const BUILD = '20261231-1';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -753,7 +757,7 @@ const BUILD = '20261230-2';
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();
 </script>
-<script src="config.js?v=20261230-2"></script>
+<script src="config.js?v=20261231-1"></script>
 <script>
 // เชื่อมหน้าเว็บกับ Apps Script (แทน google.script.run)
 (function () {
@@ -827,25 +831,61 @@ const BUILD = '20261230-2';
   const num = v => { const r = String(v == null ? '' : v).replace(/[^\d.]/g, ''); return r === '' ? '' : Number(r); };
   const T0 = '08.00 – 15.00 น.';
   const pay = () => get('pay', { doc: { rate: 500, time: T0, people: {} }, staff: { rate: '', time: T0, people: {} } });
+  // รายชื่อที่นำเข้าจากไฟล์ Excel (แท็บ ออกหน่วย + ตำแหน่ง) เก็บในเครื่องนี้เท่านั้น ไม่ได้ส่งขึ้นเว็บ
+const nameKey_ = n => String(n || '').replace(/[\s\u200b]+/g, ' ').trim()
+  .replace(/^(นางสาว|น\.ส\.|นส\.|นาง|นาย|ดร\.|นพ\.|พญ\.)\s*/, '').replace(/ /g, '');
+const firstKey_ = n => String(n || '').replace(/\u200b/g, '').trim()
+  .replace(/^(นางสาว|น\.ส\.|นส\.|นาง|นาย|ดร\.|นพ\.|พญ\.)\s*/, '').split(/\s+/)[0];
+// จับคู่ชื่อที่พิมพ์ต่างกันให้เป็นคนเดียวกัน: ตรงทั้งชื่อ → พิมพ์ผิด 1 ตัวอักษร → มีแต่ชื่อต้น/ชื่อต้นไม่ซ้ำใคร
+function near_(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1);
+}
+function makeFinder_(byKey, byFirst) {
+  const one = l => l.length === 1 ? l[0] : null;
+  return n => {
+    const k = nameKey_(n), f = firstKey_(n);
+    if (byKey[k]) return byKey[k];
+    const nr = k.length >= 8 ? one(Object.keys(byKey).filter(x => near_(x, k))) : null;
+    if (nr) return byKey[nr];
+    const same = one(byFirst[f] || []);
+    if (same) return same;
+    const pre = k === f && f.length >= 4 ? one(Object.keys(byFirst).filter(x => x.indexOf(f) === 0)) : null;
+    return pre ? one(byFirst[pre]) : null;
+  };
+}
+  const isName = n => (nameKey_(n).match(/[ก-๙A-Za-z]/g) || []).length >= 3;
+  function people_() {
+    const K = {}, F = {};
+    get('pos', []).forEach((r, i) => { const o = { name: r[0], pos: r[1], code: r[2] === 'ช' ? 'ช' : 'ช*', order: i }; K[nameKey_(o.name)] = o; (F[firstKey_(o.name)] = F[firstKey_(o.name)] || []).push(o); });
+    const find = makeFinder_(K, F);
+    return n => find(n) || { name: n.replace(/\s+/g, ' ').trim(), pos: '', code: 'ช*', order: 9999 };
+  }
   RO.apiSummary = async ym => {
-    const p = await readPlan(), t = today(), trips = p.rows.filter(r => r.date.indexOf(ym) === 0), dd = {};
+    const p = await readPlan(), t = today(), who = people_(), logs = get('logs', { rows: [] }).rows.filter(l => l[0].indexOf(ym) === 0 && isName(l[2])), dd = {}, pp = {}, at = {};
+    logs.forEach(l => { const n = who(l[2]).name; (pp[n] = pp[n] || new Set()).add(l[0]); (at[l[0] + '|' + l[1]] = at[l[0] + '|' + l[1]] || new Set()).add(n); });
+    const trips = p.rows.filter(r => r.date.indexOf(ym) === 0).map(r => Object.assign({}, r, { names: [...(at[r.date + '|' + r.unitNo] || [])] }));
     trips.filter(r => r.date <= t).forEach(r => r.doctors.forEach((d, i) => { (dd[d] = dd[d] || { name: d, star: r.stars[i], dates: [] }).dates.push(r.date); }));
-    const doctors = Object.values(dd).map(d => Object.assign(d, { n: d.dates.length })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'th'));
-    return { trips: trips, people: [], doctors: doctors, today: t, info: p.info, pay: pay() };
+    const by = (a, b) => b.n - a.n || a.name.localeCompare(b.name, 'th');
+    return { trips: trips, people: Object.keys(pp).map(n => ({ name: n, n: pp[n].size, dates: [...pp[n]].sort() })).sort(by),
+      doctors: Object.values(dd).map(d => Object.assign(d, { n: d.dates.length })).sort(by), today: t, info: p.info, pay: pay() };
   };
   RO.apiSetPay = async (c, kind, rate, time) => { const v = pay(); v[kind].rate = num(rate); v[kind].time = String(time || '').trim(); put('pay', v); return v; };
   RO.apiSetRates = async (c, kind, map) => { const v = pay(); Object.keys(map).forEach(n => { const r = num(map[n]); if (r === '') delete v[kind].people[n]; else v[kind].people[n] = r; }); put('pay', v); return v; };
   RO.apiOt = async ym => {
-    const P = {}, e = get('ot-' + ym, {});
-    const staff = [];
+    const P = {}, e = get('ot-' + ym, {}), who = people_();
+    const add = n => { const w = who(n); return P[w.name] = P[w.name] || { name: w.name, pos: w.pos, code: w.code, order: w.order, days: {}, edited: {} }; };
+    get('logs', { rows: [] }).rows.filter(l => l[0].indexOf(ym) === 0 && isName(l[2])).forEach(l => { const o = add(l[2]); o.days[Number(l[0].slice(8))] = o.code; });
     Object.keys(e).forEach(n => {
-      if (!P[n]) staff.push(P[n] = { name: n, pos: '', code: 'ช*', days: {}, edited: {} });
-      if (e[n].pos) P[n].pos = e[n].pos;
-      if (e[n].bank !== undefined) P[n].code = e[n].bank ? 'ช' : 'ช*';
-      Object.keys(P[n].days).forEach(d => { P[n].days[d] = P[n].code; });
-      Object.keys(e[n].days).forEach(d => { P[n].edited[d] = true; if (e[n].days[d]) P[n].days[d] = P[n].code; else delete P[n].days[d]; });
+      const o = add(n);
+      if (e[n].pos) o.pos = e[n].pos;
+      if (e[n].bank !== undefined) o.code = e[n].bank ? 'ช' : 'ช*';
+      Object.keys(o.days).forEach(d => { o.days[d] = o.code; });
+      Object.keys(e[n].days).forEach(d => { o.edited[d] = true; if (e[n].days[d]) o.days[d] = o.code; else delete o.days[d]; });
     });
-    return { ym: ym, people: staff.concat(Object.values(P).filter(x => staff.indexOf(x) === -1)), unknown: [], staff: [], sheetUrl: '' };
+    return { ym: ym, people: Object.values(P).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'th')), staff: get('pos', []).map(r => r[0]), sheetUrl: '' };
   };
   RO.apiOtSet = async (c, ym, name, day, val) => {
     const e = get('ot-' + ym, {}), i = name.indexOf(','), n = (i < 0 ? name : name.slice(0, i)).trim(), pos = i < 0 ? '' : name.slice(i + 1).trim();
@@ -857,6 +897,43 @@ const BUILD = '20261230-2';
   };
   RO.apiOtPos = async (c, ym, name, pos, bank) => { const e = get('ot-' + ym, {}), o = e[name] = e[name] || { pos: '', days: {} }; o.pos = pos; o.bank = !!bank; put('ot-' + ym, e); return RO.apiOt(ym); };
   RO.apiOtReset = async (c, ym) => { put('ot-' + ym, {}); return RO.apiOt(ym); };
+  /* ---------- นำเข้าไฟล์ Excel ---------- */
+  const lib = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const c = document.createElement('script'); c.src = 'xlsx.mini.min.js'; c.onload = ok; c.onerror = () => no(new Error('โหลดตัวอ่าน Excel ไม่ได้ ตรวจอินเทอร์เน็ต')); document.head.append(c); });
+  const iso = v => {
+    if (v instanceof Date) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(v || '').trim());
+    return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : '';
+  };
+  async function importFile(file) {
+    await lib();
+    const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
+    const sheet = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' }) : null;
+    const log = sheet('ออกหน่วย'), pos = sheet('ตำแหน่ง');
+    if (!log) throw new Error('ไม่พบแท็บ "ออกหน่วย" ในไฟล์นี้');
+    const head = log[0].map(x => String(x).trim()), col = n => head.indexOf(n), D = col('วันที่'), U = col('เลขหน่วย'), N = col('ชื่อ');
+    if (D < 0 || U < 0 || N < 0) throw new Error('แท็บ "ออกหน่วย" ต้องมีหัวตาราง วันที่ เลขหน่วย ชื่อ');
+    const rows = log.slice(1).map(r => [iso(r[D]), no(String(r[U]).trim()), String(r[N]).trim()]).filter(r => r[0] && r[2]);
+    if (!rows.length) throw new Error('แท็บ "ออกหน่วย" ไม่มีรายชื่อ');
+    put('logs', { rows: rows, at: Date.now() });
+    if (pos) put('pos', pos.slice(1).filter(r => String(r[0]).trim()).map(r => [String(r[0]).trim(), String(r[1]).trim(), String(r[2]).trim()]));
+    return rows.length;
+  }
+  function importUi() {
+    const box = document.createElement('div'); box.className = 'otimport noprint';
+    const draw = () => {
+      const l = get('logs', null);
+      box.querySelector('b').textContent = l ? 'นำเข้าแล้ว ' + l.rows.length + ' รายการ · ' + new Date(l.at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'ยังไม่มีรายชื่อ เลือกไฟล์ Excel เพื่อเติมตารางนี้';
+      box.querySelector('label span').textContent = l ? 'นำเข้าไฟล์ใหม่' : 'นำเข้าไฟล์ Excel';
+    };
+    box.innerHTML = '<b></b><label class="btn"><input type="file" id="otfile" accept=".xlsx,.xls"><span></span></label>';
+    document.querySelector('#otbody').before(box); draw();
+    box.querySelector('input').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const n = await importFile(f); draw(); S.ot = null; S.sumYm = ''; await loadSummary(); toast('นำเข้าแล้ว ' + n + ' รายการ'); }
+      catch (err) { toast(err.message || 'อ่านไฟล์ไม่ได้', true); }
+      e.target.value = '';
+    });
+  }
   const local = (fn, a) => RO[fn] ? RO[fn](...a) : Promise.reject(new Error('ส่วนนี้ยังใช้ไม่ได้ รอเชื่อม Apps Script'));
 
   const runner = (ok, no) => new Proxy({}, { get: (_, k) => {
@@ -867,16 +944,20 @@ const BUILD = '20261230-2';
   window.google = { script: { run: runner() } };
   document.addEventListener('DOMContentLoaded', () => {
     if (API_URL) return;
-    const n = document.createElement('div');
-    n.className = 'card noprint'; n.style.marginBottom = '14px'; n.setAttribute('role', 'status');
-    n.innerHTML = '<b>ตอนนี้ดูแผนออกหน่วยได้อย่างเดียว</b><br><span class="muted">เปิดและพิมพ์เอกสารในหน้าสรุปได้ · ลงชื่อและจัดเวรได้หลังเชื่อม Apps Script</span>';
+    // บอกเฉพาะหน้าที่ต้องบันทึก
+    ['#pg-home', '#pg-roster'].forEach(q => {
+      const n = document.createElement('div');
+      n.className = 'card noprint'; n.style.marginBottom = '14px'; n.setAttribute('role', 'status');
+      n.innerHTML = '<b>หน้านี้ยังบันทึกไม่ได้</b><br><span class="muted">ให้ลงชื่อที่แอปเดิมไปก่อน</span>';
+      document.querySelector(q).prepend(n);
+    });
+    importUi();
     document.querySelector('#otadd').placeholder = 'ชื่อ-สกุล, ตำแหน่ง';
     document.querySelector('#otlink').classList.add('hidden');
     const h = document.createElement('p');
     h.className = 'muted noprint'; h.style.fontSize = '13px';
-    h.textContent = 'ชื่อที่เพิ่มและช่องที่แก้ เก็บไว้ในเครื่องนี้เท่านั้น เครื่องอื่นจะไม่เห็น';
-    document.querySelector('.otadd').after(h);
-    document.querySelector('main').prepend(n);
+    h.textContent = 'ข้อมูลที่นำเข้าและที่แก้ เก็บไว้ในเครื่องนี้เท่านั้น เครื่องอื่นต้องนำเข้าเอง';
+    document.querySelector('.otimport').append(h);
   });
 })();
 </script>
@@ -1457,7 +1538,7 @@ function renderOt() {
   const warn = `<p class="otwarn">ลงชื่อออกหน่วย เดือน${monthLabel()} <b>${o.people.length}</b> คน · รวม <b>${shifts}</b> เวร</p>`;
   const seg = `<div class="seg noprint"><button data-otview="paper" aria-pressed="${otOpt.view === 'paper'}">แบบกระดาษ</button><button data-otview="edit" aria-pressed="${otOpt.view === 'edit'}">แก้ไข / ระบุตำแหน่ง</button></div>`;
   $('#sec-ot').classList.toggle('otpaperon', otOpt.view === 'paper');
-  if (otOpt.view === 'paper' && o.people.length) {
+  if (otOpt.view === 'paper') {
     $('#otbody').innerHTML = warn + seg + `<div class="otsheet${otOpt.fit ? ' fit' : ''}" tabindex="0" aria-label="ตัวอย่างเอกสาร">${otReport()}</div><button class="rtool otzoom noprint" data-otzoom="1">${otOpt.fit ? 'ขยายให้อ่านชัด' : 'ย่อให้เห็นทั้งใบ'}</button>`;
     otFit();
   } else
@@ -1516,12 +1597,13 @@ function otReport() {
   const dt = od.date ? od.date.split('-').map(Number) : null;
   const sign = (who, end) => `<div>ลงชื่อ${who}................................................${end}<br>(................................................)<br>ตำแหน่ง................................................</div>`;
   const blank = `<tr><td></td><td class="l">หมายเหตุ</td><td></td>${info.days.map(d => `<td${off(d)}></td>`).join('')}<td></td><td></td></tr>`;
+  const empty = o.people.length ? '' : Array.from({ length: 15 }, () => blank.replace('หมายเหตุ', '&nbsp;')).join('');
   return `<style>@page ot{size:${otOpt.paper} landscape;margin:8mm}</style>` + pages.map((rows, pi) => `<div class="ot-page">
     <div class="ot-no">${pi ? 'น.' + (pi + 1) : ''}</div>
     <div class="ot-head">${OT_TITLES[otOpt.title]}<br>แนบท้ายคำสั่งโรงพยาบาลสุราษฎร์ธานี เลขที่ ${dots(od.no, 12)} ลงวันที่${dots(dt && dt[2], 12)}เดือน${dots(dt && MONTHS[dt[1] - 1], 20)}พ.ศ.${dots(dt && dt[0] + 543, 14)}<br>ประจำเดือน ${MONTHS[info.m - 1]} ${info.y + 543}</div>
     <table class="ot-t">${cols(widths)}<thead><tr><th rowspan="2">ลำดับ</th><th rowspan="2">ชื่อ-สกุล</th><th>วันที่</th>${info.days.map(d => `<th${off(d)}>${d.d}</th>`).join('')}<th rowspan="2">OT</th><th rowspan="2">หมายเหตุ</th></tr>
     <tr><th>ตำแหน่ง</th>${info.days.map(d => `<th${off(d)}>${d.dow}</th>`).join('')}</tr></thead><tbody>` +
-    rows.map((p, i) => `<tr><td>${pi * PER + i + 1}</td><td class="l">${esc(p.name)}</td><td class="l p">${esc(p.pos)}</td>${info.days.map(d => `<td${off(d)}>${esc(p.days[d.d] || '')}</td>`).join('')}<td>${Object.keys(p.days).length}</td><td></td></tr>`).join('') + blank +
+    rows.map((p, i) => `<tr><td>${pi * PER + i + 1}</td><td class="l">${esc(p.name)}</td><td class="l p">${esc(p.pos)}</td>${info.days.map(d => `<td${off(d)}>${esc(p.days[d.d] || '')}</td>`).join('')}<td>${Object.keys(p.days).length}</td><td></td></tr>`).join('') + empty + blank +
     `</tbody></table>
     <div class="ot-legend"><span>ช = 08.00-16.00 น.</span><span>ช* 08.00 น. -15.00 น.</span></div>
     <div class="ot-unit">เจ้าหน้าที่ธนาคารเลือด ช</div>
