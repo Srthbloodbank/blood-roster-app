@@ -240,11 +240,6 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .sum-tbl tr:last-child td{border-bottom:0}
 .sum-tbl .nm{font-weight:600}.sum-tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-family:"Fredoka",sans-serif;font-weight:600}
 .sum-tbl .total td{font-weight:700;border-top:2px solid var(--line)}
-/* ===== SHIRT STATS ===== */
-.shirt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.shirt-item{text-align:center;padding:14px 6px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--cardBr)}
-.shirt-item .ic{font-size:22px}.shirt-item .v{font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700}.shirt-item .l{font-size:10px;color:var(--mute);margin-top:1px}
-.shirt-item.pink .v{color:var(--pink)}.shirt-item.teal .v{color:var(--teal)}.shirt-item.amber .v{color:var(--amber)}
 /* ===== DOC LINKS ===== */
 .doc-links{display:flex;flex-direction:column;gap:6px}
 .doc-link{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border:1px solid var(--cardBr);border-radius:var(--r1);text-decoration:none;color:var(--ink);transition:all .2s}
@@ -459,12 +454,6 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
  </div>
 </div>
 
-<!-- SHIRT STATS -->
-<div class="sec" id="secShirt">
- <div class="sec-hd"><div class="ic">👕</div><h3>สถิติเสื้อผู้บริจาค</h3><a class="more" href="shirt/" target="_blank">เปิดแอป</a></div>
- <div id="shirtBody"></div>
-</div>
-
 <!-- DOCUMENT LINKS -->
 <div class="sec" id="secDocs">
  <div class="sec-hd"><div class="ic">📄</div><h3>เอกสาร / บันทึกข้อความ</h3></div>
@@ -476,10 +465,6 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
   <a class="doc-link" href="outreach/" target="_blank">
    <div class="doc-ic" style="background:var(--blueBg)">📋</div>
    <div><div class="doc-nm">สรุปรายงานออกหน่วย</div><div class="doc-desc">พิมพ์สรุปเวรแพทย์ เจ้าหน้าที่ OT และรายงานประจำเดือน</div></div>
-  </a>
-  <a class="doc-link" href="shirt/admin.html" target="_blank">
-   <div class="doc-ic" style="background:var(--amberBg)">👕</div>
-   <div><div class="doc-nm">จัดการเสื้อผู้บริจาค</div><div class="doc-desc">ระบบหลังบ้าน — ค้นหา สแกน QR ยืนยันรับเสื้อ</div></div>
   </a>
  </div>
 </div>
@@ -499,10 +484,6 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
   <a class="app-link" href="outreach/" target="_blank">
    <div class="app-ic" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff">🚐</div>
    <div><div class="app-nm">ออกหน่วยเคลื่อนที่</div><div class="app-desc">บันทึกข้อมูลออกหน่วย</div></div>
-  </a>
-  <a class="app-link" href="shirt/" target="_blank">
-   <div class="app-ic" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff">👕</div>
-   <div><div class="app-nm">ลงทะเบียนรับเสื้อ</div><div class="app-desc">ผู้บริจาค 3 ครั้ง</div></div>
   </a>
  </div>
 </div>
@@ -553,7 +534,6 @@ var STAFF=["กิ่ง","จิ๋ว","แป๋ว","นุช","ปุ๊�
 
 var SUPPLY_API='https://script.google.com/macros/s/AKfycbxXzn1pFVTcPKeH2NhZvCEh_BfrIff8nTpUBUymCMyfwUNg0yHyWH4kvy5-sehWX7Ov5w/exec';
 var HOSPITAL_API='https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec';
-var SUBMARINE_API='https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec';
 var OUTREACH_API='https://script.google.com/macros/s/AKfycbzhxZUkb31DrIgsfV1qI0oBUpCvYfu8s-phYwDN7083mPza0DQYk7WBn1zzDxMNiR2y/exec';
 var DOC_RATE=500,STAFF_RATE=300;
 
@@ -678,9 +658,8 @@ var SEED_COORDS=[
 /* ===== STATE ===== */
 var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null,liveReserve='D23',liveNote='หากมีการเปลี่ยนแปลงกรุณาแจ้ง งานธนาคารเลือด โทร 7301 , 7302';
 var supplyData=[],roomData={},curShift='morning',showAllSched=false;
-var apiHospOk=null,apiSubOk=null,apiSupOk=null,apiOcOk=null;
+var apiHospOk=null,apiSupOk=null,apiOcOk=null;
 var ocCheckins={},ocPicked=[],ocStaff=[];
-var shirtStats={total:401,received:0,remaining:401};
 
 /* ===== UTILS ===== */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -951,28 +930,6 @@ function fetchHospital(){
   setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('hospJsonp');if(el)el.remove();if(apiHospOk===null){apiHospOk=false;setApiStatus('apiHosp',false)}}},12000);
 }
 
-/* ===== SUBMARINE API ===== */
-function fetchSubmarine(){
-  var cb='_subCb'+Date.now();
-  window[cb]=function(d){
-    delete window[cb];var s=document.getElementById('subJsonp');if(s)s.remove();
-    if(d&&typeof d==='object'){
-      apiSubOk=true;
-      try{localStorage.setItem('bbSubLive',JSON.stringify(d))}catch(e){}
-      if(d.checkins){
-        var tdy=todayISO();
-        SHIFTS.forEach(function(sh){
-          var key=tdy+'_'+sh.id;
-          if(d.checkins[sh.id]&&!roomData[key]){roomData[key]=d.checkins[sh.id];saveRoom()}
-        });
-      }
-      updateStats();renderRoom();
-    }
-  };
-  var s=document.createElement('script');s.id='subJsonp';s.src=SUBMARINE_API+'?callback='+cb;
-  s.onerror=function(){delete window[cb];s.remove();apiSubOk=false};
-  document.head.appendChild(s);
-}
 
 /* ===== SUPPLY API ===== */
 function fetchSupply(){
@@ -1112,9 +1069,6 @@ function fetchOutreach(){
   setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('ocJsonp');if(el)el.remove();if(apiOcOk===null){apiOcOk=false;setApiStatus('apiOc',apiHospOk||false)}}},12000);
 }
 
-/* ===== SHIRT DATA ===== */
-function loadShirt(){try{var r=localStorage.getItem('bbShirtStats');if(r){var d=JSON.parse(r);if(d&&d.total)shirtStats=d}}catch(e){}}
-function saveShirt(){try{localStorage.setItem('bbShirtStats',JSON.stringify(shirtStats))}catch(e){}}
 
 /* ===== FORECAST ===== */
 function renderForecast(){
@@ -1130,17 +1084,6 @@ function renderForecast(){
   document.getElementById('forecastBody').innerHTML=h;
 }
 
-/* ===== SHIRT STATS ===== */
-function renderShirt(){
-  var s=shirtStats;
-  var h='<div class="shirt-grid">';
-  h+='<div class="shirt-item pink"><div class="ic">📝</div><div class="v">'+(s.total!=null?s.total:'—')+'</div><div class="l">ลงทะเบียน</div></div>';
-  h+='<div class="shirt-item teal"><div class="ic">✅</div><div class="v">'+(s.received!=null?s.received:'—')+'</div><div class="l">รับเสื้อแล้ว</div></div>';
-  h+='<div class="shirt-item amber"><div class="ic">👕</div><div class="v">'+(s.remaining!=null?s.remaining:'—')+'</div><div class="l">รอรับ</div></div>';
-  h+='</div>';
-  if(!s.total)h+='<div style="font-size:11px;color:var(--mute);margin-top:6px;text-align:center">กดเปิดแอปเพื่อดูข้อมูลจริง</div>';
-  document.getElementById('shirtBody').innerHTML=h;
-}
 
 /* ===== COORDINATOR DIRECTORY ===== */
 function renderCoord(){
@@ -1223,7 +1166,7 @@ function renderMonthTable(){
 /* ===== REFRESH ALL ===== */
 function refreshAll(){
   renderHero();renderSched();renderOutreach();renderRoom();renderSupply();renderDir();updateStats();
-  renderForecast();renderShirt();renderCoord();
+  renderForecast();renderCoord();
 }
 
 /* ===== PANEL ===== */
@@ -1296,12 +1239,12 @@ document.getElementById('btnMonthTbl').onclick=function(){openPanel('monthTbl')}
 document.getElementById('refreshBtn').onclick=function(){
   toast('กำลังรีเฟรชข้อมูล...');
   setApiStatus('apiHosp',null);setApiStatus('apiSup',null);setApiStatus('apiOc',null);
-  fetchHospital();fetchSubmarine();fetchSupply();fetchOutreach();
+  fetchHospital();fetchSupply();fetchOutreach();
 };
 
 /* ===== INIT ===== */
 tickClock();setInterval(tickClock,1000);applyTheme();
-curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();loadShirt();fetchSubmarine();fetchSupply();fetchOutreach();
+curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();fetchSupply();fetchOutreach();
 refreshAll();
 
 try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom();Object.keys(ocCheckins).forEach(function(k){if(k<ck)delete ocCheckins[k]});saveOcLocal()}catch(e){}
