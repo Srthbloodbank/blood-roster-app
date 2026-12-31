@@ -207,6 +207,27 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .ci-form select{flex:1;min-width:0}
 .emsg{text-align:center;padding:16px 0;color:var(--mute);font-size:12px}
 
+/* ===== OUTREACH CHECK-IN ===== */
+.oc-ev{background:var(--card2);border:1px solid var(--cardBr);border-radius:var(--r1);padding:12px;margin-bottom:10px;position:relative}
+.oc-ev .place{font-weight:700;font-size:15px;line-height:1.3}
+.oc-ev .meta{font-size:12px;color:var(--mute);margin-top:3px}
+.oc-ev .doc{font-size:12px;margin-top:4px;display:flex;align-items:center;gap:4px}
+.oc-ev .doc b{color:var(--red)}
+.oc-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.oc-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--tealBg);color:var(--teal)}
+.oc-picked{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.oc-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--blueBg);color:var(--blue)}
+.oc-chip .rm{background:none;border:none;color:inherit;font-size:15px;padding:0 0 0 4px;cursor:pointer;line-height:1;opacity:.6}
+.oc-chip .rm:hover{opacity:1}
+.oc-form{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.oc-form input{flex:1;min-width:0}
+.oc-sugg{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:4px;overflow:hidden;box-shadow:var(--sh2)}
+.oc-sugg button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
+.oc-sugg button:last-child{border-bottom:0}
+.oc-sugg button:hover{background:var(--blueBg)}
+.oc-sugg button.add{color:var(--blue);font-weight:600}
+.oc-noev{text-align:center;padding:16px 0;color:var(--mute);font-size:13px}
+
 /* ===== SUPPLY GRID ===== */
 .sup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .sup-item{text-align:center;padding:12px 6px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--cardBr)}
@@ -365,6 +386,18 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
  <div class="api-status" id="apiHosp"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
 </div>
 
+<!-- OUTREACH CHECK-IN -->
+<div class="sec" id="secOutreach">
+ <div class="sec-hd">
+  <div class="ic">🚐</div>
+  <h3>ลงชื่อออกหน่วย</h3>
+  <span class="cnt" id="ocCnt">0 คน</span>
+  <a class="more" href="outreach/" target="_blank">เปิดแอป</a>
+ </div>
+ <div id="outreachBody"></div>
+ <div class="api-status" id="apiOc"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
+</div>
+
 <!-- ROOM DUTY -->
 <div class="sec" id="secRoom">
  <div class="sec-hd">
@@ -449,6 +482,7 @@ var STAFF=["กิ่ง","จิ๋ว","แป๋ว","นุช","ปุ๊�
 var SUPPLY_API='https://script.google.com/macros/s/AKfycbxXzn1pFVTcPKeH2NhZvCEh_BfrIff8nTpUBUymCMyfwUNg0yHyWH4kvy5-sehWX7Ov5w/exec';
 var HOSPITAL_API='https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec';
 var SUBMARINE_API='https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec';
+var OUTREACH_API='https://script.google.com/macros/s/AKfycbzhxZUkb31DrIgsfV1qI0oBUpCvYfu8s-phYwDN7083mPza0DQYk7WBn1zzDxMNiR2y/exec';
 
 /* ===== SEED DATA (fallback) ===== */
 var SEED_EVENTS=[
@@ -484,7 +518,8 @@ var SEED_PLACES={1:"ค่ายวิภาวดีรังสิต",2:"ธ�
 /* ===== STATE ===== */
 var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null,liveReserve='',liveNote='';
 var supplyData=[],roomData={},curShift='morning',showAllSched=false;
-var apiHospOk=null,apiSubOk=null,apiSupOk=null;
+var apiHospOk=null,apiSubOk=null,apiSupOk=null,apiOcOk=null;
+var ocCheckins={},ocPicked=[],ocStaff=[];
 
 /* ===== UTILS ===== */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -794,9 +829,129 @@ function fetchSupply(){
   setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('supplyJsonp');if(el)el.remove();if(apiSupOk===null){apiSupOk=false;setApiStatus('apiSup',false)}}},12000);
 }
 
+/* ===== OUTREACH CHECK-IN ===== */
+function loadOutreach(){try{var r=localStorage.getItem('bbOutreach');if(r)ocCheckins=JSON.parse(r)}catch(e){ocCheckins={}}if(!ocCheckins||typeof ocCheckins!=='object')ocCheckins={}}
+function saveOcLocal(){try{localStorage.setItem('bbOutreach',JSON.stringify(ocCheckins))}catch(e){}}
+function getOcNames(date,unitNo){return ocCheckins[date+'_'+unitNo]||[]}
+function todayOutreachEvts(){
+  var events=liveEvents||SEED_EVENTS,tdy=todayISO();
+  return events.filter(function(e){return e.date===tdy&&e.n>0});
+}
+function renderOutreach(){
+  var el=document.getElementById('outreachBody');
+  var todayEvts=todayOutreachEvts();
+  if(!todayEvts.length){
+    var events=liveEvents||SEED_EVENTS,tdy=todayISO();
+    var nextEv=events.filter(function(e){return e.date>tdy&&e.n>0}).sort(function(a,b){return a.date<b.date?-1:1})[0];
+    if(nextEv){
+      var nd=new Date(nextEv.date.replace(/-/g,'/'));
+      el.innerHTML='<div class="oc-noev">วันนี้ไม่มีออกหน่วย<br><span style="font-size:12px;color:var(--mute2)">ออกหน่วยถัดไป: '+esc(placeName(nextEv.n))+' ('+nd.getDate()+' '+M[nd.getMonth()]+')</span></div>';
+    } else {
+      el.innerHTML='<div class="oc-noev">ไม่มีรายการออกหน่วยในช่วงนี้</div>';
+    }
+    document.getElementById('ocCnt').textContent='0 คน';
+    setApiStatus('apiOc',apiOcOk===null?null:(apiOcOk||apiHospOk));
+    return;
+  }
+  var h='';
+  todayEvts.forEach(function(ev){
+    var names=getOcNames(ev.date,''+ev.n);
+    var docStr=ev.codes.map(docName).join(', ');
+    h+='<div class="oc-ev" data-date="'+esc(ev.date)+'" data-unit="'+ev.n+'">';
+    h+='<div class="place">'+esc(placeName(ev.n))+'</div>';
+    h+='<div class="meta">หน่วย '+ev.n+' · '+esc(ev.time);
+    if(ev.type)h+=' · '+esc(ev.type);
+    if(ev.vans)h+=' · รถ '+esc(ev.vans)+' คัน';
+    h+='</div>';
+    h+='<div class="doc"><b>'+esc(ev.codes.join(', '))+'</b> '+esc(docStr)+'</div>';
+    h+='</div>';
+    if(names.length){
+      h+='<div class="oc-tags" data-unit="'+ev.n+'">';
+      names.forEach(function(n){h+='<span class="oc-tag">'+esc(n)+'</span>'});
+      h+='</div>';
+    }
+  });
+  var totalNames=0;todayEvts.forEach(function(ev){totalNames+=getOcNames(ev.date,''+ev.n).length});
+  document.getElementById('ocCnt').textContent=totalNames+' คน';
+  h+='<div class="oc-picked" id="ocPicks">';
+  ocPicked.forEach(function(n,i){h+='<span class="oc-chip">'+esc(n)+'<button class="rm" data-oci="'+i+'">×</button></span>'});
+  h+='</div>';
+  h+='<div class="oc-form"><input type="text" id="ocQ" placeholder="พิมพ์ชื่อผู้ออกหน่วย..." autocomplete="off" list="ocStaffList"><button class="btn ok sm" id="ocAdd">เพิ่ม</button></div>';
+  h+='<datalist id="ocStaffList">';
+  var allStaff=(ocStaff.length?ocStaff:STAFF);
+  allStaff.forEach(function(n){h+='<option value="'+esc(n)+'">'});
+  h+='</datalist>';
+  h+='<div id="ocSugg" style="display:none" class="oc-sugg"></div>';
+  var ev0=todayEvts[0];
+  h+='<button class="btn ok" id="ocSave" style="width:100%;margin-top:8px"'+(ocPicked.length?'':' disabled')+'>ลงชื่อออกหน่วย'+(ocPicked.length?' ('+ocPicked.length+' คน)':'')+'</button>';
+  el.innerHTML=h;
+  bindOutreach();
+  setApiStatus('apiOc',apiOcOk===null?null:(apiOcOk||apiHospOk));
+}
+function bindOutreach(){
+  var addBtn=document.getElementById('ocAdd');
+  var inp=document.getElementById('ocQ');
+  var saveBtn=document.getElementById('ocSave');
+  if(!addBtn)return;
+  function addName(){
+    var n=inp.value.trim();if(!n)return;
+    var todayEvts=todayOutreachEvts();
+    var already=false;
+    todayEvts.forEach(function(ev){var list=getOcNames(ev.date,''+ev.n);if(list.indexOf(n)>=0)already=true});
+    if(already){toast(n+' ลงชื่อไว้แล้ว');return}
+    if(ocPicked.indexOf(n)>=0){toast(n+' เพิ่มอยู่ในรายการแล้ว');return}
+    ocPicked.push(n);inp.value='';renderOutreach();
+  }
+  addBtn.onclick=addName;
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();addName()}};
+  document.getElementById('ocPicks').onclick=function(e){
+    var b=e.target.closest('[data-oci]');if(!b)return;
+    var i=parseInt(b.dataset.oci);ocPicked.splice(i,1);renderOutreach();
+  };
+  if(saveBtn)saveBtn.onclick=function(){
+    if(!ocPicked.length)return;
+    var todayEvts=todayOutreachEvts();if(!todayEvts.length)return;
+    var ev=todayEvts[0],date=ev.date,unit=''+ev.n;
+    var key=date+'_'+unit;
+    if(!ocCheckins[key])ocCheckins[key]=[];
+    var added=0,skipped=0;
+    ocPicked.forEach(function(n){
+      if(ocCheckins[key].indexOf(n)<0){ocCheckins[key].push(n);added++}else{skipped++}
+    });
+    saveOcLocal();
+    fetch(OUTREACH_API,{method:'POST',body:JSON.stringify({fn:'apiSave',args:[date,unit,ocPicked]}),headers:{'Content-Type':'text/plain'},mode:'no-cors'}).catch(function(){});
+    var msg='ลงชื่อออกหน่วยแล้ว '+added+' คน';
+    if(skipped)msg+=' (ข้าม '+skipped+' ที่ลงไว้แล้ว)';
+    toast(msg);
+    ocPicked=[];renderOutreach();updateStats();
+  };
+}
+function fetchOutreach(){
+  var cb='_ocCb'+Date.now();
+  window[cb]=function(d){
+    delete window[cb];var s=document.getElementById('ocJsonp');if(s)s.remove();
+    if(d&&d.plan&&Array.isArray(d.plan)){
+      apiOcOk=true;
+      if(d.staff&&Array.isArray(d.staff))ocStaff=d.staff;
+      d.plan.forEach(function(r){
+        if(r.names&&r.names.length&&r.date){
+          var key=r.date+'_'+(r.unitNo||'0');
+          ocCheckins[key]=r.names;
+        }
+      });
+      saveOcLocal();
+      setApiStatus('apiOc',true);renderOutreach();
+    }
+  };
+  var s=document.createElement('script');s.id='ocJsonp';s.src=OUTREACH_API+'?callback='+cb;
+  s.onerror=function(){delete window[cb];s.remove();apiOcOk=false;setApiStatus('apiOc',apiHospOk||false)};
+  document.head.appendChild(s);
+  setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('ocJsonp');if(el)el.remove();if(apiOcOk===null){apiOcOk=false;setApiStatus('apiOc',apiHospOk||false)}}},12000);
+}
+
 /* ===== REFRESH ALL ===== */
 function refreshAll(){
-  renderHero();renderSched();renderRoom();renderSupply();renderDir();updateStats();
+  renderHero();renderSched();renderOutreach();renderRoom();renderSupply();renderDir();updateStats();
 }
 
 /* ===== PANEL ===== */
@@ -850,16 +1005,16 @@ var _tt;function toast(msg){var el=document.getElementById('toast');el.textConte
 /* ===== REFRESH BUTTON ===== */
 document.getElementById('refreshBtn').onclick=function(){
   toast('กำลังรีเฟรชข้อมูล...');
-  setApiStatus('apiHosp',null);setApiStatus('apiSup',null);
-  fetchHospital();fetchSubmarine();fetchSupply();
+  setApiStatus('apiHosp',null);setApiStatus('apiSup',null);setApiStatus('apiOc',null);
+  fetchHospital();fetchSubmarine();fetchSupply();fetchOutreach();
 };
 
 /* ===== INIT ===== */
 tickClock();setInterval(tickClock,1000);applyTheme();
-curShift=detectShift();loadRoom();loadSupply();loadHospital();fetchSubmarine();fetchSupply();
+curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();fetchSubmarine();fetchSupply();fetchOutreach();
 refreshAll();
 
-try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom()}catch(e){}
+try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom();Object.keys(ocCheckins).forEach(function(k){if(k<ck)delete ocCheckins[k]});saveOcLocal()}catch(e){}
 
 })();
 </script>
