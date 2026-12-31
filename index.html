@@ -371,6 +371,33 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .adm-sub{font-size:11px;color:var(--mute);margin:-4px 0 8px 2px}
 .adm-add{margin-top:8px}
 
+/* ===== SUPPLY HISTORY ===== */
+.sup-rec{display:flex;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.sup-date{flex:none;text-align:center;min-width:52px;padding-right:10px;border-right:1px solid var(--line)}
+.sup-date b{font-size:20px;display:block;line-height:1;color:var(--red)}
+.sup-date span{font-size:11px;color:var(--mute)}
+.sup-body{flex:1;min-width:0}
+.sup-place{font-weight:600;font-size:15px}
+.sup-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sup-chip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card2);font-weight:600}
+.sup-chip.snack{background:#FFF1D1;color:#8A5300}
+.sup-chip.water{background:#DBEAFE;color:#1E4FA8}
+.sup-chip.rice{background:#D1FAE5;color:#065F46}
+.sup-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sup-acts button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--mute)}
+.sup-acts button:hover{color:var(--fg);border-color:var(--mute)}
+.sup-bill{padding:10px 14px;border-radius:12px;background:var(--card2);display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.sup-bill b{color:var(--red);font-size:16px}
+
+/* ===== OC SUMMARY ===== */
+.oc-sum-card{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin-bottom:8px}
+.oc-sum-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.oc-sum-head b{font-size:14px}
+.oc-sum-cnt{font-size:12px;padding:2px 8px;border-radius:999px}
+.oc-sum-cnt.ok{background:#D1FAE5;color:#065F46}
+.oc-sum-cnt.lack{background:#FEE2E2;color:#991B1B}
+.oc-sum-names{font-size:13px;color:var(--mute)}
+
 /* ===== MODAL ===== */
 .modal-ov{position:fixed;inset:0;background:rgba(0,20,50,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
 .modal-box{background:var(--card);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;box-shadow:0 -4px 30px rgba(0,0,0,.2)}
@@ -507,6 +534,11 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
   <a class="more" href="outreach/" target="_blank">เปิดแอป</a>
  </div>
  <div id="outreachBody"></div>
+ <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+  <button class="btn sm" id="ocSendLink" style="background:var(--tealBg);color:var(--teal)">📤 ส่งลิงก์ลงชื่อเดือนนี้</button>
+  <button class="btn sm" id="ocSummary">📊 สรุปคนลงชื่อ</button>
+ </div>
+ <div id="ocSumBody" style="display:none;margin-top:10px"></div>
  <div class="api-status" id="apiOc"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
 </div>
 
@@ -526,8 +558,25 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
   <h3>เบิกของ Supply</h3>
   <button class="more" id="supplyMore">เพิ่มรายการ</button>
  </div>
+ <div id="supBill" style="margin-bottom:10px"></div>
  <div id="supplyBody"></div>
+ <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+  <button class="btn sm" id="supHistBtn">📋 ประวัติทั้งหมด</button>
+ </div>
  <div class="api-status" id="apiSup"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
+</div>
+
+<!-- SUPPLY HISTORY -->
+<div class="sec" id="secSupHist" style="display:none">
+ <div class="sec-hd">
+  <div class="ic">📋</div>
+  <h3>ประวัติเบิกของ</h3>
+  <button class="more" id="supHistClose">ปิด</button>
+ </div>
+ <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+  <select id="supHistMonth" style="flex:1;min-height:36px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;background:var(--card);color:var(--fg)"></select>
+ </div>
+ <div id="supHistBody"></div>
 </div>
 
 <!-- FORECAST & SUMMARY -->
@@ -1073,6 +1122,7 @@ function renderSupply(){
   if(recs.length){var last=recs[recs.length-1];h+='<div class="sup-recent">ล่าสุด: <b>'+esc(last.place||last.date)+'</b> — ขนม '+(last.snack||0)+', น้ำ '+(last.water||0)+', ข้าว '+(last.rice||0)+'</div>'}
   else h+='<div class="sup-recent">'+M[now.getMonth()]+' '+(now.getFullYear()+543)+' — ยังไม่มีรายการ</div>';
   document.getElementById('supplyBody').innerHTML=h;
+  if(typeof renderSupBill==='function')renderSupBill();
 }
 document.getElementById('supplyMore').onclick=function(){openPanel('market')};
 
@@ -1582,6 +1632,148 @@ function renderPlaces(){
 }
 document.getElementById('placeQ').addEventListener('input',renderPlaces);
 
+/* ===== SUPPLY HISTORY ===== */
+var supHistOpen=false;
+document.getElementById('supHistBtn').onclick=function(){
+  supHistOpen=!supHistOpen;
+  document.getElementById('secSupHist').style.display=supHistOpen?'':'none';
+  if(supHistOpen){buildSupHistMonths();renderSupHist()}
+};
+document.getElementById('supHistClose').onclick=function(){
+  supHistOpen=false;document.getElementById('secSupHist').style.display='none';
+};
+function buildSupHistMonths(){
+  var sel=document.getElementById('supHistMonth'),mks={};
+  supplyData.forEach(function(r){if(r.date)mks[r.date.slice(0,7)]=1});
+  var now=new Date(),curMk=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  if(!mks[curMk])mks[curMk]=1;
+  var list=Object.keys(mks).sort().reverse();
+  sel.innerHTML='';
+  list.forEach(function(mk){
+    var o=document.createElement('option');o.value=mk;
+    var p=mk.split('-');o.textContent=M[(+p[1])-1]+' '+((+p[0])+543);
+    sel.appendChild(o);
+  });
+  sel.value=curMk;
+  sel.onchange=renderSupHist;
+}
+function renderSupHist(){
+  var mk=document.getElementById('supHistMonth').value;
+  var recs=supplyData.filter(function(r){return r.date&&r.date.slice(0,7)===mk}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+  var el=document.getElementById('supHistBody');
+  if(!recs.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--mute)">ไม่มีรายการเดือนนี้</div>';return}
+  var totSnack=0,totWater=0,totRice=0,totDonors=0;
+  var h='';
+  recs.forEach(function(r){
+    var d=new Date(r.date.replace(/-/g,'/'));
+    totSnack+=(+r.snack||0);totWater+=(+r.water||0);totRice+=(+r.rice||0);totDonors+=(+r.donors||0);
+    h+='<div class="sup-rec">';
+    h+='<div class="sup-date"><b>'+d.getDate()+'</b><span>'+W[d.getDay()]+'</span></div>';
+    h+='<div class="sup-body"><div class="sup-place">'+esc(r.place||'-')+'</div>';
+    if(r.donors)h+='<div style="font-size:12px;color:var(--mute)">ผู้บริจาค '+r.donors+' คน</div>';
+    h+='<div class="sup-chips">';
+    if(+r.snack)h+='<span class="sup-chip snack">🍪 '+r.snack+'</span>';
+    if(+r.water)h+='<span class="sup-chip water">💧 '+r.water+'</span>';
+    if(+r.rice)h+='<span class="sup-chip rice">🍚 '+r.rice+'</span>';
+    h+='</div>';
+    if(r.note)h+='<div style="font-size:12px;color:var(--mute);margin-top:4px">'+esc(r.note)+'</div>';
+    h+='<div class="sup-acts">';
+    h+='<button data-supline="'+esc(r.id)+'">📋 LINE</button>';
+    h+='<button data-supedit="'+esc(r.id)+'">✏️ แก้ไข</button>';
+    h+='<button data-supdel="'+esc(r.id)+'">🗑️ ลบ</button>';
+    h+='</div></div></div>';
+  });
+  h+='<div class="sup-bill"><span>🍪 ขนม '+totSnack+' · 💧 น้ำ '+totWater+' · 🍚 ข้าว '+totRice+' · 👤 '+totDonors+' คน</span></div>';
+  el.innerHTML=h;
+}
+function supLineMsg(r){
+  var p=String(r.date).split('-'),dd=+p[2],mm=+p[1],yy=((+p[0])+543)%100;
+  return '✅หน่วยรับบริจาคโลหิต '+dd+'/'+mm+'/'+yy+'\n'+(r.place?'หน่วย '+r.place+'\n':'')+'ขนม '+(+r.snack||0)+' ชุด\nน้ำหวาน '+(+r.water||0)+' ที่\nข้าว '+(+r.rice||0)+' ชุด\nขอบคุณค่ะ';
+}
+document.getElementById('supHistBody').addEventListener('click',function(e){
+  var btn=e.target.closest('button');if(!btn)return;
+  if(btn.hasAttribute('data-supline')){
+    var r=supplyData.find(function(x){return x.id===btn.getAttribute('data-supline')});
+    if(r){var txt=supLineMsg(r);navigator.clipboard.writeText(txt).then(function(){toast('คัดลอกข้อความ LINE แล้ว')}).catch(function(){prompt('คัดลอก:',txt)})}
+  }
+  if(btn.hasAttribute('data-supedit')){
+    var r2=supplyData.find(function(x){return x.id===btn.getAttribute('data-supedit')});
+    if(r2){openPanel('market');setTimeout(function(){
+      var d=document.getElementById('sfDate');if(d)d.value=r2.date||'';
+      var p=document.getElementById('sfPlace');if(p)p.value=r2.place||'';
+      var s=document.getElementById('sfSnack');if(s)s.value=r2.snack||0;
+      var w=document.getElementById('sfWater');if(w)w.value=r2.water||0;
+      var r=document.getElementById('sfRice');if(r)r.value=r2.rice||0;
+      var n=document.getElementById('sfNote');if(n)n.value=r2.note||'';
+    },100)}
+  }
+  if(btn.hasAttribute('data-supdel')){
+    var id=btn.getAttribute('data-supdel');
+    if(btn.textContent.indexOf('ยืนยัน')>=0){
+      supplyData=supplyData.filter(function(x){return x.id!==id});
+      try{localStorage.setItem('bbSupplyDash',JSON.stringify(supplyData))}catch(ex){}
+      fetch(SUPPLY_API,{method:'POST',body:JSON.stringify({action:'delete',id:id}),headers:{'Content-Type':'text/plain'},mode:'no-cors'}).catch(function(){});
+      toast('ลบรายการแล้ว');renderSupHist();updateStats();renderSupply();
+    }else{btn.textContent='ยืนยันลบ?';btn.style.color='var(--red)'}
+  }
+});
+
+/* ===== SUPPLY BILL TRACKING ===== */
+function renderSupBill(){
+  var el=document.getElementById('supBill');if(!el)return;
+  var total=0;supplyData.forEach(function(r){total+=(+r.snack||0)});
+  var base=0;try{base=+(localStorage.getItem('bbSupBillBase')||0)}catch(ex){}
+  var round=Math.max(0,total-base),cap=2000;
+  var bills=round<=0?1:Math.ceil(round/cap),rem=round%cap;if(rem===0&&round>0)rem=cap;
+  el.innerHTML='<div class="sup-bill"><span>🍪 ขนมรอบนี้ <b>'+round+'</b> ชิ้น (บิลที่ '+bills+' · '+rem+'/'+cap+')</span><button class="btn sm" id="supBillReset" style="font-size:11px;padding:2px 8px">เริ่มรอบใหม่</button></div>';
+  document.getElementById('supBillReset').onclick=function(){
+    if(!confirm('เริ่มนับบิลขนมใหม่?'))return;
+    try{localStorage.setItem('bbSupBillBase',String(total))}catch(ex){}
+    renderSupBill();
+  };
+}
+
+/* ===== OUTREACH ADMIN FEATURES ===== */
+var OUTREACH_BASE_URL='https://srthbloodbank.github.io/blood-roster-app/outreach/';
+document.getElementById('ocSendLink').onclick=function(){
+  var now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+2>12?1:now.getMonth()+2);
+  var p=ym.split('-'),label=M[(+p[1])-1]+' '+((+p[0])+543);
+  var url=OUTREACH_BASE_URL+'#m='+ym;
+  var txt='📋 ลงชื่อออกหน่วยเดือน'+label+'\n'+url;
+  navigator.clipboard.writeText(txt).then(function(){toast('คัดลอกลิงก์เดือน'+label+'แล้ว ส่งให้เจ้าหน้าที่ได้เลย')}).catch(function(){prompt('คัดลอกลิงก์:',txt)});
+};
+var ocSumOpen=false;
+document.getElementById('ocSummary').onclick=function(){
+  ocSumOpen=!ocSumOpen;
+  var el=document.getElementById('ocSumBody');
+  el.style.display=ocSumOpen?'':'none';
+  if(ocSumOpen)renderOcSummary();
+};
+function renderOcSummary(){
+  var el=document.getElementById('ocSumBody');
+  var events=liveEvents||SEED_EVENTS,now=new Date();
+  var ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var monthEvs=events.filter(function(e){return e.date&&e.date.slice(0,7)===ym&&(e.n>0||(e.codes&&e.codes.length))}).sort(function(a,b){return a.date<b.date?-1:1});
+  if(!monthEvs.length){el.innerHTML='<div style="text-align:center;padding:16px;color:var(--mute)">ไม่มีแผนออกหน่วยเดือนนี้</div>';return}
+  var h='<div style="font-size:13px;color:var(--mute);margin-bottom:8px">แสดงรายการออกหน่วยเดือนนี้ กับจำนวนคนที่ลงชื่อแล้ว (ข้อมูลจากแอปลงชื่อ)</div>';
+  monthEvs.forEach(function(ev){
+    var d=new Date(ev.date.replace(/-/g,'/'));
+    var need=ev.need||0,signed=ev.signed||[];
+    var cnt=Array.isArray(signed)?signed.length:0;
+    var ok=need>0?cnt>=need:cnt>0;
+    h+='<div class="oc-sum-card">';
+    h+='<div class="oc-sum-head"><b>'+d.getDate()+' '+M[d.getMonth()]+' ('+W[d.getDay()]+') · '+esc(placeName(ev.n))+'</b>';
+    if(need>0)h+='<span class="oc-sum-cnt '+(ok?'ok':'lack')+'">'+cnt+'/'+need+' คน</span>';
+    else h+='<span class="oc-sum-cnt ok">'+cnt+' คน</span>';
+    h+='</div>';
+    if(cnt>0)h+='<div class="oc-sum-names">'+signed.map(esc).join(', ')+'</div>';
+    else h+='<div class="oc-sum-names" style="color:var(--red)">ยังไม่มีคนลงชื่อ</div>';
+    if(need>0&&cnt<need)h+='<div style="font-size:12px;color:var(--red);margin-top:4px">ยังขาดอีก '+(need-cnt)+' คน</div>';
+    h+='</div>';
+  });
+  el.innerHTML=h;
+}
+
 /* ===== ADMIN: DB OPERATIONS ===== */
 function rosterOp(o){return fetch(ROSTER_POST_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ops:[o]})}).catch(function(){})}
 function rosterCfgSave(msg){
@@ -1885,7 +2077,7 @@ tickClock();setInterval(tickClock,1000);applyTheme();
 curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();
 setApiStatus('apiHosp','seed');setApiStatus('apiSup','seed');setApiStatus('apiOc','seed');
 initPlanYM();
-refreshAll();renderPlan();renderPlaces();
+refreshAll();renderPlan();renderPlaces();renderSupBill();
 fetchHospital();fetchSupply();fetchOutreach();
 
 try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom();Object.keys(ocCheckins).forEach(function(k){if(k<ck)delete ocCheckins[k]});saveOcLocal()}catch(e){}
