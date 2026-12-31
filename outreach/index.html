@@ -406,6 +406,16 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 .pf-sign{display:flex;justify-content:space-around;gap:24px;margin-top:30px;text-align:center;font-size:15px;line-height:2.1;break-inside:avoid;page-break-inside:avoid}
 /* ตารางเวรออกหน่วย */
 .rtag.full{background:var(--mint-soft);color:var(--mint-dk)}
+.fphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.fph{position:relative}
+.fph img{width:100%;height:150px;object-fit:cover;border-radius:14px;border:2px solid var(--line);display:block}
+.fph .phv{border:0;background:none;padding:0;width:100%;cursor:pointer}
+.fph .phd{margin-top:6px;width:100%;min-height:40px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--red-dk);font:inherit;font-size:14px;cursor:pointer}
+.phadd{display:flex;gap:8px;margin-top:12px}
+.phadd label{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--red);border-radius:14px;color:var(--red-dk);font-weight:600;cursor:pointer;text-align:center}
+.phadd label:focus-within{outline:3px solid var(--sun)}
+.phadd input{position:absolute;opacity:0;width:1px;height:1px}
+#rphotov img{width:100%;height:auto;display:block}
 .fmon{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
 .fmon::-webkit-scrollbar{display:none}
 .fmon button{flex:none;min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 16px;font:inherit;font-size:15px;cursor:pointer}
@@ -794,7 +804,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-7';
+const BUILD = '20261231-8';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -870,6 +880,8 @@ const BUILD = '20261231-7';
       return { staff: [], plan: p.rows.filter(r => r.date >= from && r.date < t).concat(p.rows.filter(r => r.date >= t).slice(0, 40)), today: t, from: from, info: p.info };
     },
     apiMonth: async ym => { const p = await readPlan(); return { rows: p.rows.filter(r => r.date.indexOf(ym) === 0), info: p.info, today: today() }; },
+    apiPhotos: async () => [],
+    apiPhotoAdd: async () => { throw new Error('ยังไม่เชื่อม Google Sheet จึงบันทึกรูปไม่ได้'); },
     apiFree: async () => { throw new Error('ยังไม่เชื่อม Google Sheet จึงบันทึกไม่ได้'); },
     apiRoster: async ym => {
       const p = await readPlan();
@@ -1777,7 +1789,7 @@ async function loadRoster(quiet) {
   if (!quiet) $('#roster').innerHTML = LOADING;
   try {
     const r = await run('apiRoster', S.ym);
-    setRoster(r); stamp();
+    setRoster(r); stamp(); if (!quiet || !S.ros.ph[S.ym]) loadPhotos();
   } catch (e) { $('#roster').innerHTML = `<div class="card muted">โหลดตารางเวรไม่สำเร็จ: ${esc(e.message || e)}</div>`; }
 }
 function setRoster(r) {
@@ -1832,7 +1844,8 @@ function renderFree() {
   $('#rhint').innerHTML = ad ? 'ใส่<b>จำนวนคนที่ต้องการ</b>ของแต่ละวัน แล้วแอปจะบอกว่าขาดอีกกี่คน' : 'ลงล่วงหน้าได้ทีละเดือน เลือกเดือน แล้วแตะวันที่ตัวเองสะดวก';
   const y0 = Number(S.today.slice(0, 4)), m0 = Number(S.today.slice(5, 7)) - 1, mons = [];
   for (let i = 0; i < 6; i++) { const m = (m0 + i) % 12, y = y0 + Math.floor((m0 + i) / 12), k = y + '-' + String(m + 1).padStart(2, '0'); mons.push(`<button data-fmon="${k}" aria-pressed="${k === S.ym}">${MSHORT[m]} ${String(y + 543).slice(2)}</button>`); }
-  const top = `<div class="fmon">${mons.join('')}</div>` + (off ? '<div class="card fwait"><b>ยังไม่เปิดให้ลงชื่อ</b><br>หน้านี้รอเชื่อมกับ Google Sheet ก่อน จึงจะบันทึกชื่อได้</div>' : '');
+  const top = `<div class="fmon">${mons.join('')}</div>` + (off ? '<div class="card fwait"><b>ยังไม่เปิดให้ลงชื่อ</b><br>หน้านี้รอเชื่อมกับ Google Sheet ก่อน จึงจะบันทึกชื่อและรูปได้</div>' : '') + '<div class="card" id="fphoto"></div>';
+  setTimeout(drawPhotos, 0);
   if (!rows.length) { $('#roster').innerHTML = top + '<div class="card muted">เดือนนี้ยังไม่มีแผนออกหน่วย</div>'; return; }
   const byDay = {}; rows.forEach((r, ri) => (byDay[dayOf(r.date)] = byDay[dayOf(r.date)] || []).push(ri));
   const Y = Number(S.ym.slice(0, 4)), M = Number(S.ym.slice(5, 7)), n = new Date(Y, M, 0).getDate();
@@ -1920,6 +1933,46 @@ function openPhoto() {
     '</table><button class="btn ghost" id="rphotox">ปิด</button>';
   document.body.appendChild(v); v.classList.remove('hidden');
   let f = 15; do { v.style.fontSize = f + 'px'; f -= .5; } while (f >= 9 && v.scrollHeight > v.clientHeight);
+}
+
+/* ---------- รูปตารางจากหัวหน้า (เก็บใน Google Drive แยกตามเดือน) ---------- */
+S.ros.ph = {};
+async function loadPhotos() {
+  const ym = S.ym;
+  try { S.ros.ph[ym] = await run('apiPhotos', ym); } catch (e) { S.ros.ph[ym] = S.ros.ph[ym] || []; }
+  drawPhotos();
+}
+function drawPhotos() {
+  const box = $('#fphoto'); if (!box) return;
+  const ad = S.ros.admin, l = S.ros.ph[S.ym] || [];
+  box.innerHTML = '<b>รูปตารางจากหัวหน้า</b>' + (l.length ? '<div class="fphs">' + l.map((p, i) => `<div class="fph"><button class="phv" data-phv="${i}" aria-label="ดูรูปที่ ${i + 1} เต็มจอ"><img alt="รูปตารางที่ ${i + 1}" src="${esc(p.data)}"></button>${ad ? `<button class="phd" data-phd="${i}">ลบรูป</button>` : ''}</div>`).join('') + '</div>' : '<div class="muted" style="font-size:14px">เดือนนี้ยังไม่มีรูป</div>') +
+    (ad ? (l.length < 4 ? '<div class="phadd"><label>ถ่ายรูป<input type="file" accept="image/*" capture="environment" data-phf="1"></label><label>เลือกรูป<input type="file" accept="image/*" data-phf="1"></label></div>' : '<p class="muted" style="font-size:14px">ใส่ได้เดือนละ 4 รูป ลบรูปเก่าก่อน</p>')
+        : '<button class="rtool" data-phopen="1" style="margin-top:12px;width:100%">+ เพิ่มรูป (หัวหน้า)</button>');
+}
+// ย่อรูปก่อนส่ง ตัวหนังสือยังอ่านออก
+const shrink = f => new Promise((ok, no) => {
+  const u = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .75));
+  };
+  im.onerror = () => { URL.revokeObjectURL(u); no(new Error('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')); };
+  im.src = u;
+});
+async function photoDo(job, msg) {
+  if (S.busy) return;
+  const ym = S.ym;
+  S.busy = true; toast('กำลังบันทึกรูป…');
+  try { S.ros.ph[ym] = await job(ym); toast(msg); } catch (e) { toast(e.message || e, true); }
+  S.busy = false; drawPhotos();
+}
+function viewPhoto(i) {
+  const v = $('#rphotov'), p = (S.ros.ph[S.ym] || [])[i]; if (!p) return;
+  v.style.fontSize = '15px';
+  v.innerHTML = `<img alt="รูปตาราง ${monthLabel()}" src="${esc(p.data)}"><button class="btn ghost" id="rphotox">ปิด</button>`;
+  document.body.appendChild(v); v.classList.remove('hidden');
 }
 
 /* หน้าต่างคำสั่ง */
@@ -2038,6 +2091,7 @@ function rosterReport() {
 }
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.phf) { const f = t.files[0]; if (f) photoDo(async ym => run('apiPhotoAdd', S.code, ym, await shrink(f)), 'เพิ่มรูปแล้ว'); return; }
   if (t.id === 'fme') { S.ros.me = cleanNick(t.value); if (S.ros.me.length > 1) myNick(S.ros.me); setTimeout(() => { if (S.ros.mode === 'free' && document.activeElement.id !== 'fme') renderFree(); }, 350); }
   if (t.dataset.rneed !== undefined && S.ros.admin) { const r = S.ros.rows[Number(t.dataset.rneed)]; rosterDo('apiRosterSave', [S.code, r.date, r.unitNo, { need: t.value }], 'บันทึกจำนวนแล้ว'); }
   if (t.dataset.rtar !== undefined && S.ros.admin) { const r = S.ros.rows[Number(t.dataset.rtar)]; rosterDo('apiRosterSave', [S.code, r.date, r.unitNo, { target: t.value }], 'บันทึกยอดแล้ว'); }
@@ -2133,6 +2187,9 @@ document.addEventListener('click', e => {
   else if (t.dataset.qn) { const i = $('#rsname'), cur = i.value.split(',').map(s => s.trim()).filter(Boolean); if (cur.indexOf(t.dataset.qn) === -1) cur.push(t.dataset.qn); i.value = cur.join(', '); t.classList.add('on'); }
   else if (t.dataset.rmode) { S.ros.mode = t.dataset.rmode; renderRoster(); }
   else if (t.dataset.fmon) { S.ros.pick.clear(); const [y, m] = t.dataset.fmon.split('-').map(Number), [a, b] = S.ym.split('-').map(Number); moveMonth((y - a) * 12 + m - b); }
+  else if (t.dataset.phv) viewPhoto(Number(t.dataset.phv));
+  else if (t.dataset.phopen) toggleRosterAdmin();
+  else if (t.dataset.phd) { if (t.dataset.sure) { const p = (S.ros.ph[S.ym] || [])[Number(t.dataset.phd)]; photoDo(ym => run('apiPhotoDel', S.code, ym, p.id), 'ลบรูปแล้ว'); } else { t.dataset.sure = 1; t.textContent = 'แตะอีกครั้งเพื่อลบ'; } }
   else if (t.dataset.fday) tapDay(Number(t.dataset.fday));
   else if (t.id === 'fsave') saveDays();
   else if (t.dataset.rfadd) openFree(Number(t.dataset.rfadd));
