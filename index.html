@@ -680,7 +680,7 @@ var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null,liveReserve='D
 var supplyData=[],roomData={},curShift='morning',showAllSched=false;
 var apiHospOk=null,apiSubOk=null,apiSupOk=null,apiOcOk=null;
 var ocCheckins={},ocPicked=[],ocStaff=[];
-var shirtStats={total:401,received:368,remaining:33};
+var shirtStats={total:401,received:0,remaining:401};
 
 /* ===== UTILS ===== */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -1134,9 +1134,9 @@ function renderForecast(){
 function renderShirt(){
   var s=shirtStats;
   var h='<div class="shirt-grid">';
-  h+='<div class="shirt-item pink"><div class="ic">📝</div><div class="v">'+(s.total||'—')+'</div><div class="l">ลงทะเบียน</div></div>';
-  h+='<div class="shirt-item teal"><div class="ic">✅</div><div class="v">'+(s.received||'—')+'</div><div class="l">รับเสื้อแล้ว</div></div>';
-  h+='<div class="shirt-item amber"><div class="ic">👕</div><div class="v">'+(s.remaining||'—')+'</div><div class="l">รอรับ</div></div>';
+  h+='<div class="shirt-item pink"><div class="ic">📝</div><div class="v">'+(s.total!=null?s.total:'—')+'</div><div class="l">ลงทะเบียน</div></div>';
+  h+='<div class="shirt-item teal"><div class="ic">✅</div><div class="v">'+(s.received!=null?s.received:'—')+'</div><div class="l">รับเสื้อแล้ว</div></div>';
+  h+='<div class="shirt-item amber"><div class="ic">👕</div><div class="v">'+(s.remaining!=null?s.remaining:'—')+'</div><div class="l">รอรับ</div></div>';
   h+='</div>';
   if(!s.total)h+='<div style="font-size:11px;color:var(--mute);margin-top:6px;text-align:center">กดเปิดแอปเพื่อดูข้อมูลจริง</div>';
   document.getElementById('shirtBody').innerHTML=h;
