@@ -533,9 +533,9 @@ var SHIFTS=[{id:'morning',label:'เช้า',time:'08:00–16:00'},{id:'aftern
 var STAFF=["กิ่ง","จิ๋ว","แป๋ว","นุช","ปุ๊ก","แอน","อ้อย","เปิ้ล","หมวย","ต้อย","นิด","จอย","เอ๋","พี่อ้อ","พี่แมว","พี่ตุ๊ก","พี่เล็ก","พี่แหม่ม"];
 
 var SUPPLY_API='https://script.google.com/macros/s/AKfycbwXQwtsvzSLJ_-uGmRW51-yVTeDVYBaI8LXKjZVCTqT5oCDFlEjWV4SJTyj5vu8VByu/exec';
-var HOSPITAL_API='https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec';
 var OUTREACH_API='https://script.google.com/macros/s/AKfycbzhxZUkb31DrIgsfV1qI0oBUpCvYfu8s-phYwDN7083mPza0DQYk7WBn1zzDxMNiR2y/exec';
 var DOC_RATE=500,STAFF_RATE=300;
+var ROSTER_SHEET_ID='1MR-m4-5IEhpARB3BMZqJNRGAthM2xKqAKx5liKDwSyA';
 
 /* ===== SEED DATA (fallback) ===== */
 var SEED_EVENTS=[
@@ -660,6 +660,12 @@ var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null,liveReserve='D
 var supplyData=[],roomData={},curShift='morning',showAllSched=false;
 var apiHospOk=null,apiSupOk=null,apiOcOk=null;
 var ocCheckins={},ocPicked=[],ocStaff=[];
+
+/* ===== CSV UTILS (gviz) ===== */
+function parseCSV(t){var rows=[],i=0,row=[],cur='',q=false;while(i<t.length){var c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else{if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(cur!==''||row.length){row.push(cur);rows.push(row);row=[];cur=''}if(c==='\r'&&t[i+1]==='\n')i++}else cur+=c}i++}if(cur!==''||row.length){row.push(cur);rows.push(row)}return rows}
+function gviz(sheetId,tabName){return fetch('https://docs.google.com/spreadsheets/d/'+sheetId+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(tabName)+'&_='+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(parseCSV)}
+function g(r,i){return(r[i]==null?'':String(r[i])).trim()}
+function lc(v){return String(v||'').split(/[\s,]+/).filter(function(x){return x&&x!=='-'}).map(function(x){return x.toUpperCase()})}
 
 /* ===== UTILS ===== */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -909,25 +915,23 @@ function loadHospital(){
   fetchHospital();
 }
 function fetchHospital(){
-  var cb='_hospCb'+Date.now();
-  window[cb]=function(d){
-    delete window[cb];var s=document.getElementById('hospJsonp');if(s)s.remove();
-    if(d&&d.cfg){
-      if(d.cfg.docs&&d.cfg.docs.length)liveDocs=d.cfg.docs;
-      if(d.cfg.places&&d.cfg.places.length)livePlaces=d.cfg.places;
-      if(d.cfg.coords)liveCoords=d.cfg.coords;
-      if(d.cfg.reserve)liveReserve=d.cfg.reserve;
-      if(d.cfg.note)liveNote=d.cfg.note;
-    }
-    if(d&&d.events&&d.events.length)liveEvents=d.events;
+  var TRV_SELF='ไปเองพร้อมเบอร์โทร',TRV_ER='รอรับที่หน้า ER';
+  function tm(l){if(l===TRV_SELF)return'self';if(l===TRV_ER)return'er';return''}
+  Promise.all([gviz(ROSTER_SHEET_ID,'แพทย์'),gviz(ROSTER_SHEET_ID,'สถานที่'),gviz(ROSTER_SHEET_ID,'ชื่อและเบอร์โทร'),gviz(ROSTER_SHEET_ID,'ตั้งค่า'),gviz(ROSTER_SHEET_ID,'แผน')]).then(function(r){
+    liveDocs=r[0].slice(1).filter(function(x){return g(x,0)}).map(function(x){return{code:g(x,0).toUpperCase(),name:g(x,1),tel:g(x,2)}});
+    livePlaces=r[1].slice(1).filter(function(x){return g(x,0)}).map(function(x){return{n:parseInt(g(x,0),10)||0,name:g(x,1)}});
+    liveCoords=r[2].slice(1).filter(function(x){return g(x,0)||g(x,1)}).map(function(x){return{n:parseInt(g(x,0),10)||0,name:g(x,1),tel:g(x,2),note:g(x,3)}});
+    var kv={};r[3].slice(1).forEach(function(x){kv[g(x,0)]=g(x,1)});
+    liveReserve=(kv['แพทย์สำรอง']||'').toUpperCase();
+    liveNote=kv['หมายเหตุ']||'';
+    liveEvents=r[4].slice(1).filter(function(x){return g(x,0)}).map(function(x){var d=g(x,0),o=g(x,4);return{id:d,date:d,n:parseInt(g(x,1),10)||0,time:g(x,2)||'8.30 น.',codes:lc(g(x,3)),orig:o===''?null:lc(o),travel:{mode:tm(g(x,7)),phone:g(x,8)},tent:g(x,9)==='สำรอง',type:g(x,10)||'',vans:g(x,11)||''}});
     try{localStorage.setItem('bbHospDash',JSON.stringify({docs:liveDocs,places:livePlaces,events:liveEvents,coords:liveCoords,reserve:liveReserve,note:liveNote}))}catch(e){}
     apiHospOk=true;setApiStatus('apiHosp',true);
     refreshAll();
-  };
-  var s=document.createElement('script');s.id='hospJsonp';s.src=HOSPITAL_API+'?callback='+cb;
-  s.onerror=function(){delete window[cb];s.remove();apiHospOk=false;setApiStatus('apiHosp',false)};
-  document.head.appendChild(s);
-  setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('hospJsonp');if(el)el.remove();if(apiHospOk===null){apiHospOk=false;setApiStatus('apiHosp',false)}}},12000);
+  }).catch(function(e){
+    console.warn('fetchHospital gviz:',e.message);
+    apiHospOk=false;setApiStatus('apiHosp',false);
+  });
 }
 
 
@@ -1047,26 +1051,13 @@ function bindOutreach(){
   };
 }
 function fetchOutreach(){
-  var cb='_ocCb'+Date.now();
-  window[cb]=function(d){
-    delete window[cb];var s=document.getElementById('ocJsonp');if(s)s.remove();
-    if(d&&d.plan&&Array.isArray(d.plan)){
-      apiOcOk=true;
-      if(d.staff&&Array.isArray(d.staff))ocStaff=d.staff;
-      d.plan.forEach(function(r){
-        if(r.names&&r.names.length&&r.date){
-          var key=r.date+'_'+(r.unitNo||'0');
-          ocCheckins[key]=r.names;
-        }
-      });
-      saveOcLocal();
-      setApiStatus('apiOc',true);renderOutreach();
-    }
-  };
-  var s=document.createElement('script');s.id='ocJsonp';s.src=OUTREACH_API+'?callback='+cb;
-  s.onerror=function(){delete window[cb];s.remove();apiOcOk=false;setApiStatus('apiOc',apiHospOk||false)};
-  document.head.appendChild(s);
-  setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('ocJsonp');if(el)el.remove();if(apiOcOk===null){apiOcOk=false;setApiStatus('apiOc',apiHospOk||false)}}},12000);
+  if(apiHospOk){apiOcOk=true;setApiStatus('apiOc',true);renderOutreach();return}
+  gviz(ROSTER_SHEET_ID,'แผน').then(function(r){
+    var events=r.slice(1).filter(function(x){return g(x,0)}).map(function(x){return{date:g(x,0),n:parseInt(g(x,1),10)||0}});
+    if(events.length){apiOcOk=true;setApiStatus('apiOc',true);renderOutreach()}
+  }).catch(function(){
+    apiOcOk=false;setApiStatus('apiOc',false);
+  });
 }
 
 
@@ -1244,7 +1235,7 @@ document.getElementById('refreshBtn').onclick=function(){
 
 /* ===== INIT ===== */
 tickClock();setInterval(tickClock,1000);applyTheme();
-curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();fetchSupply();fetchOutreach();
+curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();fetchHospital();fetchSupply();fetchOutreach();
 refreshAll();
 
 try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom();Object.keys(ocCheckins).forEach(function(k){if(k<ck)delete ocCheckins[k]});saveOcLocal()}catch(e){}
