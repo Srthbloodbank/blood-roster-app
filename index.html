@@ -398,6 +398,44 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .oc-sum-cnt.lack{background:#FEE2E2;color:#991B1B}
 .oc-sum-names{font-size:13px;color:var(--mute)}
 
+/* ===== MEMO (บันทึกข้อความ) ===== */
+.memo-page{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;font-size:14px}
+.memo-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.memo-lab{font-weight:700;font-size:13px;white-space:nowrap;min-width:70px}
+.memo-in{flex:1;border:none;border-bottom:1px dotted var(--mute2);padding:4px 2px;font:inherit;font-size:14px;background:transparent;color:var(--ink);outline:none}
+.memo-in:focus{border-bottom:2px solid var(--blue)}
+.memo-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.memo-tbl th,.memo-tbl td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.memo-tbl th{background:var(--card2);font-weight:600;font-size:12px}
+.memo-tbl td input{width:100%;border:none;text-align:center;font:inherit;font-size:13px;background:transparent;color:var(--ink);padding:2px 0;outline:none}
+.memo-tbl td input:focus{background:var(--blueBg)}
+.memo-tbl td.place-td input{text-align:left}
+.memo-tbl .rowdel{background:none;border:none;cursor:pointer;color:var(--red);font-size:14px;padding:2px 6px}
+
+/* ===== EST (แผนประมาณการ) ===== */
+.est-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.est-tbl th,.est-tbl td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.est-tbl th{background:var(--card2);font-weight:600;font-size:12px;white-space:nowrap}
+.est-tbl td input{width:100%;border:none;text-align:center;font:inherit;font-size:13px;background:transparent;color:var(--ink);padding:2px 0;outline:none}
+.est-tbl td input:focus{background:var(--blueBg)}
+.est-tbl td.place-td input{text-align:left}
+.est-tbl .rowdel{background:none;border:none;cursor:pointer;color:var(--red);font-size:14px;padding:2px 6px}
+.est-tbl .weekend{background:color-mix(in srgb,var(--amberBg) 50%,transparent)}
+.est-tbl .today-row{background:color-mix(in srgb,var(--blueBg) 60%,transparent)}
+.est-tot{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.est-tot .tot-box{flex:1;min-width:70px;text-align:center;padding:8px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.est-tot .tot-box b{display:block;font-size:18px;color:var(--blue)}
+.est-tot .tot-box span{font-size:11px;color:var(--mute)}
+
+/* ===== FOOD (ใบเบิกอาหาร) ===== */
+.food-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.food-card h4{margin:0 0 8px;font-size:15px}
+.food-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.food-tbl th,.food-tbl td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+.food-tbl th{background:var(--card2);font-weight:600;font-size:11px}
+.food-tbl td input{width:100%;border:none;text-align:center;font:inherit;font-size:13px;background:transparent;color:var(--ink);padding:2px 0;outline:none}
+.food-tbl td input:focus{background:var(--blueBg)}
+
 /* ===== MODAL ===== */
 .modal-ov{position:fixed;inset:0;background:rgba(0,20,50,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
 .modal-box{background:var(--card);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;box-shadow:0 -4px 30px rgba(0,0,0,.2)}
@@ -561,7 +599,10 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
  <div id="supBill" style="margin-bottom:10px"></div>
  <div id="supplyBody"></div>
  <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-  <button class="btn sm" id="supHistBtn">📋 ประวัติทั้งหมด</button>
+  <button class="btn sm" id="supHistBtn">📋 ประวัติ</button>
+  <button class="btn sm" id="supMemoBtn" style="background:var(--purpleBg);color:var(--purple)">📄 บันทึกข้อความ</button>
+  <button class="btn sm" id="supEstBtn" style="background:var(--amberBg);color:var(--amber)">📊 แผนประมาณการ</button>
+  <button class="btn sm" id="supFoodBtn" style="background:var(--tealBg);color:var(--teal)">🍱 ใบเบิกอาหาร</button>
  </div>
  <div class="api-status" id="apiSup"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
 </div>
@@ -577,6 +618,56 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
   <select id="supHistMonth" style="flex:1;min-height:36px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;background:var(--card);color:var(--fg)"></select>
  </div>
  <div id="supHistBody"></div>
+</div>
+
+<!-- SUPPLY MEMO (บันทึกข้อความ) -->
+<div class="sec" id="secSupMemo" style="display:none">
+ <div class="sec-hd"><div class="ic">📄</div><h3>บันทึกข้อความ</h3><button class="more" id="supMemoClose">ปิด</button></div>
+ <div class="memo-ctl" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+  <select id="memoMonth" style="min-height:36px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;background:var(--card);color:var(--ink)"></select>
+  <button class="btn sm" id="memoPull" style="background:var(--blueBg);color:var(--blue)">📥 ดึงข้อมูล</button>
+  <button class="btn sm" id="memoWord" style="background:var(--tealBg);color:var(--teal)">📝 Word</button>
+  <button class="btn sm" id="memoPdf">🖨️ PDF</button>
+  <button class="btn sm" id="memoCopy">📋 คัดลอก</button>
+ </div>
+ <div id="memoPage" class="memo-page">
+  <div style="text-align:center;margin-bottom:8px"><img id="memoGaruda" src="supply/garuda.png" alt="ตราครุฑ" style="width:64px;height:72px;object-fit:contain" onerror="this.style.display='none'"></div>
+  <div style="text-align:center;font-weight:700;font-size:18px;margin-bottom:12px">บันทึกข้อความ</div>
+  <div class="memo-row"><span class="memo-lab">ส่วนราชการ</span><input class="memo-in" id="m_org" value="งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:140px" class="memo-row"><span class="memo-lab">ที่</span><input class="memo-in" id="m_docno"></div><div style="flex:1;min-width:200px" class="memo-row"><span class="memo-lab">วันที่</span><input class="memo-in" id="m_docdate"></div></div>
+  <div class="memo-row"><span class="memo-lab">เรื่อง</span><input class="memo-in" id="m_subject" value="ขอเบิกของเลี้ยงผู้บริจาคโลหิต"></div>
+  <div class="memo-row"><span class="memo-lab">เรียน</span><input class="memo-in" id="m_to" value="ผู้อำนวยการโรงพยาบาลสุราษฎร์ธานี"></div>
+  <div style="font-size:14px;margin:10px 0;text-indent:1.3em">ด้วยงานธนาคารเลือด ได้ออกหน่วยรับบริจาคโลหิตเคลื่อนที่ เดือน <input class="memo-in" id="m_bodymonth" style="width:160px;text-align:center"> ซึ่งยอดเบิกของเลี้ยงผู้บริจาคโลหิต มีดังนี้</div>
+  <div style="overflow-x:auto">
+   <table class="memo-tbl" id="memoTbl"><thead><tr><th style="width:120px">ว.ด.ป.</th><th>สถานที่</th><th style="width:52px">น้ำหวาน</th><th style="width:46px">ขนม</th><th style="width:46px">ข้าว</th><th style="width:56px">ผู้บริจาค</th><th style="width:30px"></th></tr></thead><tbody id="memoRows"></tbody></table>
+  </div>
+  <div style="text-align:center;margin-top:6px"><button class="btn sm" id="memoAddRow">+ เพิ่มแถว</button></div>
+  <div style="text-align:center;margin:20px 0 6px;font-size:14px">จึงเรียนมาเพื่อโปรดพิจารณา</div>
+  <div style="text-align:center;margin-top:30px"><div>( <input class="memo-in" id="m_signer" style="width:240px;text-align:center"> )</div><div><input class="memo-in" id="m_position" style="width:240px;text-align:center" placeholder="ตำแหน่ง"></div></div>
+ </div>
+</div>
+
+<!-- SUPPLY ESTIMATE (แผนประมาณการ) -->
+<div class="sec" id="secSupEst" style="display:none">
+ <div class="sec-hd"><div class="ic">📊</div><h3>แผนประมาณการเบิกของ</h3><button class="more" id="supEstClose">ปิด</button></div>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+  <select id="estMonth" style="min-height:36px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;background:var(--card);color:var(--ink)"></select>
+  <button class="btn sm" id="estPullRoster" style="background:var(--blueBg);color:var(--blue)">📥 ดึงจากเวรแพทย์</button>
+  <button class="btn sm" id="estAddRow">+ เพิ่มแถว</button>
+  <button class="btn sm" id="estCopy" style="background:var(--tealBg);color:var(--teal)">📋 คัดลอก</button>
+ </div>
+ <div id="estTotals"></div>
+ <div style="overflow-x:auto"><div id="estBody"></div></div>
+</div>
+
+<!-- SUPPLY FOOD REQ (ใบเบิกอาหาร) -->
+<div class="sec" id="secSupFood" style="display:none">
+ <div class="sec-hd"><div class="ic">🍱</div><h3>ใบเบิกอาหาร</h3><button class="more" id="supFoodClose">ปิด</button></div>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+  <select id="foodMonth" style="min-height:36px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;background:var(--card);color:var(--ink)"></select>
+  <button class="btn sm" id="foodCopyAll" style="background:var(--tealBg);color:var(--teal)">📋 คัดลอกทั้งหมด</button>
+ </div>
+ <div id="foodBody"></div>
 </div>
 
 <!-- FORECAST & SUMMARY -->
@@ -1773,6 +1864,224 @@ function renderOcSummary(){
   });
   el.innerHTML=h;
 }
+
+/* ===== SUPPLY MEMO (บันทึกข้อความ) ===== */
+var memoCfg={};try{memoCfg=JSON.parse(localStorage.getItem('bbMemoCfg')||'{}')}catch(e){}
+var memoRows=[];
+function saveMemoRows(mk){try{localStorage.setItem('bbMemoRows_'+mk,JSON.stringify(memoRows))}catch(e){}}
+function loadMemoRows(mk){try{var s=JSON.parse(localStorage.getItem('bbMemoRows_'+mk)||'null');if(s&&s.length)return s}catch(e){}return null}
+function memoMonthLabel(mk){var p=mk.split('-');return M[(+p[1])-1]+' '+((+p[0])+543)}
+function thDate(iso){var p=String(iso).split('-');return (+p[2]||'')+' '+M[(+p[1])-1]+' '+((+p[0])+543)}
+
+document.getElementById('supMemoBtn').onclick=function(){
+  document.getElementById('secSupMemo').style.display='';buildMemoMonths();initMemo();
+};
+document.getElementById('supMemoClose').onclick=function(){document.getElementById('secSupMemo').style.display='none'};
+
+function buildMemoMonths(){
+  var sel=document.getElementById('memoMonth'),mks={};
+  supplyData.forEach(function(r){if(r.date)mks[r.date.slice(0,7)]=1});
+  var now=new Date(),curMk=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  if(!mks[curMk])mks[curMk]=1;
+  var list=Object.keys(mks).sort().reverse();
+  sel.innerHTML='';
+  list.forEach(function(mk){var o=document.createElement('option');o.value=mk;o.textContent=memoMonthLabel(mk);sel.appendChild(o)});
+  sel.value=curMk;sel.onchange=initMemo;
+}
+function initMemo(){
+  var mk=document.getElementById('memoMonth').value;
+  var saved=loadMemoRows(mk);
+  memoRows=saved||rowsFromSupply(mk);
+  document.getElementById('m_bodymonth').value=memoMonthLabel(mk);
+  if(!document.getElementById('m_docdate').value)document.getElementById('m_docdate').value=thDate(todayISO());
+  ['org','docno','docdate','subject','to','signer','position'].forEach(function(k){
+    var el=document.getElementById('m_'+k.replace('docno','docno').replace('docdate','docdate'));
+    if(el&&memoCfg[k]&&!el.value)el.value=memoCfg[k];
+  });
+  renderMemoRows();
+}
+function rowsFromSupply(mk){
+  return supplyData.filter(function(r){return r.date&&r.date.slice(0,7)===mk}).sort(function(a,b){return a.date<b.date?-1:1}).map(function(r){
+    return {d:thDate(r.date),place:r.place||'',water:+r.water||'',snack:+r.snack||'',rice:+r.rice||'',donors:+r.donors||''};
+  });
+}
+function renderMemoRows(){
+  var tb=document.getElementById('memoRows');tb.innerHTML='';
+  memoRows.forEach(function(row,i){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><input data-f="d" data-i="'+i+'"></td><td class="place-td"><input data-f="place" data-i="'+i+'"></td><td><input data-f="water" data-i="'+i+'" inputmode="numeric"></td><td><input data-f="snack" data-i="'+i+'" inputmode="numeric"></td><td><input data-f="rice" data-i="'+i+'" inputmode="numeric"></td><td><input data-f="donors" data-i="'+i+'" inputmode="numeric"></td><td><button class="rowdel" data-del="'+i+'">✕</button></td>';
+    tr.querySelector('[data-f="d"]').value=row.d||'';
+    tr.querySelector('[data-f="place"]').value=row.place||'';
+    tr.querySelector('[data-f="water"]').value=row.water||'';
+    tr.querySelector('[data-f="snack"]').value=row.snack||'';
+    tr.querySelector('[data-f="rice"]').value=row.rice||'';
+    tr.querySelector('[data-f="donors"]').value=row.donors||'';
+    tb.appendChild(tr);
+  });
+}
+document.getElementById('memoRows').addEventListener('input',function(e){
+  var inp=e.target.closest('input[data-f]');if(!inp)return;
+  var i=+inp.dataset.i,f=inp.dataset.f;if(!memoRows[i])return;
+  memoRows[i][f]=inp.value;
+  clearTimeout(memoRows._t);memoRows._t=setTimeout(function(){saveMemoRows(document.getElementById('memoMonth').value)},500);
+});
+document.getElementById('memoRows').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-del]');if(!b)return;
+  memoRows.splice(+b.dataset.del,1);saveMemoRows(document.getElementById('memoMonth').value);renderMemoRows();
+});
+document.getElementById('memoAddRow').onclick=function(){memoRows.push({d:'',place:'',water:'',snack:'',rice:'',donors:''});saveMemoRows(document.getElementById('memoMonth').value);renderMemoRows()};
+document.getElementById('memoPull').onclick=function(){
+  var mk=document.getElementById('memoMonth').value;
+  if(memoRows.length&&!confirm('ดึงข้อมูลจากรายการเบิกของ จะเขียนทับข้อมูลในตาราง ดำเนินการ?'))return;
+  memoRows=rowsFromSupply(mk);saveMemoRows(mk);renderMemoRows();toast('ดึงข้อมูลจากรายการเบิกของแล้ว');
+};
+['org','docno','docdate','subject','to','signer','position'].forEach(function(k){
+  var el=document.getElementById('m_'+(k==='docno'?'docno':k==='docdate'?'docdate':k));
+  if(el)el.addEventListener('input',function(){memoCfg[k]=this.value;try{localStorage.setItem('bbMemoCfg',JSON.stringify(memoCfg))}catch(e){}});
+});
+document.getElementById('memoCopy').onclick=function(){
+  var mk=document.getElementById('memoMonth').value;
+  var lines=['บันทึกข้อความ','ส่วนราชการ '+(document.getElementById('m_org').value||''),'ที่ '+(document.getElementById('m_docno').value||''),'วันที่ '+(document.getElementById('m_docdate').value||''),'เรื่อง '+(document.getElementById('m_subject').value||''),'เรียน '+(document.getElementById('m_to').value||''),'','ยอดเบิกของเลี้ยงผู้บริจาคโลหิต เดือน '+(document.getElementById('m_bodymonth').value||memoMonthLabel(mk)),'',['ว.ด.ป.','สถานที่','น้ำหวาน','ขนม','ข้าว','ผู้บริจาค'].join('\t')];
+  memoRows.forEach(function(r){lines.push([r.d||'',r.place||'',r.water||'',r.snack||'',r.rice||'',r.donors||''].join('\t'))});
+  lines.push('','จึงเรียนมาเพื่อโปรดพิจารณา','','('+(document.getElementById('m_signer').value||'')+')',(document.getElementById('m_position').value||''));
+  navigator.clipboard.writeText(lines.join('\n')).then(function(){toast('คัดลอกข้อความใบสรุปแล้ว')}).catch(function(){prompt('คัดลอก:',lines.join('\n'))});
+};
+document.getElementById('memoWord').onclick=function(){
+  var mk=document.getElementById('memoMonth').value;
+  var rows='';memoRows.forEach(function(r){rows+='<tr><td class="ct nw">'+esc(r.d||'')+'</td><td>'+esc(r.place||'')+'</td><td class="ct">'+esc(String(r.water||''))+'</td><td class="ct">'+esc(String(r.snack||''))+'</td><td class="ct">'+esc(String(r.rice||''))+'</td><td class="ct">'+esc(String(r.donors||''))+'</td></tr>'});
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:A4;margin:1.3cm 1.6cm} body,p,td,th,span{font-family:"TH SarabunIT9","TH SarabunPSK","TH Sarabun New","Sarabun",sans-serif;font-size:16pt} p{margin:2pt 0} table{border-collapse:collapse;width:100%;margin-top:6pt} td,th{border:1px solid #000;padding:2pt 6pt} th{font-weight:bold;text-align:center} .ct{text-align:center} .b{font-weight:bold} .nw{white-space:nowrap} .t{text-align:center;font-weight:bold;font-size:24pt;margin:4pt 0 8pt} .ind{text-indent:1.3cm;text-align:justify}</style></head><body><p class="t">บันทึกข้อความ</p><p><span class="b">ส่วนราชการ</span>&nbsp;&nbsp;'+esc(document.getElementById('m_org').value||'')+'</p><p><span class="b">ที่</span>&nbsp;&nbsp;'+esc(document.getElementById('m_docno').value||'')+'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="b">วันที่</span>&nbsp;&nbsp;'+esc(document.getElementById('m_docdate').value||'')+'</p><p><span class="b">เรื่อง</span>&nbsp;&nbsp;'+esc(document.getElementById('m_subject').value||'')+'</p><p><span class="b">เรียน</span>&nbsp;&nbsp;'+esc(document.getElementById('m_to').value||'')+'</p><p class="ind">ด้วยงานธนาคารเลือด ได้ออกหน่วยรับบริจาคโลหิตเคลื่อนที่ เดือน '+esc(document.getElementById('m_bodymonth').value||memoMonthLabel(mk))+' ซึ่งยอดเบิกของเลี้ยงผู้บริจาคโลหิต มีดังนี้</p><table><thead><tr><th style="width:20%">ว.ด.ป.</th><th>สถานที่</th><th style="width:11%">น้ำหวาน</th><th style="width:9%">ขนม</th><th style="width:9%">ข้าว</th><th style="width:13%">ผู้บริจาค<br>(รับจริง)</th></tr></thead><tbody>'+rows+'</tbody></table><p class="ind" style="margin-top:14pt">จึงเรียนมาเพื่อโปรดพิจารณา</p><p class="ct" style="margin-top:30pt">(&nbsp;&nbsp;'+esc(document.getElementById('m_signer').value||'')+'&nbsp;&nbsp;)</p><p class="ct">'+esc(document.getElementById('m_position').value||'')+'</p></body></html>';
+  var blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='บันทึกข้อความ-'+mk+'.doc';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);toast('บันทึกไฟล์ Word แล้ว');
+};
+document.getElementById('memoPdf').onclick=function(){window.print()};
+
+/* ===== SUPPLY ESTIMATE (แผนประมาณการ) ===== */
+var estMonth='',estRows=[],estSaveT=null;
+var WDAYS=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+document.getElementById('supEstBtn').onclick=function(){
+  document.getElementById('secSupEst').style.display='';buildEstMonths();renderEstimate();
+};
+document.getElementById('supEstClose').onclick=function(){document.getElementById('secSupEst').style.display='none'};
+
+function buildEstMonths(){
+  var sel=document.getElementById('estMonth'),mks={};
+  supplyData.forEach(function(r){if(r.date)mks[r.date.slice(0,7)]=1});
+  var events=liveEvents||SEED_EVENTS;
+  events.forEach(function(e){if(e.date)mks[e.date.slice(0,7)]=1});
+  var now=new Date(),curMk=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  if(!mks[curMk])mks[curMk]=1;
+  for(var i=-1;i<=3;i++){var d=new Date(now.getFullYear(),now.getMonth()+i,1);mks[d.getFullYear()+'-'+pad(d.getMonth()+1)]=1}
+  var list=Object.keys(mks).sort().reverse();
+  sel.innerHTML='';list.forEach(function(mk){var o=document.createElement('option');o.value=mk;o.textContent=memoMonthLabel(mk);sel.appendChild(o)});
+  if(!estMonth)estMonth=curMk;sel.value=estMonth;
+  sel.onchange=function(){estMonth=this.value;renderEstimate()};
+}
+function loadEst(mk){try{var s=JSON.parse(localStorage.getItem('bbEst_'+mk)||'null');if(s&&s.length)return s}catch(e){}return null}
+function saveEst(){try{localStorage.setItem('bbEst_'+estMonth,JSON.stringify(estRows))}catch(e){}}
+function estFromRoster(mk){
+  var events=liveEvents||SEED_EVENTS;
+  return events.filter(function(e){return e.date&&e.date.slice(0,7)===mk&&(e.n>0||(e.codes&&e.codes.length))}).sort(function(a,b){return a.date<b.date?-1:1}).map(function(e){
+    return {date:e.date,place:placeName(e.n),donors:0,snack:0,water:0,rice:0};
+  });
+}
+function renderEstimate(){
+  var mk=estMonth;
+  var saved=loadEst(mk);estRows=saved||estFromRoster(mk);
+  renderEstTotals();renderEstTable();
+}
+function renderEstTotals(){
+  var el=document.getElementById('estTotals');
+  var tD=0,tS=0,tW=0,tR=0,u=0;
+  estRows.forEach(function(r){if(r.place){u++;tD+=(+r.donors||0);tS+=(+r.snack||0);tW+=(+r.water||0);tR+=(+r.rice||0)}});
+  el.innerHTML='<div class="est-tot"><div class="tot-box"><b>'+u+'</b><span>หน่วย</span></div><div class="tot-box"><b>'+tD+'</b><span>ยอดรวม (คน)</span></div><div class="tot-box"><b>'+tS+'</b><span>🍪 ขนม</span></div><div class="tot-box"><b>'+tW+'</b><span>💧 น้ำหวาน</span></div><div class="tot-box"><b>'+tR+'</b><span>🍚 ข้าว</span></div></div>';
+}
+function renderEstTable(){
+  var el=document.getElementById('estBody'),today=todayISO();
+  var h='<table class="est-tbl"><thead><tr><th>#</th><th>วัน</th><th>ที่</th><th>สถานที่</th><th>ยอด</th><th>ขนม</th><th>น้ำ</th><th>ข้าว</th><th></th></tr></thead><tbody>';
+  estRows.forEach(function(r,i){
+    var dayName='',dayNum='';
+    if(r.date){var dt=new Date(r.date.replace(/-/g,'/'));dayName=WDAYS[dt.getDay()]||'';dayNum=dt.getDate()}
+    var cls='';if(r.date===today)cls=' today-row';if(r.date){var dw=new Date(r.date.replace(/-/g,'/')).getDay();if(dw===0||dw===6)cls+=' weekend'}
+    h+='<tr class="'+cls+'"><td>'+(i+1)+'</td><td style="font-size:11px;color:var(--mute)">'+dayName+'</td><td><input data-i="'+i+'" data-f="date" value="'+esc(String(dayNum))+'" inputmode="numeric" style="width:30px"></td><td class="place-td"><input data-i="'+i+'" data-f="place" value="'+esc(r.place||'')+'"></td><td><input data-i="'+i+'" data-f="donors" value="'+(r.donors||'')+'" inputmode="numeric"></td><td><input data-i="'+i+'" data-f="snack" value="'+(r.snack||'')+'" inputmode="numeric"></td><td><input data-i="'+i+'" data-f="water" value="'+(r.water||'')+'" inputmode="numeric"></td><td><input data-i="'+i+'" data-f="rice" value="'+(r.rice||'')+'" inputmode="numeric"></td><td><button class="rowdel" data-del="'+i+'">✕</button></td></tr>';
+  });
+  h+='</tbody></table>';el.innerHTML=h;
+}
+document.getElementById('estBody').addEventListener('input',function(e){
+  var inp=e.target.closest('input[data-f]');if(!inp)return;
+  var i=+inp.dataset.i,f=inp.dataset.f;if(!estRows[i])return;
+  if(f==='date'){var v=parseInt(inp.value);if(v>0&&v<=31){estRows[i].date=estMonth+'-'+pad(v)}else estRows[i].date=''}
+  else if(f==='place')estRows[i].place=inp.value;
+  else estRows[i][f]=parseInt(inp.value)||0;
+  clearTimeout(estSaveT);estSaveT=setTimeout(function(){saveEst();renderEstTotals()},500);
+});
+document.getElementById('estBody').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-del]');if(!b)return;estRows.splice(+b.dataset.del,1);saveEst();renderEstimate();
+});
+document.getElementById('estAddRow').onclick=function(){estRows.push({date:'',place:'',donors:0,snack:0,water:0,rice:0});saveEst();renderEstTable()};
+document.getElementById('estPullRoster').onclick=function(){
+  var mk=estMonth,roster=estFromRoster(mk);
+  if(!roster.length){toast('ไม่พบข้อมูลเวรแพทย์เดือนนี้');return}
+  if(estRows.length&&estRows.some(function(r){return r.place})){if(!confirm('มีข้อมูลอยู่แล้ว '+estRows.length+' รายการ แทนที่ด้วยข้อมูลจากเวรแพทย์ ('+roster.length+' หน่วย)?'))return}
+  estRows=roster;saveEst();renderEstimate();toast('ดึงข้อมูลจากเวรแพทย์ '+roster.length+' หน่วยแล้ว');
+};
+document.getElementById('estCopy').onclick=function(){
+  var mk=estMonth,lines=['แผนประมาณการออกหน่วย '+memoMonthLabel(mk),'','วันที่\tสถานที่\tยอด\tขนม\tน้ำหวาน\tข้าว'];
+  estRows.forEach(function(r){if(!r.place)return;var dayName=r.date?WDAYS[new Date(r.date.replace(/-/g,'/')).getDay()]:'';var dayNum=r.date?new Date(r.date.replace(/-/g,'/')).getDate():'';lines.push(dayNum+' '+dayName+'\t'+r.place+'\t'+(r.donors||0)+'\t'+(r.snack||0)+'\t'+(r.water||0)+'\t'+(r.rice||0))});
+  var tS=0,tW=0,tSn=0,tR=0;estRows.forEach(function(r){tS+=(+r.donors||0);tW+=(+r.water||0);tSn+=(+r.snack||0);tR+=(+r.rice||0)});
+  lines.push('','รวม\t'+estRows.filter(function(r){return r.place}).length+' หน่วย\t'+tS+'\t'+tSn+'\t'+tW+'\t'+tR);
+  navigator.clipboard.writeText(lines.join('\n')).then(function(){toast('คัดลอกแผนประมาณการแล้ว')}).catch(function(){prompt('คัดลอก:',lines.join('\n'))});
+};
+
+/* ===== SUPPLY FOOD REQUISITION (ใบเบิกอาหาร) ===== */
+document.getElementById('supFoodBtn').onclick=function(){
+  document.getElementById('secSupFood').style.display='';buildFoodMonths();renderFood();
+};
+document.getElementById('supFoodClose').onclick=function(){document.getElementById('secSupFood').style.display='none'};
+
+function buildFoodMonths(){
+  var sel=document.getElementById('foodMonth'),mks={};
+  supplyData.forEach(function(r){if(r.date)mks[r.date.slice(0,7)]=1});
+  var events=liveEvents||SEED_EVENTS;
+  events.forEach(function(e){if(e.date)mks[e.date.slice(0,7)]=1});
+  var now=new Date(),curMk=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  if(!mks[curMk])mks[curMk]=1;
+  var list=Object.keys(mks).sort().reverse();
+  sel.innerHTML='';list.forEach(function(mk){var o=document.createElement('option');o.value=mk;o.textContent=memoMonthLabel(mk);sel.appendChild(o)});
+  sel.value=curMk;sel.onchange=renderFood;
+}
+function renderFood(){
+  var mk=document.getElementById('foodMonth').value;
+  var estData=loadEst(mk)||estFromRoster(mk);
+  var el=document.getElementById('foodBody');
+  var units=estData.filter(function(r){return r.place});
+  if(!units.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--mute)">ยังไม่มีข้อมูลแผนประมาณการเดือนนี้ กรุณาเพิ่มข้อมูลในแผนประมาณการก่อน</div>';return}
+  var h='';
+  units.forEach(function(r,i){
+    var dayNum=r.date?new Date(r.date.replace(/-/g,'/')).getDate():'?';
+    var dayName=r.date?WDAYS[new Date(r.date.replace(/-/g,'/')).getDay()]:'';
+    h+='<div class="food-card"><h4>📍 '+esc(r.place)+' <span style="font-weight:400;font-size:13px;color:var(--mute)">('+dayNum+' '+dayName+')</span></h4>';
+    h+='<table class="food-tbl"><thead><tr><th>รายการ</th><th>จำนวน</th><th>หน่วย</th></tr></thead><tbody>';
+    h+='<tr><td>ขนม</td><td>'+(+r.snack||'-')+'</td><td>ชิ้น</td></tr>';
+    h+='<tr><td>น้ำหวาน</td><td>'+(+r.water||'-')+'</td><td>ขวด</td></tr>';
+    h+='<tr><td>ข้าวกล่อง</td><td>'+(+r.rice||'-')+'</td><td>กล่อง</td></tr>';
+    h+='</tbody></table></div>';
+  });
+  el.innerHTML=h;
+}
+document.getElementById('foodCopyAll').onclick=function(){
+  var mk=document.getElementById('foodMonth').value;
+  var estData=loadEst(mk)||estFromRoster(mk);
+  var units=estData.filter(function(r){return r.place});
+  var lines=['ใบเบิกอาหาร เดือน'+memoMonthLabel(mk),''];
+  units.forEach(function(r){
+    var dayNum=r.date?new Date(r.date.replace(/-/g,'/')).getDate():'?';
+    lines.push('📍 '+r.place+' (วันที่ '+dayNum+')');
+    lines.push('  ขนม '+(+r.snack||0)+' ชิ้น · น้ำหวาน '+(+r.water||0)+' ขวด · ข้าว '+(+r.rice||0)+' กล่อง');
+    lines.push('');
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(function(){toast('คัดลอกใบเบิกอาหารทั้งหมดแล้ว')}).catch(function(){prompt('คัดลอก:',lines.join('\n'))});
+};
 
 /* ===== ADMIN: DB OPERATIONS ===== */
 function rosterOp(o){return fetch(ROSTER_POST_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ops:[o]})}).catch(function(){})}
