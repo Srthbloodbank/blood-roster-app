@@ -169,8 +169,20 @@ body{font-family:'Sarabun','Prompt',sans-serif;background:#f0fdfa;color:#1e293b;
         <button class="filter-btn" onclick="setListFilter('new_registrations',this)">🆕 ลงทะเบียนใหม่</button>
       </div>
 
-      <!-- Add new donor button -->
-      <button class="btn btn-primary" style="margin-bottom:1rem" onclick="toggleAddForm()">➕ เพิ่มรายชื่อใหม่</button>
+      <!-- Location filter -->
+      <div style="margin-bottom:.8rem">
+        <select id="list-location" onchange="filterList()" style="width:100%;padding:.6rem;border:2px solid #e2e8f0;border-radius:10px;font-size:.9rem">
+          <option value="">📍 ทุกสถานที่</option>
+          <option value="ธนาคารเลือด">🏥 ธนาคารเลือด</option>
+          <option value="หน่วยเคลื่อนที่">🚐 หน่วยเคลื่อนที่</option>
+        </select>
+      </div>
+
+      <!-- Action buttons -->
+      <div style="display:flex;gap:.5rem;margin-bottom:1rem">
+        <button class="btn btn-primary" style="flex:1" onclick="toggleAddForm()">➕ เพิ่มรายชื่อ</button>
+        <button class="btn" style="flex:1;background:#1e40af;color:#fff" onclick="printList()">🖨️ พิมพ์รายชื่อ</button>
+      </div>
 
       <!-- Add donor form (hidden by default) -->
       <div id="add-form" class="hidden" style="background:#f0fdfa;border:2px solid #0d9488;border-radius:12px;padding:1rem;margin-bottom:1rem">
@@ -743,12 +755,19 @@ async function loadFullList() {
 
 function getFilteredList() {
   var q = (document.getElementById('list-search').value || '').trim().toLowerCase();
+  var locFilter = (document.getElementById('list-location') || {}).value || '';
   return allListData.filter(function(d) {
     // Filter by category
     if (listFilter === 'received' && !d.received) return false;
     if (listFilter === 'not_received' && d.received) return false;
     if (listFilter === 'donors' && d._src !== 'donors') return false;
     if (listFilter === 'new_registrations' && d._src !== 'new_registrations') return false;
+    // Filter by location
+    if (locFilter) {
+      var loc = d.location || '';
+      if (locFilter === 'ธนาคารเลือด' && loc !== 'ธนาคารเลือด') return false;
+      if (locFilter === 'หน่วยเคลื่อนที่' && loc.indexOf('หน่วยเคลื่อนที่') === -1) return false;
+    }
     // Filter by search text
     if (q) {
       var nameMatch = (d.name || '').toLowerCase().indexOf(q) !== -1;
@@ -935,6 +954,62 @@ async function addDonor() {
   } catch(e) {
     msg.innerHTML = '<div class="error-msg">เกิดข้อผิดพลาด</div>';
   }
+}
+
+// === Print List ===
+function printList() {
+  var filtered = getFilteredList();
+  // Sort not-received first, then by name
+  var sorted = filtered.slice().sort(function(a, b) {
+    if (a.received !== b.received) return a.received ? 1 : -1;
+    return (a.name || '').localeCompare(b.name || '', 'th');
+  });
+
+  var locLabel = (document.getElementById('list-location') || {}).value || 'ทุกสถานที่';
+  var filterLabel = '';
+  if (listFilter === 'not_received') filterLabel = ' — ยังไม่ได้รับ';
+  else if (listFilter === 'received') filterLabel = ' — รับแล้ว';
+  else if (listFilter === 'donors') filterLabel = ' — รายชื่อเดิม';
+  else if (listFilter === 'new_registrations') filterLabel = ' — ลงทะเบียนใหม่';
+
+  var recCount = sorted.filter(function(d) { return d.received; }).length;
+  var notRecCount = sorted.length - recCount;
+
+  var rows = '';
+  sorted.forEach(function(d, i) {
+    rows += '<tr' + (d.received ? ' style="color:#94a3b8"' : '') + '>'
+      + '<td style="text-align:center">' + (i + 1) + '</td>'
+      + '<td>' + escHtml(d.name) + '</td>'
+      + '<td style="text-align:center">' + escHtml(d.phone || '-') + '</td>'
+      + '<td style="text-align:center">' + escHtml(d.size || '-') + '</td>'
+      + '<td style="text-align:center;font-size:.75rem">' + escHtml(d.location || '-') + '</td>'
+      + '<td style="text-align:center">' + (d.received ? '✅' : '☐') + '</td>'
+      + '</tr>';
+  });
+
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">'
+    + '<title>รายชื่อผู้บริจาค — ' + escHtml(locLabel) + '</title>'
+    + '<style>'
+    + 'body{font-family:Sarabun,sans-serif;padding:1rem;font-size:11pt}'
+    + 'h2{text-align:center;margin-bottom:.2rem;font-size:14pt}'
+    + '.sub{text-align:center;color:#666;margin-bottom:.5rem;font-size:10pt}'
+    + 'table{width:100%;border-collapse:collapse;margin-top:.5rem}'
+    + 'th,td{border:1px solid #ccc;padding:4px 6px;font-size:10pt}'
+    + 'th{background:#0d9488;color:#fff;font-weight:600}'
+    + 'tr:nth-child(even){background:#f8fafc}'
+    + '@media print{body{padding:0}@page{margin:1cm;size:A4 portrait}}'
+    + '</style></head><body>'
+    + '<h2>📋 รายชื่อผู้บริจาคโลหิต — รับเสื้อ</h2>'
+    + '<div class="sub">📍 ' + escHtml(locLabel) + filterLabel + ' &nbsp;|&nbsp; ทั้งหมด ' + sorted.length + ' คน &nbsp;|&nbsp; ⏳ รอรับ ' + notRecCount + ' &nbsp; ✅ รับแล้ว ' + recCount + '</div>'
+    + '<div class="sub">พิมพ์เมื่อ ' + new Date().toLocaleString('th-TH') + '</div>'
+    + '<table><thead><tr><th>ลำดับ</th><th>ชื่อ-นามสกุล</th><th>เบอร์โทร</th><th>ไซส์</th><th>สถานที่</th><th>รับแล้ว</th></tr></thead>'
+    + '<tbody>' + rows + '</tbody></table>'
+    + '<script>window.onload=function(){window.print()}<\/script>'
+    + '</body></html>';
+
+  var w = window.open('', '_blank');
+  if (w) { w.document.write(html); w.document.close(); }
+  else { alert('กรุณาอนุญาต popup เพื่อพิมพ์รายชื่อ'); }
 }
 </script>
 </body>
