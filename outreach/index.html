@@ -759,7 +759,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-3';
+const BUILD = '20261231-4';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -773,7 +773,7 @@ const BUILD = '20261231-3';
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();
 </script>
-<script src="config.js?v=20261231-3"></script>
+<script src="config.js?v=20261231-4"></script>
 <script>
 // เชื่อมหน้าเว็บกับ Apps Script (แทน google.script.run)
 (function () {
@@ -908,7 +908,7 @@ function mergeOtInfo_(cur, patch) {
   RO.apiOt = async ym => {
     const P = {}, e = get('ot-' + ym, {}), who = people_();
     const add = n => { const w = who(n); return P[w.name] = P[w.name] || { name: w.name, pos: w.pos, code: w.code, order: w.order, days: {}, edited: {} }; };
-    get('logs', { rows: [] }).rows.filter(l => l[0].indexOf(ym) === 0 && isName(l[2])).forEach(l => { const o = add(l[2]); o.days[Number(l[0].slice(8))] = o.code; });
+    get('logs', { rows: [] }).rows.filter(l => isName(l[2])).forEach(l => { const o = add(l[2]); if (l[0].indexOf(ym) === 0) o.days[Number(l[0].slice(8))] = o.code; }); // จำทุกคนที่เคยลงชื่อ
     Object.keys(e).forEach(n => {
       const o = add(n);
       if (e[n].pos) o.pos = e[n].pos;
@@ -1574,7 +1574,7 @@ function renderOt() {
   const o = S.ot, edit = otOpt.view === 'edit', old = $('#otbody .otsheet'), pos = old ? [old.scrollLeft, old.scrollTop] : [0, 0];
   o.x = o.x || {}; o.x.p = o.x.p || {};
   const rows = otRows(), shifts = rows.reduce((s, p) => s + Object.keys(p.days).length, 0);
-  const warn = `<p class="otwarn">ลงชื่อออกหน่วย เดือน${monthLabel()} <b>${rows.length}</b> คน · รวม <b>${shifts}</b> เวร</p>`;
+  const warn = `<p class="otwarn">ลงชื่อออกหน่วย เดือน${monthLabel()} <b>${rows.filter(p => Object.keys(p.days).length).length}</b> คน (จำรายชื่อไว้ ${rows.length} คน) · รวม <b>${shifts}</b> เวร</p>`;
   const seg = `<div class="seg noprint"><button data-otview="paper" aria-pressed="${!edit}">ดู / พิมพ์</button><button data-otview="edit" aria-pressed="${edit}">แก้ไขบนกระดาษ</button></div>`;
   const hid = o.people.map((p, i) => [p, i]).filter(z => (o.x.p[z[0].name] || {}).hide);
   const help = edit ? '<p class="muted noprint" style="font-size:13px;margin:0 0 8px">แตะช่องวันที่ = ใส่/เอา ช ออก · แตะชื่อ ตำแหน่ง หรือหมายเหตุ = แก้ข้อความ · แตะหัวเอกสารหรือช่องลงชื่อ = แก้ได้ · กรอบส้ม = แก้เอง</p>' : '';
