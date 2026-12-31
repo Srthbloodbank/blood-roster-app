@@ -297,6 +297,23 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .dir-row .tel a{color:inherit;text-decoration:none}
 .dir-hidden{display:none}
 
+/* ===== PLAN SECTION ===== */
+.plan-mbar{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.plan-mbar b{flex:1;text-align:center;font-size:16px;font-weight:700;font-family:"Fredoka",sans-serif}
+.plan-mbar .btn{min-width:34px;justify-content:center}
+.plan-prev-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.plan-prev-tbl th{text-align:left;padding:5px 8px;background:var(--card2);font-weight:600;color:var(--mute);font-size:11px;border-bottom:1px solid var(--line)}
+.plan-prev-tbl td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.plan-prev-tbl tr:last-child td{border-bottom:0}
+.plan-prev-tbl .pw{color:var(--amber);font-weight:600;font-size:11px}
+.plan-prev-tbl .pe{color:var(--red);font-size:11px}
+
+/* ===== PLACE LIST ===== */
+.place-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.place-row:last-child{border-bottom:0}
+.place-num{flex:none;width:36px;height:36px;border-radius:10px;background:var(--blueBg);color:var(--blue);font-family:"Fredoka",sans-serif;font-size:14px;font-weight:700;display:grid;place-items:center}
+.place-nm{flex:1;font-size:13px;font-weight:500}
+
 /* ===== BUTTONS ===== */
 .btn{border-radius:10px;padding:9px 14px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;white-space:nowrap;transition:all .2s}
 .btn.ok{background:linear-gradient(135deg,var(--teal),#059669);color:#fff;box-shadow:0 3px 10px rgba(16,185,129,.25)}
@@ -452,6 +469,41 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
   <button class="btn ok sm" id="btnStaffSum">สรุปเจ้าหน้าที่ + เงิน</button>
   <button class="btn sm" id="btnMonthTbl" style="background:var(--amberBg);color:var(--amber)">ตารางรายเดือน</button>
  </div>
+</div>
+
+<!-- MONTHLY PLANNING (ลงแผนเดือน) -->
+<div class="sec" id="secPlan">
+ <div class="sec-hd">
+  <div class="ic">📝</div>
+  <h3>ลงแผนเดือน</h3>
+  <a class="more" href="roster/" target="_blank">เปิดแอป</a>
+ </div>
+ <div class="plan-mbar">
+  <button class="btn sm" id="planPrev">&lt;</button>
+  <b id="planMonth"></b>
+  <button class="btn sm" id="planNext">&gt;</button>
+  <button class="btn sm" id="planToday" style="margin-left:4px;background:var(--blueBg);color:var(--blue)">เดือนนี้</button>
+ </div>
+ <p style="font-size:12px;color:var(--mute);margin:8px 0 6px">พิมพ์เร็ว: <b>วันที่ ลำดับหน่วย รหัสแพทย์</b> เช่น <code style="background:var(--card2);padding:2px 5px;border-radius:4px">6 1 D01</code> · เติม <code style="background:var(--card2);padding:2px 5px;border-radius:4px">?</code> ถ้ายังไม่แน่ใจ</p>
+ <textarea id="planTxt" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:180px;border-radius:10px"></textarea>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+  <button class="btn pri sm" id="planSave">บันทึกแผนเดือนนี้</button>
+  <button class="btn sm" id="planReset" style="background:var(--card2)">คืนค่าเดิม</button>
+  <button class="btn sm" id="planClear" style="background:var(--redBg);color:var(--red)">ล้างแผนเดือนนี้</button>
+ </div>
+ <div id="planMsg" style="font-size:13px;margin-top:8px;white-space:pre-line"></div>
+ <div id="planPreview" style="margin-top:10px"></div>
+</div>
+
+<!-- UNIT/PLACE LIST (รายชื่อหน่วย) -->
+<div class="sec" id="secPlaces">
+ <div class="sec-hd">
+  <div class="ic">📍</div>
+  <h3>รายชื่อหน่วย</h3>
+  <span class="cnt" id="placeCnt">0</span>
+ </div>
+ <div class="dir-search"><span class="ic">🔍</span><input type="text" id="placeQ" placeholder="ค้นหาชื่อหน่วย / เลขลำดับ"></div>
+ <div class="dir-list" id="placeList" style="max-height:360px"></div>
 </div>
 
 <!-- DOCUMENT LINKS -->
@@ -1189,6 +1241,8 @@ function renderMonthTable(){
 function refreshAll(){
   renderHero();renderSched();renderOutreach();renderRoom();renderSupply();renderDir();updateStats();
   renderForecast();renderCoord();
+  if(typeof renderPlan==='function')renderPlan();
+  if(typeof renderPlaces==='function')renderPlaces();
 }
 
 /* ===== PANEL ===== */
@@ -1264,11 +1318,125 @@ document.getElementById('refreshBtn').onclick=function(){
   fetchHospital();fetchSupply();fetchOutreach();
 };
 
+/* ===== MONTHLY PLANNING (ลงแผนเดือน) ===== */
+var ROSTER_POST_URL='https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec';
+var planYM='',planCF='';
+function initPlanYM(){var d=new Date();planYM=d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function planMonthLabel(ym){var p=ym.split('-');return M[+p[1]-1]+' '+(+p[0]+543)}
+function shiftPlanM(n){var p=planYM.split('-'),d=new Date(+p[0],+p[1]-1+n,1);planYM=d.getFullYear()+'-'+pad(d.getMonth()+1);planCF='';renderPlan()}
+function planEvs(){return (liveEvents||SEED_EVENTS).filter(function(e){return e.date.slice(0,7)===planYM}).sort(function(a,b){return a.date<b.date?-1:1})}
+function planSerialize(){return planEvs().map(function(e){var d=new Date(e.date.replace(/-/g,'/')),cs=(e.codes||[]);return d.getDate()+' '+(e.n||'-')+(cs.length?' '+cs.join(' '):'')+(e.tent?' ?':'')}).join('\n')}
+function renderPlan(){
+  document.getElementById('planMonth').textContent=planMonthLabel(planYM);
+  var ta=document.getElementById('planTxt');
+  if(!ta._dirty)ta.value=planSerialize();
+  renderPlanPreview();
+}
+function renderPlanPreview(){
+  var txt=document.getElementById('planTxt').value,lines=txt.split('\n'),h='',p=planYM.split('-'),dim=new Date(+p[0],+p[1],0).getDate(),warn=[];
+  var rows=[];
+  lines.forEach(function(line){
+    line=line.trim();if(!line)return;
+    var tent=/[??]\s*$/.test(line);line=line.replace(/[??]\s*$/,'').trim();
+    var t=line.split(/[\s,]+/),day=+t[0];
+    if(!(day>=1&&day<=dim)){warn.push('ข้ามบรรทัด "'+line+'" (วันที่ไม่ถูกต้อง)');return}
+    var n=0,st=1;
+    if(/^\d+$/.test(t[1]||'')){n=+t[1];st=2}else if(t[1]==='-'||t[1]==='–')st=2;
+    var cs=[];t.slice(st).forEach(function(c){c=c.trim().toUpperCase();if(c&&c!=='-'&&cs.indexOf(c)<0)cs.push(c)});
+    var pn=n?placeName(n):'';var nw=[];
+    if(n&&!pn)nw.push('ไม่พบหน่วย '+n);
+    cs.forEach(function(c){if(!docName(c))nw.push('ไม่พบรหัส '+c)});
+    var dt=planYM+'-'+pad(day),dd=new Date(+p[0],+p[1]-1,day);
+    rows.push({day:day,dow:W[dd.getDay()],n:n,pn:pn||('-'),cs:cs,tent:tent,nw:nw});
+  });
+  if(!rows.length){document.getElementById('planPreview').innerHTML='';document.getElementById('planMsg').innerHTML='';return}
+  h='<table class="plan-prev-tbl"><thead><tr><th>วัน</th><th>หน่วย</th><th>แพทย์</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    h+='<tr><td style="white-space:nowrap"><b>'+r.day+'</b> <span style="color:var(--mute);font-size:11px">'+esc(r.dow)+'</span></td>';
+    h+='<td>'+esc(r.n?r.n+' — ':'')+esc(r.pn)+(r.tent?' <span class="pw">สำรอง</span>':'')+'</td>';
+    h+='<td>'+esc(r.cs.join(', '))+' <span style="color:var(--mute);font-size:11px">'+esc(r.cs.map(docName).filter(Boolean).join(', '))+'</span>';
+    if(r.nw.length)h+='<div class="pe">'+r.nw.map(esc).join(', ')+'</div>';
+    h+='</td></tr>';
+  });
+  h+='</tbody></table>';
+  document.getElementById('planPreview').innerHTML=h;
+  var wm=warn.length?'<span style="color:var(--amber)">'+warn.map(esc).join('<br>')+'</span>':'';
+  document.getElementById('planMsg').innerHTML=wm;
+}
+function planPostOp(o){return fetch(ROSTER_POST_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ops:[o]})}).catch(function(){})}
+function savePlan(){
+  var txt=document.getElementById('planTxt').value,lines=txt.split('\n');
+  var p=planYM.split('-'),dim=new Date(+p[0],+p[1],0).getDate(),warn=[],ops=[];
+  lines.forEach(function(line){
+    line=line.trim();if(!line)return;
+    var tent=/[??]\s*$/.test(line);line=line.replace(/[??]\s*$/,'').trim();
+    var t=line.split(/[\s,]+/),day=+t[0];
+    if(!(day>=1&&day<=dim)){warn.push('ข้ามบรรทัด "'+line+'"');return}
+    var n=0,st=1;
+    if(/^\d+$/.test(t[1]||'')){n=+t[1];st=2}else if(t[1]==='-'||t[1]==='–')st=2;
+    var cs=[];t.slice(st).forEach(function(c){c=c.trim().toUpperCase();if(c&&c!=='-'&&cs.indexOf(c)<0)cs.push(c)});
+    var d=planYM+'-'+pad(day);
+    ops.push({t:'ev',id:d,d:{id:d,date:d,n:n,codes:cs,orig:cs,tent:tent,travel:{mode:'',phone:''},time:'8.30 น.',type:'',vans:''}});
+  });
+  if(!ops.length){document.getElementById('planMsg').innerHTML='<span style="color:var(--red)">ไม่มีข้อมูลที่จะบันทึก</span>';return}
+  document.getElementById('planSave').disabled=true;
+  document.getElementById('planMsg').innerHTML='<span style="color:var(--blue)">กำลังบันทึก...</span>';
+  Promise.all(ops.map(planPostOp)).then(function(){
+    document.getElementById('planMsg').innerHTML='<span style="color:var(--teal)">✓ บันทึก '+ops.length+' วัน สำเร็จ'+(warn.length?'<br>'+warn.map(esc).join('<br>'):'')+'</span>';
+    document.getElementById('planSave').disabled=false;
+    document.getElementById('planTxt')._dirty=false;
+    toast('บันทึกแผน '+ops.length+' วัน สำเร็จ');
+    setTimeout(function(){fetchHospital()},2000);
+  }).catch(function(){
+    document.getElementById('planMsg').innerHTML='<span style="color:var(--red)">บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง</span>';
+    document.getElementById('planSave').disabled=false;
+  });
+}
+document.getElementById('planPrev').onclick=function(){shiftPlanM(-1)};
+document.getElementById('planNext').onclick=function(){shiftPlanM(1)};
+document.getElementById('planToday').onclick=function(){initPlanYM();renderPlan()};
+document.getElementById('planTxt').addEventListener('input',function(){this._dirty=true;renderPlanPreview()});
+document.getElementById('planSave').onclick=savePlan;
+document.getElementById('planReset').onclick=function(){
+  document.getElementById('planTxt')._dirty=false;renderPlan();
+  document.getElementById('planMsg').innerHTML='<span style="color:var(--teal)">✓ คืนค่าเดิมแล้ว</span>';
+};
+document.getElementById('planClear').onclick=function(){
+  if(planCF!=='clear'){planCF='clear';document.getElementById('planClear').textContent='ยืนยันล้างทั้งเดือน';return}
+  planCF='';document.getElementById('planClear').textContent='ล้างแผนเดือนนี้';
+  document.getElementById('planTxt').value='';document.getElementById('planTxt')._dirty=true;
+  renderPlanPreview();
+  document.getElementById('planMsg').innerHTML='<span style="color:var(--amber)">ล้างแผนในช่องแล้ว กดบันทึกเพื่อลบข้อมูลจาก Google Sheets</span>';
+};
+
+/* ===== PLACE LIST (รายชื่อหน่วย) ===== */
+function renderPlaces(){
+  var places=livePlaces||SEED_PLACES;
+  var arr=[];
+  if(typeof places==='object'&&!Array.isArray(places)){
+    Object.keys(places).forEach(function(k){arr.push({n:+k,name:places[k]})});
+  }else if(Array.isArray(places)){
+    places.forEach(function(p){arr.push({n:+p.n,name:p.name})});
+  }
+  arr.sort(function(a,b){return a.n-b.n});
+  document.getElementById('placeCnt').textContent=arr.length+' หน่วย';
+  var q=(document.getElementById('placeQ').value||'').trim().toLowerCase();
+  var fil=arr.filter(function(p){return !q||(p.n+' '+p.name).toLowerCase().indexOf(q)>=0});
+  var h='';
+  fil.forEach(function(p){
+    h+='<div class="place-row"><div class="place-num">'+p.n+'</div><div class="place-nm">'+esc(p.name)+'</div></div>';
+  });
+  if(!fil.length)h='<div style="padding:12px;text-align:center;color:var(--mute);font-size:13px">ไม่พบหน่วยที่ค้นหา</div>';
+  document.getElementById('placeList').innerHTML=h;
+}
+document.getElementById('placeQ').addEventListener('input',renderPlaces);
+
 /* ===== INIT ===== */
 tickClock();setInterval(tickClock,1000);applyTheme();
 curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();
 setApiStatus('apiHosp','seed');setApiStatus('apiSup','seed');setApiStatus('apiOc','seed');
-refreshAll();
+initPlanYM();
+refreshAll();renderPlan();renderPlaces();
 fetchHospital();fetchSupply();fetchOutreach();
 
 try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom();Object.keys(ocCheckins).forEach(function(k){if(k<ck)delete ocCheckins[k]});saveOcLocal()}catch(e){}
