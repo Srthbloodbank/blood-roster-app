@@ -484,6 +484,20 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 .otbank{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}
 .otbank input{width:22px;height:22px;flex:none}
 .otbank small{display:block;color:var(--muted)}
+.otcell{all:unset;display:block;box-sizing:border-box;width:100%;min-height:23px;line-height:23px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.otcell i{color:#B45309;font-style:normal}
+.otcell:hover{background:#FFF3D6}.otcell:focus-visible{outline:2px solid #1D4ED8}
+.otcell.chg{box-shadow:inset 0 0 0 2px #E08A00}
+.otpen{display:block;margin:0 auto 4px;padding:3px 14px;border:1.5px dashed #B45309;border-radius:8px;background:#FFF8E8;color:#7A3E00;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.otsheet.ed .ot-t td:nth-child(2){position:sticky;left:0;z-index:1;box-shadow:1px 0 0 #000}
+.odta{width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:16px;padding:8px 10px;background:var(--card);color:var(--ink)}
+.otcheck{border:2px solid #F3C26B;border-radius:12px;background:#FFF8E8;color:#4A2E00;margin-bottom:10px;font-size:14px}
+.otcheck summary{padding:11px 12px;font-weight:600;cursor:pointer}
+.otcheck ul{list-style:none;margin:0;padding:0 12px 8px;max-height:46vh;overflow:auto}
+.otcheck li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #F3DDB0;padding:6px 0}
+.otcheck li button,.othid button{flex:none;min-height:36px;padding:4px 10px;border:1.5px solid #B45309;border-radius:10px;background:#fff;color:#7A3E00;font:inherit;font-size:13px;cursor:pointer}
+.otok{font-size:14px;color:#0B6B4F;margin:0 0 10px}
+.othid{font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .otsheet{overflow:auto;max-height:75vh;background:#d9d9d9;border-radius:12px;padding:8px;-webkit-overflow-scrolling:touch}
 .otsheet .ot-page{width:1200px;zoom:var(--z,1);background:#fff;padding:20px 24px;box-sizing:border-box;margin-bottom:12px}
 .otzoom{margin:8px 0;width:100%}
@@ -492,6 +506,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 .otimport .btn{position:relative;display:flex;justify-content:center;align-items:center;margin:0;cursor:pointer}
 .otimport input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .otimport .btn:focus-within{outline:3px solid var(--sun,#FFB020)}
+.otsheet.ed{background:#FFE9C2;padding:0}
 .otlink{display:inline-block;margin-top:4px;color:inherit;font-size:13px}
 .ot-page{page:ot;font-family:Sarabun,'TH Sarabun New',Anuphan,sans-serif;color:#000;break-after:page;font-size:12px}
 .ot-page:last-child{break-after:auto}
@@ -686,6 +701,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
           <div class="otbar noprint">
             <select id="ottitle" aria-label="หัวเอกสาร"><option value="0">ปฏิบัติงานนอกเวลาราชการ</option><option value="1">รับบริจาคโลหิตเคลื่อนที่</option></select>
             <select id="otpaper" aria-label="ขนาดกระดาษ"><option value="legal">กระดาษ Legal แนวนอน (ตามไฟล์ Excel)</option><option value="A4">กระดาษ A4 แนวนอน</option></select>
+            <label class="otlbl">เดือน<input id="otmonth" type="month"></label>
             <label class="otlbl">เลขที่คำสั่ง<input id="otno" inputmode="numeric" placeholder="เช่น 646"></label>
             <label class="otlbl">ลงวันที่<input id="otdate" type="date"></label>
           </div>
@@ -743,7 +759,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-2';
+const BUILD = '20261231-3';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -757,7 +773,7 @@ const BUILD = '20261231-2';
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();
 </script>
-<script src="config.js?v=20261231-2"></script>
+<script src="config.js?v=20261231-3"></script>
 <script>
 // เชื่อมหน้าเว็บกับ Apps Script (แทน google.script.run)
 (function () {
@@ -856,12 +872,27 @@ function makeFinder_(byKey, byFirst) {
     return pre ? one(byFirst[pre]) : null;
   };
 }
+// ข้อความที่แก้บนใบของเดือนนั้น: ชื่อที่แสดง หมายเหตุ เอาออกจากใบ หัวเอกสาร ช่องลงชื่อ
+function mergeOtInfo_(cur, patch) {
+  cur.p = cur.p || {}; cur.doc = cur.doc || {};
+  const txt = v => String(v == null ? '' : v).slice(0, 300);
+  Object.keys(patch.p || {}).forEach(n => {
+    const o = cur.p[n] = cur.p[n] || {}, q = patch.p[n];
+    ['label', 'note'].forEach(k => { if (k in q) { if (q[k]) o[k] = txt(q[k]); else delete o[k]; } });
+    if ('hide' in q) { if (q.hide) o.hide = true; else delete o.hide; }
+    if (!Object.keys(o).length) delete cur.p[n];
+  });
+  if (patch.doc && 'title' in patch.doc) cur.doc.title = txt(patch.doc.title);
+  if (patch.doc && patch.doc.sign) cur.doc.sign = patch.doc.sign.slice(0, 3).map(r => [txt(r[0]), txt(r[1])]);
+  return cur;
+}
   const isName = n => (nameKey_(n).match(/[ก-๙A-Za-z]/g) || []).length >= 3;
   function people_() {
     const K = {}, F = {};
     get('pos', []).forEach((r, i) => { const o = { name: r[0], pos: r[1], code: r[2] === 'ช' ? 'ช' : 'ช*', order: i }; K[nameKey_(o.name)] = o; (F[firstKey_(o.name)] = F[firstKey_(o.name)] || []).push(o); });
     const find = makeFinder_(K, F);
-    return n => find(n) || { name: n.replace(/\s+/g, ' ').trim(), pos: '', code: 'ช*', order: 9999 };
+    const px = get('posx', {}); // ตำแหน่งที่แก้เอง ไม่หายเมื่อนำเข้าไฟล์ใหม่
+    return n => { const w = find(n) || { name: n.replace(/\s+/g, ' ').trim(), pos: '', code: 'ช*', order: 9999 }, q = px[nameKey_(w.name)]; return q ? Object.assign({}, w, { pos: q[0], code: q[1] }) : w; };
   }
   RO.apiSummary = async ym => {
     const p = await readPlan(), t = today(), who = people_(), logs = get('logs', { rows: [] }).rows.filter(l => l[0].indexOf(ym) === 0 && isName(l[2])), dd = {}, pp = {}, at = {};
@@ -885,7 +916,8 @@ function makeFinder_(byKey, byFirst) {
       Object.keys(o.days).forEach(d => { o.days[d] = o.code; });
       Object.keys(e[n].days).forEach(d => { o.edited[d] = true; if (e[n].days[d]) o.days[d] = o.code; else delete o.days[d]; });
     });
-    return { ym: ym, people: Object.values(P).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'th')), staff: get('pos', []).map(r => r[0]), sheetUrl: '' };
+    return { ym: ym, people: Object.values(P).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'th')), staff: get('pos', []).map(r => r[0]), sheetUrl: '', x: get('x-' + ym, {}),
+      doc: (get('docs', {})[ym] || []).map(r => ({ name: who(r[0]).name, days: r[1] })) };
   };
   RO.apiOtSet = async (c, ym, name, day, val) => {
     const e = get('ot-' + ym, {}), i = name.indexOf(','), n = (i < 0 ? name : name.slice(0, i)).trim(), pos = i < 0 ? '' : name.slice(i + 1).trim();
@@ -895,8 +927,13 @@ function makeFinder_(byKey, byFirst) {
     if (day) o.days[day] = val;
     put('ot-' + ym, e); return RO.apiOt(ym);
   };
-  RO.apiOtPos = async (c, ym, name, pos, bank) => { const e = get('ot-' + ym, {}), o = e[name] = e[name] || { pos: '', days: {} }; o.pos = pos; o.bank = !!bank; put('ot-' + ym, e); return RO.apiOt(ym); };
-  RO.apiOtReset = async (c, ym) => { put('ot-' + ym, {}); return RO.apiOt(ym); };
+RO.apiOtPos = async (c, ym, name, pos, bank) => {
+    const e = get('ot-' + ym, {}), x = get('posx', {}); x[nameKey_(name)] = [pos, bank ? 'ช' : 'ช*']; put('posx', x);
+    if (e[name]) { delete e[name].pos; delete e[name].bank; put('ot-' + ym, e); }
+    return RO.apiOt(ym);
+  };
+  RO.apiOtInfo = async (c, ym, patch) => { put('x-' + ym, mergeOtInfo_(get('x-' + ym, {}), patch)); return RO.apiOt(ym); };
+  RO.apiOtReset = async (c, ym) => { put('ot-' + ym, {}); put('x-' + ym, {}); return RO.apiOt(ym); };
   /* ---------- นำเข้าไฟล์ Excel ---------- */
   const lib = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const c = document.createElement('script'); c.src = 'xlsx.mini.min.js'; c.onload = ok; c.onerror = () => no(new Error('โหลดตัวอ่าน Excel ไม่ได้ ตรวจอินเทอร์เน็ต')); document.head.append(c); });
   const iso = v => {
@@ -916,6 +953,8 @@ function makeFinder_(byKey, byFirst) {
     if (!rows.length) throw new Error('แท็บ "ออกหน่วย" ไม่มีรายชื่อ');
     put('logs', { rows: rows, at: Date.now() });
     if (pos) put('pos', pos.slice(1).filter(r => String(r[0]).trim()).map(r => [String(r[0]).trim(), String(r[1]).trim(), String(r[2]).trim()]));
+    const docs = sheet('เอกสารที่ส่ง');
+    if (docs) { const o = {}; docs.slice(1).forEach(r => { const m = String(r[0]).trim(); if (/^\d{4}-\d{2}$/.test(m) && r[1]) (o[m] = o[m] || []).push([String(r[1]).trim(), String(r[3]).split(',').map(Number).filter(Boolean)]); }); put('docs', o); }
     return rows.length;
   }
   function importUi() {
@@ -1507,7 +1546,7 @@ const OT_TITLES = ['ตารางการปฏิบัติงานนอ
   'ตารางการปฏิบัติงานรับบริจาคโลหิตเคลื่อนที่ กลุ่มงานเทคนิคการแพทย์และพยาธิวิทยาคลินิก(งานธนาคารเลือด) โรงพยาบาลสุราษฎร์ธานี'];
 const otOpt = { title: 0, paper: 'legal', order: {}, view: 'paper', fit: false };
 // ย่อเอกสารให้พอดีความกว้างจอ
-function otFit() { const b = $('#otbody .otsheet'); if (b) b.style.setProperty('--z', otOpt.fit ? Math.min(1, (b.clientWidth - 16) / 1200).toFixed(3) : (window.innerWidth < 700 ? .8 : 1)); }
+function otFit() { const b = $('#otbody .otsheet'); if (b) b.style.setProperty('--z', otOpt.view === 'edit' ? 1.15 : otOpt.fit ? Math.min(1, (b.clientWidth - 16) / 1200).toFixed(3) : (window.innerWidth < 700 ? .8 : 1)); }
 window.addEventListener('resize', otFit);
 const isOff = d => d.dow === 'ส' || d.dow === 'อา';
 // เลขที่/ลงวันที่คำสั่ง จำไว้ในเครื่องแยกตามเดือน
@@ -1532,22 +1571,44 @@ async function loadOt() {
   } catch (e) { toast(e.message || e, true); $('#otbody').innerHTML = '<p class="muted">โหลดไม่สำเร็จ ลองกด ↻ อีกครั้ง</p>'; }
 }
 function renderOt() {
-  const o = S.ot, info = otInfo();
-  const old = $('#otbody .otwrap'), x = old ? old.scrollLeft : 0;
-  const shifts = o.people.reduce((s, p) => s + Object.keys(p.days).length, 0);
-  const warn = `<p class="otwarn">ลงชื่อออกหน่วย เดือน${monthLabel()} <b>${o.people.length}</b> คน · รวม <b>${shifts}</b> เวร</p>`;
-  const seg = `<div class="seg noprint"><button data-otview="paper" aria-pressed="${otOpt.view === 'paper'}">แบบกระดาษ</button><button data-otview="edit" aria-pressed="${otOpt.view === 'edit'}">แก้ไข / ระบุตำแหน่ง</button></div>`;
-  $('#sec-ot').classList.toggle('otpaperon', otOpt.view === 'paper');
-  if (otOpt.view === 'paper') {
-    $('#otbody').innerHTML = warn + seg + `<div class="otsheet${otOpt.fit ? ' fit' : ''}" tabindex="0" aria-label="ตัวอย่างเอกสาร">${otReport()}</div><button class="rtool otzoom noprint" data-otzoom="1">${otOpt.fit ? 'ขยายให้อ่านชัด' : 'ย่อให้เห็นทั้งใบ'}</button>`;
-    otFit();
-  } else
-  $('#otbody').innerHTML = warn + seg + (o.people.length ? `<div class="otwrap"><table class="otgrid"><thead><tr><th class="otn">ชื่อ-สกุล</th>${info.days.map(d => `<th class="${isOff(d) ? 'we' : ''}">${d.d}<small>${d.dow}</small></th>`).join('')}<th>OT</th></tr></thead><tbody>` +
-    o.people.map((p, i) => `<tr><th class="otn"><button data-otpos="${i}">${i + 1}. ${esc(p.name)}<small>${esc(p.pos || 'แตะเพื่อระบุตำแหน่ง')}</small></button></th>${info.days.map(d => `<td class="${isOff(d) ? 'we' : ''}"><button data-otc="${i}|${d.d}" class="${p.edited && p.edited[d.d] ? 'ed' : ''}" aria-label="${esc(firstName(p.name))} วันที่ ${d.d}">${esc(p.days[d.d] || '')}</button></td>`).join('')}<td class="ott">${Object.keys(p.days).length}</td></tr>`).join('') +
-    '</tbody></table></div>' : '<p class="muted">เดือนนี้ยังไม่มีคนลงชื่อออกหน่วย</p>');
-  const w = $('#otbody .otwrap'); if (w) w.scrollLeft = x;
+  const o = S.ot, edit = otOpt.view === 'edit', old = $('#otbody .otsheet'), pos = old ? [old.scrollLeft, old.scrollTop] : [0, 0];
+  o.x = o.x || {}; o.x.p = o.x.p || {};
+  const rows = otRows(), shifts = rows.reduce((s, p) => s + Object.keys(p.days).length, 0);
+  const warn = `<p class="otwarn">ลงชื่อออกหน่วย เดือน${monthLabel()} <b>${rows.length}</b> คน · รวม <b>${shifts}</b> เวร</p>`;
+  const seg = `<div class="seg noprint"><button data-otview="paper" aria-pressed="${!edit}">ดู / พิมพ์</button><button data-otview="edit" aria-pressed="${edit}">แก้ไขบนกระดาษ</button></div>`;
+  const hid = o.people.map((p, i) => [p, i]).filter(z => (o.x.p[z[0].name] || {}).hide);
+  const help = edit ? '<p class="muted noprint" style="font-size:13px;margin:0 0 8px">แตะช่องวันที่ = ใส่/เอา ช ออก · แตะชื่อ ตำแหน่ง หรือหมายเหตุ = แก้ข้อความ · แตะหัวเอกสารหรือช่องลงชื่อ = แก้ได้ · กรอบส้ม = แก้เอง</p>' : '';
+  $('#sec-ot').classList.toggle('otpaperon', !edit);
+  $('#otmonth').value = S.ym;
+  $('#otbody').innerHTML = warn + otCheck() + seg + help + `<div class="otsheet${edit ? ' ed' : ''}" tabindex="0" aria-label="เอกสาร">${otReport(edit)}</div>` +
+    (edit ? (hid.length ? `<p class="othid noprint">เอาออกจากใบแล้ว: ${hid.map(z => `<button data-otshow="${z[1]}">${esc(z[0].name)} · ใส่คืน</button>`).join('')}</p>` : '')
+      : `<button class="rtool otzoom noprint" data-otzoom="1">${otOpt.fit ? 'ขยายให้อ่านชัด' : 'ย่อให้เห็นทั้งใบ'}</button>`);
+  otFit();
+  const w = $('#otbody .otsheet'); w.scrollLeft = pos[0]; w.scrollTop = pos[1];
   $('#otnames').innerHTML = o.staff.map(n => `<option value="${esc(n)}"></option>`).join('');
   $('#otlink').href = o.sheetUrl;
+}
+// แถวที่แสดงในใบ: i = ลำดับในข้อมูลจริง, label/note = ข้อความที่แก้บนใบ
+function otRows() {
+  const x = (S.ot.x || {}).p || {};
+  return S.ot.people.map((p, i) => Object.assign({ i: i, label: (x[p.name] || {}).label || p.name, note: (x[p.name] || {}).note || '' }, p)).filter(p => !(x[p.name] || {}).hide);
+}
+// ตรวจสอบรายชื่อ: ตำแหน่งว่าง / ไม่มีคำนำหน้า / ไม่ตรงกับเอกสารที่ส่ง
+function otCheck() {
+  const rows = otRows(), li = [], doc = S.ot.doc;
+  const fix = (n, d) => `<button data-otfix="${esc(n)}|${d}">ใส่ตามเอกสาร</button>`;
+  rows.forEach(p => {
+    if (!p.pos) li.push([`${esc(p.label)} ยังไม่มีตำแหน่ง`, `<button data-otpos="${p.i}">ระบุตำแหน่ง</button>`]);
+    if (!/^(นางสาว|น\.ส\.|นาง|นาย|นพ\.|พญ\.)/.test(p.label)) li.push([`${esc(p.label)} ไม่มีคำนำหน้าชื่อ`, `<button data-otpos="${p.i}">แก้ชื่อ</button>`]);
+  });
+  if (doc) doc.forEach(z => {
+    const p = rows.find(q => q.name === z.name), has = p ? p.days : {};
+    z.days.filter(d => !has[d]).forEach(d => li.push([`${esc(z.name)} วันที่ ${d} มีในเอกสาร แต่ไม่ได้ลงชื่อ`, fix(z.name, d)]));
+    if (p) Object.keys(has).filter(d => z.days.indexOf(Number(d)) === -1).forEach(d => li.push([`${esc(z.name)} วันที่ ${d} ลงชื่อไว้ แต่ไม่มีในเอกสาร`, '']));
+  });
+  if (!rows.length && !li.length) return '';
+  if (!li.length) return '<p class="otok noprint">ตรวจสอบรายชื่อแล้ว ไม่พบจุดที่ต้องแก้</p>';
+  return `<details class="otcheck noprint" ${otOpt.chk ? 'open' : ''}><summary>ตรวจสอบรายชื่อ พบ ${li.length} จุด</summary><ul>${li.map(z => `<li><span>${z[0]}</span>${z[1]}</li>`).join('')}</ul></details>`;
 }
 async function otSend(fn, args, msg) {
   if (S.otBusy) { toast('รอสักครู่ กำลังบันทึก'); return; }
@@ -1568,18 +1629,42 @@ function otTap(btn) {
 }
 const OT_POS = ['นักเทคนิคการแพทย์', 'พยาบาลวิชาชีพ', 'เจ้าพนักงานสาธารณสุข (เวชกิจฉุกเฉิน)', 'ผู้ช่วยพยาบาล', 'พนักงานช่วยเหลือคนไข้', 'พนักงานประจำห้องทดลอง', 'พนักงานบริการ', 'พนักงานบริการขับรถยนต์', 'พนักงานขับรถ', 'แพทย์'];
 function otPos(i) {
-  const p = S.ot.people[i];
+  const p = S.ot.people[i], x = S.ot.x.p[p.name] || {};
   S.otp = p.name;
-  rsheet('ตำแหน่งในเอกสาร', esc(p.name), `<label class="lbl" for="otposin">ตำแหน่ง</label>
+  rsheet('แก้ไขรายชื่อในใบ', esc(p.name), `<label class="lbl" for="otlabel">ชื่อ-สกุล</label><div class="field"><input id="otlabel" autocomplete="off" value="${esc(x.label || p.name)}"></div>
+    <label class="lbl" for="otposin">ตำแหน่ง (ใช้ทุกเดือน)</label>
     <div class="field"><input id="otposin" list="otposlist" autocomplete="off" value="${esc(p.pos || '')}" placeholder="เช่น พยาบาลวิชาชีพ"></div>
     <datalist id="otposlist">${OT_POS.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
+    <label class="lbl" for="otnote">หมายเหตุ</label><div class="field"><input id="otnote" autocomplete="off" value="${esc(x.note || '')}"></div>
     <label class="otbank"><input type="checkbox" id="otbank" ${p.code === 'ช' ? 'checked' : ''}><span>เจ้าหน้าที่ธนาคารเลือด (ใช้ <b>ช</b> · 08.00-16.00 น.)<small>ไม่ติ๊ก = ช* · 08.00-15.00 น.</small></span></label>
-    <button class="btn" data-otpsave="1">บันทึก</button><button class="btn ghost" data-otpclose="1">ยกเลิก</button>`);
+    <button class="btn" data-otpsave="1">บันทึก</button><button class="btn ghost" data-othide="${i}">เอาคนนี้ออกจากใบ</button><button class="btn ghost" data-otpclose="1">ยกเลิก</button>`);
 }
-function otPosSave() {
-  const pos = $('#otposin').value.trim(), bank = $('#otbank').checked;
+async function otPosSave() {
+  const n = S.otp, p = S.ot.people.find(q => q.name === n), pos = $('#otposin').value.trim(), bank = $('#otbank').checked, label = $('#otlabel').value.trim(), note = $('#otnote').value.trim();
+  if (label.length < 2) { toast('กรุณาใส่ชื่อ', true); return; }
   $('#rsheet').classList.add('hidden');
-  otSend('apiOtPos', [S.code, S.ot.ym, S.otp, pos, bank], 'บันทึกตำแหน่งแล้ว');
+  const x = S.ot.x.p[n] || {}, nl = label === n ? '' : label;
+  if ((x.label || '') !== nl || (x.note || '') !== note) await otInfoSave({ p: { [n]: { label: nl, note: note } } });
+  if (pos !== (p.pos || '') || bank !== (p.code === 'ช')) await otSend('apiOtPos', [S.code, S.ot.ym, n, pos, bank]);
+  toast('บันทึกแล้ว');
+}
+const otInfoSave = (patch, msg) => otSend('apiOtInfo', [S.code, S.ot.ym, patch], msg);
+// แก้หัวเอกสาร / ช่องลงชื่อ
+function otDoc(k) {
+  const d = S.ot.x.doc || {}, od = otOrder(), f = (id, l, v, t) => `<label class="lbl" for="${id}">${l}</label><div class="field"><input id="${id}" autocomplete="off" type="${t || 'text'}" value="${esc(v || '')}"></div>`;
+  if (k === 'head') rsheet('แก้หัวเอกสาร', 'เดือน' + monthLabel(), `<label class="lbl" for="odtitle">ชื่อตาราง</label><textarea id="odtitle" class="odta" rows="4">${esc(d.title || OT_TITLES[otOpt.title])}</textarea>` + f('odno', 'เลขที่คำสั่ง', od.no) + f('oddate', 'ลงวันที่', od.date, 'date') +
+    '<button class="btn" data-otdsave="head">บันทึก</button><button class="btn ghost" data-otpclose="1">ยกเลิก</button>');
+  else rsheet('แก้ช่องลงชื่อ', 'เว้นว่าง = จุดไข่ปลาให้เขียนเอง', ['ผู้จัดเวร', 'ผู้ตรวจสอบ', 'ผู้อนุมัติ'].map((w, i) => { const s = (d.sign || [])[i] || []; return f('ods' + i, w + ' · ชื่อ', s[0]) + f('odp' + i, w + ' · ตำแหน่ง', s[1]); }).join('') +
+    '<button class="btn" data-otdsave="sign">บันทึก</button><button class="btn ghost" data-otpclose="1">ยกเลิก</button>');
+}
+function otDocSave(k) {
+  const v = id => $('#' + id).value.trim();
+  $('#rsheet').classList.add('hidden');
+  if (k === 'head') {
+    $('#otno').value = v('odno'); $('#otdate').value = v('oddate'); saveOtOrder();
+    const t = v('odtitle').replace(/\s+/g, ' ');
+    otInfoSave({ doc: { title: OT_TITLES.indexOf(t) >= 0 ? '' : t } }, 'บันทึกหัวเอกสารแล้ว');
+  } else otInfoSave({ doc: { sign: [0, 1, 2].map(i => [v('ods' + i), v('odp' + i)]) } }, 'บันทึกช่องลงชื่อแล้ว');
 }
 function otAdd() {
   const i = $('#otadd'), name = i.value.trim();
@@ -1587,27 +1672,28 @@ function otAdd() {
   i.value = '';
   otSend('apiOtSet', [S.code, S.ym, name, 0, ''], 'เพิ่มชื่อแล้ว แตะช่องวันที่เพื่อใส่เวร');
 }
-function otReport() {
-  const o = S.ot, info = otInfo(), PER = 16, pages = [], od = otOrder();
+function otReport(edit) {
+  const o = Object.assign({}, S.ot, { people: otRows() }), dx = (S.ot.x || {}).doc || {}, info = otInfo(), PER = 16, pages = [], od = otOrder();
   for (let i = 0; i < Math.max(o.people.length, 1); i += PER) pages.push(o.people.slice(i, i + PER));
-  const nameW = 15, posW = 16, rest = 100 - 3 - nameW - posW - 3 - 5;
+  const nameW = edit ? 11 : 15, posW = edit ? 11 : 16, rest = 100 - 3 - nameW - posW - 3 - 5;
   const widths = [3, nameW, posW].concat(info.days.map(() => +(rest / info.days.length).toFixed(3)), [3, 5]);
   const off = d => isOff(d) ? ' class="we"' : '';
   const dots = (v, n) => v ? `...<b>${esc(v)}</b>...` : '.'.repeat(n);
   const dt = od.date ? od.date.split('-').map(Number) : null;
-  const sign = (who, end) => `<div>ลงชื่อ${who}................................................${end}<br>(................................................)<br>ตำแหน่ง................................................</div>`;
+  const D48 = '.'.repeat(48), cell = (attr, v, cls) => edit ? `<button class="otcell${cls || ''}" ${attr}>${v || '&nbsp;'}</button>` : v;
+  const sign = (who, end, k) => { const s = (dx.sign || [])[k] || []; return `<div${edit ? ' class="oted"' : ''}>ลงชื่อ${who}${D48}${end}<br>(${s[0] ? '&ensp;' + esc(s[0]) + '&ensp;' : D48})<br>ตำแหน่ง${s[1] ? '&ensp;' + esc(s[1]) : D48}${edit && !k ? '<button class="otpen" data-otdoc="sign">แก้ช่องลงชื่อ</button>' : ''}</div>`; };
   const blank = `<tr><td></td><td class="l">หมายเหตุ</td><td></td>${info.days.map(d => `<td${off(d)}></td>`).join('')}<td></td><td></td></tr>`;
   const empty = o.people.length ? '' : Array.from({ length: 15 }, () => blank.replace('หมายเหตุ', '&nbsp;')).join('');
   return `<style>@page ot{size:${otOpt.paper} landscape;margin:8mm}</style>` + pages.map((rows, pi) => `<div class="ot-page">
     <div class="ot-no">${pi ? 'น.' + (pi + 1) : ''}</div>
-    <div class="ot-head">${OT_TITLES[otOpt.title]}<br>แนบท้ายคำสั่งโรงพยาบาลสุราษฎร์ธานี เลขที่ ${dots(od.no, 12)} ลงวันที่${dots(dt && dt[2], 12)}เดือน${dots(dt && MONTHS[dt[1] - 1], 20)}พ.ศ.${dots(dt && dt[0] + 543, 14)}<br>ประจำเดือน ${MONTHS[info.m - 1]} ${info.y + 543}</div>
+    <div class="ot-head">${edit && !pi ? '<button class="otpen" data-otdoc="head">แก้หัวเอกสาร</button>' : ''}${esc(dx.title || OT_TITLES[otOpt.title])}<br>แนบท้ายคำสั่งโรงพยาบาลสุราษฎร์ธานี เลขที่ ${dots(od.no, 12)} ลงวันที่${dots(dt && dt[2], 12)}เดือน${dots(dt && MONTHS[dt[1] - 1], 20)}พ.ศ.${dots(dt && dt[0] + 543, 14)}<br>ประจำเดือน ${MONTHS[info.m - 1]} ${info.y + 543}</div>
     <table class="ot-t">${cols(widths)}<thead><tr><th rowspan="2">ลำดับ</th><th rowspan="2">ชื่อ-สกุล</th><th>วันที่</th>${info.days.map(d => `<th${off(d)}>${d.d}</th>`).join('')}<th rowspan="2">OT</th><th rowspan="2">หมายเหตุ</th></tr>
     <tr><th>ตำแหน่ง</th>${info.days.map(d => `<th${off(d)}>${d.dow}</th>`).join('')}</tr></thead><tbody>` +
-    rows.map((p, i) => `<tr><td>${pi * PER + i + 1}</td><td class="l">${esc(p.name)}</td><td class="l p">${esc(p.pos)}</td>${info.days.map(d => `<td${off(d)}>${esc(p.days[d.d] || '')}</td>`).join('')}<td>${Object.keys(p.days).length}</td><td></td></tr>`).join('') + empty + blank +
+    rows.map((p, i) => `<tr><td>${pi * PER + i + 1}</td><td class="l">${cell(`data-otpos="${p.i}"`, esc(p.label))}</td><td class="l p">${cell(`data-otpos="${p.i}"`, esc(p.pos) || (edit ? '<i>ระบุตำแหน่ง</i>' : ''))}</td>${info.days.map(d => `<td${off(d)}>${cell(`data-otc="${p.i}|${d.d}" aria-label="${esc(firstName(p.label))} วันที่ ${d.d}"`, esc(p.days[d.d] || ''), p.edited && p.edited[d.d] ? ' chg' : '')}</td>`).join('')}<td>${Object.keys(p.days).length}</td><td class="p">${cell(`data-otpos="${p.i}"`, esc(p.note))}</td></tr>`).join('') + empty + blank +
     `</tbody></table>
     <div class="ot-legend"><span>ช = 08.00-16.00 น.</span><span>ช* 08.00 น. -15.00 น.</span></div>
     <div class="ot-unit">เจ้าหน้าที่ธนาคารเลือด ช</div>
-    <div class="ot-sign">${sign('ผู้จัด', 'ผู้จัดเวร')}${sign('ผู้จัด', 'ผู้ตรวจสอบ')}${sign('', 'ผู้อนุมัติ' + (pi < pages.length - 1 ? '&emsp;&emsp;น/' + (pi + 2) + '...' : ''))}</div></div>`).join('');
+    <div class="ot-sign">${sign('ผู้จัด', 'ผู้จัดเวร', 0)}${sign('ผู้จัด', 'ผู้ตรวจสอบ', 1)}${sign('', 'ผู้อนุมัติ' + (pi < pages.length - 1 ? '&emsp;&emsp;น/' + (pi + 2) + '...' : ''), 2)}</div></div>`).join('');
 }
 
 /* ---------- แก้ไข / ลบชื่อที่ลงไว้ ---------- */
@@ -1907,6 +1993,11 @@ document.addEventListener('click', e => {
   else if (t.dataset.otzoom) { otOpt.fit = !otOpt.fit; renderOt(); }
   else if (t.dataset.otpos) otPos(Number(t.dataset.otpos));
   else if (t.dataset.otpsave) otPosSave();
+  else if (t.dataset.otdoc) otDoc(t.dataset.otdoc);
+  else if (t.dataset.otdsave) otDocSave(t.dataset.otdsave);
+  else if (t.dataset.othide) { $('#rsheet').classList.add('hidden'); otInfoSave({ p: { [S.ot.people[t.dataset.othide].name]: { hide: true } } }, 'เอาออกจากใบแล้ว กดใส่คืนได้ด้านล่าง'); }
+  else if (t.dataset.otshow) otInfoSave({ p: { [S.ot.people[t.dataset.otshow].name]: { hide: false } } }, 'ใส่คืนแล้ว');
+  else if (t.dataset.otfix) { otOpt.chk = true; const z = t.dataset.otfix.split('|'); otSend('apiOtSet', [S.code, S.ot.ym, z[0], Number(z[1]), 'ช*'], 'ใส่ตามเอกสารแล้ว'); }
   else if (t.dataset.otpclose) $('#rsheet').classList.add('hidden');
   else if (t.id === 'otaddbtn') otAdd();
   else if (t.id === 'otreset') { if (t.classList.contains('confirm')) { t.classList.remove('confirm'); t.textContent = 'ล้างที่แก้เอง กลับตามข้อมูลจริง'; otSend('apiOtReset', [S.code, S.ym], 'กลับตามข้อมูลจริงแล้ว'); } else { t.classList.add('confirm'); t.textContent = 'แตะอีกครั้งเพื่อยืนยันการล้าง'; } }
@@ -1920,6 +2011,7 @@ $('#otpaper').addEventListener('change', e => { otOpt.paper = e.target.value ===
 $('#otno').addEventListener('change', () => { saveOtOrder(); if (S.ot) renderOt(); });
 $('#otno').addEventListener('input', saveOtOrder);
 $('#otdate').addEventListener('change', () => { saveOtOrder(); if (S.ot) renderOt(); });
+$('#otmonth').addEventListener('change', e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { S.ym = e.target.value; otOpt.chk = false; loadSummary(); } });
 $('#otadd').addEventListener('keydown', e => { if (e.key === 'Enter') otAdd(); });
 $('#q').addEventListener('input', suggest);
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { const f = $('#sugg button'); if (f) f.click(); } });
