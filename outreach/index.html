@@ -416,6 +416,18 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 .phadd label:focus-within{outline:3px solid var(--sun)}
 .phadd input{position:absolute;opacity:0;width:1px;height:1px}
 #rphotov img{width:100%;height:auto;display:block}
+body.solo nav,body.solo #rseg,body.solo .rtools,body.solo .monthbar,body.solo .fmon,body.solo .road,body.solo #rhint{display:none}
+body.solo .hero{padding-bottom:26px}
+body.solo{padding-bottom:24px;padding-top:0}
+#roster>.card{margin-bottom:12px}
+.fsend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.fsend .btn{width:auto;flex:1;min-width:200px}
+.fneed{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fneed button,.fneed span{min-height:44px;display:inline-flex;align-items:center;border:2px solid var(--sun);background:var(--sun-soft);color:var(--sun-dk);border-radius:14px;padding:4px 14px;font:inherit;font-size:15px;font-weight:600}
+.fneed button{cursor:pointer}
+.fneed .on{background:var(--red);border-color:var(--red);color:#fff}
+.fcal button.lack small{color:var(--red-dk);font-weight:700}
+.fcal button.lack.on small{color:#fff}
 .fgrp{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
 .fgrp>b{flex:none;width:66px;font-size:13px;color:var(--muted);padding-top:7px}
 .rchip.room{background:var(--sun-soft);color:var(--sun-dk)}
@@ -808,7 +820,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-11';
+const BUILD = '20261231-12';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -1848,12 +1860,23 @@ const isRoom = n => /\s*\(ห้อง\)$/.test(n), noRoom = n => String(n).repl
 const goers = r => (r.free || []).filter(n => !isRoom(n)), roomers = r => (r.free || []).filter(isRoom);
 const meAt = (r, me) => (r.free || []).findIndex(n => noRoom(n) === me);
 const roomSeg = () => `<div class="seg"><button data-froom="0" aria-pressed="${!S.ros.room}">ไปหน่วย</button><button data-froom="1" aria-pressed="${!!S.ros.room}">อยู่ห้อง</button></div>`;
+// หน้าเฉพาะเดือนสำหรับส่งให้เจ้าหน้าที่: ...?page=signup&m=2027-01
+const SOLO = typeof START_PAGE !== 'undefined' && START_PAGE === 'signup';
+const signupLink = () => (typeof API_URL !== 'undefined' ? location.origin + location.pathname : 'https://srthbloodbank.github.io/blood-roster-app/outreach/') + '?page=signup&m=' + S.ym;
+const lackOf = r => Math.max(0, (Number(r.need) || 0) - goers(r).length);
+async function sendLink() {
+  const lk = S.ros.rows.filter(r => r.date >= S.today && lackOf(r)), url = signupLink();
+  const text = 'ลงวันว่างออกหน่วย ' + monthLabel() + (lk.length ? '\nวันที่ยังขาดคน: ' + lk.map(r => dayOf(r.date) + ' (ขาด ' + lackOf(r) + ')').join(', ') : '') + '\nเปิดลิงก์ พิมพ์ชื่อ แล้วแตะวันที่สะดวกได้เลย\n' + url;
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast('คัดลอกแล้ว ไปวางในไลน์ได้เลย'); }
+  catch (e) { rsheet('ลิงก์สำหรับส่งไลน์', 'กดค้างเพื่อคัดลอก', `<div class="field"><input readonly value="${esc(url)}" aria-label="ลิงก์"></div><button class="btn ghost" data-rclose="1">ปิด</button>`); }
+}
 function renderFree() {
   const ad = S.ros.admin, rows = S.ros.rows, me = S.ros.me, pick = S.ros.pick, off = typeof API_URL !== 'undefined' && !API_URL;
   $('#rhint').innerHTML = ad ? 'ใส่<b>จำนวนคนที่ต้องการ</b>ของแต่ละวัน แล้วแอปจะบอกว่าขาดอีกกี่คน' : 'ลงล่วงหน้าได้ทีละเดือน เลือกเดือน แล้วแตะวันที่ตัวเองสะดวก';
   const y0 = Number(S.today.slice(0, 4)), m0 = Number(S.today.slice(5, 7)) - 1, mons = [];
   for (let i = 0; i < 6; i++) { const m = (m0 + i) % 12, y = y0 + Math.floor((m0 + i) / 12), k = y + '-' + String(m + 1).padStart(2, '0'); mons.push(`<button data-fmon="${k}" aria-pressed="${k === S.ym}">${MSHORT[m]} ${String(y + 543).slice(2)}</button>`); }
-  const top = `<div class="fmon">${mons.join('')}</div>` + (off ? '<div class="card fwait"><b>ยังไม่เปิดให้ลงชื่อ</b><br>หน้านี้รอเชื่อมกับ Google Sheet ก่อน จึงจะบันทึกชื่อและรูปได้</div>' : '') + '<div class="card" id="fphoto"></div>';
+  const top = `<div class="fmon">${mons.join('')}</div>` + (off ? '<div class="card fwait"><b>ยังไม่เปิดให้ลงชื่อ</b><br>หน้านี้รอเชื่อมกับ Google Sheet ก่อน จึงจะบันทึกชื่อและรูปได้</div>' : '') + (SOLO ? '' : `<div class="card fsend"><div><b>ส่งให้เจ้าหน้าที่ลงชื่อ</b><div class="muted" style="font-size:14px">ลิงก์เฉพาะเดือน ${monthLabel()}</div></div><button class="btn sun" id="flink">ส่งลิงก์เดือนนี้</button></div>`) + '<div class="card" id="fphoto"></div>';
   setTimeout(drawPhotos, 0);
   if (!rows.length) { $('#roster').innerHTML = top + '<div class="card muted">เดือนนี้ยังไม่มีแผนออกหน่วย</div>'; return; }
   const byDay = {}; rows.forEach((r, ri) => (byDay[dayOf(r.date)] = byDay[dayOf(r.date)] || []).push(ri));
@@ -1863,18 +1886,19 @@ function renderFree() {
     const l = byDay[d], r = l && rows[l[0]];
     if (!l || r.date < S.today) { cal += `<span>${d}</span>`; continue; }
     const c = l.reduce((s, i) => s + goers(rows[i]).length, 0), mi = me ? l.map(i => rows[i].free[meAt(rows[i], me)]).find(Boolean) : '', mine = !!mi, on = pick.has(r.date + '|' + r.unitNo);
-    cal += `<button data-fday="${d}" class="${mine ? 'mine' : on ? 'on' : ''}" aria-pressed="${!!on}" aria-label="วันที่ ${d} ${esc(r.place)} ลงแล้ว ${c} คน">${d}<small>${mine ? (isRoom(mi) ? 'อยู่ห้อง' : 'ลงแล้ว') : c + ' คน'}</small></button>`;
+    cal += `<button data-fday="${d}" class="${mine ? 'mine' : (on ? 'on' : '') + (lackOf(r) ? ' lack' : '')}" aria-pressed="${!!on}" aria-label="วันที่ ${d} ${esc(r.place)} ลงแล้ว ${c} คน">${d}<small>${mine ? (isRoom(mi) ? 'อยู่ห้อง' : 'ลงแล้ว') : lackOf(r) ? 'ขาด ' + lackOf(r) : c + ' คน'}</small></button>`;
   }
   const next = rows.filter(r => r.date >= S.today), none = next.filter(r => !goers(r).length).length;
   const lack = next.reduce((s, r) => s + Math.max(0, (Number(r.need) || 0) - goers(r).length), 0);
-  const sum = !next.length ? 'เดือนนี้ออกหน่วยครบทุกวันแล้ว เลือกเดือนถัดไปด้านบนได้เลย' : `เหลือออกหน่วย <b>${next.length} วัน</b> · ` + (none ? `ยังไม่มีคนลงชื่อ <b>${none} วัน</b>` : 'มีคนลงชื่อทุกวันแล้ว') + (lack ? ` · ขาดรวม <b>${lack} คน</b>` : '');
+  const sum = !next.length ? (SOLO ? 'เดือนนี้ออกหน่วยครบทุกวันแล้ว ขอลิงก์เดือนใหม่จากหัวหน้า' : 'เดือนนี้ออกหน่วยครบทุกวันแล้ว เลือกเดือนถัดไปด้านบนได้เลย') : `เหลือออกหน่วย <b>${next.length} วัน</b> · ` + (none ? `ยังไม่มีคนลงชื่อ <b>${none} วัน</b>` : 'มีคนลงชื่อทุกวันแล้ว') + (lack ? ` · ขาดรวม <b>${lack} คน</b>` : '');
   const form = ad || !next.length ? '' : `<div class="card"><p class="fstep">1. ชื่อของฉัน</p>
     <div class="field"><input id="fme" list="nicklist" autocomplete="off" maxlength="40" placeholder="พิมพ์ชื่อ เช่น ดาว" value="${esc(me)}" aria-label="ชื่อของฉัน"></div>
     <p class="fstep" style="margin-top:14px">2. ไปหน่วย หรืออยู่ห้อง</p>${roomSeg()}
     <p class="fstep" style="margin-top:14px">3. แตะวันที่สะดวก เลือกได้หลายวัน</p>
     <div class="fcal">${cal}</div><p class="muted fkey">กรอบแดง = วันที่ออกหน่วย · สีเขียว = วันที่ลงแล้ว แตะเพื่อเอาออก</p>
     <button class="btn" id="fsave" ${pick.size && !off ? '' : 'disabled'}>${pick.size ? 'ลงชื่อ' + (S.ros.room ? 'อยู่ห้อง ' : 'ไปหน่วย ') + pick.size + ' วัน' : 'ยังไม่ได้เลือกวัน'}</button></div>`;
-  $('#roster').innerHTML = top + form + `<div class="card fsum">${sum}</div><div class="rlist">` + rows.map((r, ri) => {
+  const nl = next.filter(lackOf), needBox = nl.length ? `<div class="card"><b>วันที่ยังต้องการคนเพิ่ม</b><div class="fneed">` + nl.map(r => { const t = `${esc(DSHORT[r.dow] || '')} ${dayOf(r.date)} · ขาด ${lackOf(r)} คน`; return ad ? `<span>${t}</span>` : `<button data-fday="${dayOf(r.date)}" class="${pick.has(r.date + '|' + r.unitNo) ? 'on' : ''}">${t}</button>`; }).join('') + '</div></div>' : '';
+  $('#roster').innerHTML = top + needBox + form + `<div class="card fsum">${sum}</div><div class="rlist">` + rows.map((r, ri) => {
     const past = r.date < S.today, names = goers(r), rooms = roomers(r), need = Number(r.need) || 0, d = need - names.length;
     const chip = n => `<button class="rchip${isRoom(n) ? ' room' : ''}" data-rfree="${ri}|${r.free.indexOf(n)}"><span class="nm">${esc(noRoom(n))}</span></button>`;
     if (past && next.length) return '';
@@ -1957,9 +1981,10 @@ async function loadPhotos() {
 function drawPhotos() {
   const box = $('#fphoto'); if (!box) return;
   const ad = S.ros.admin, l = S.ros.ph[S.ym] || [];
+  box.classList.toggle('hidden', SOLO && !l.length);
   box.innerHTML = '<b>รูปตารางจากหัวหน้า</b>' + (l.length ? '<div class="fphs">' + l.map((p, i) => `<div class="fph"><button class="phv" data-phv="${i}" aria-label="ดูรูปที่ ${i + 1} เต็มจอ"><img alt="รูปตารางที่ ${i + 1}" src="${esc(p.data)}"></button>${ad ? `<button class="phd" data-phd="${i}">ลบรูป</button>` : ''}</div>`).join('') + '</div>' : '<div class="muted" style="font-size:14px">เดือนนี้ยังไม่มีรูป</div>') +
     (ad ? (l.length < 4 ? '<div class="phadd"><label>ถ่ายรูป<input type="file" accept="image/*" capture="environment" data-phf="1"></label><label>เลือกรูป<input type="file" accept="image/*" data-phf="1"></label></div>' : '<p class="muted" style="font-size:14px">ใส่ได้เดือนละ 4 รูป ลบรูปเก่าก่อน</p>')
-        : '<button class="rtool" data-phopen="1" style="margin-top:12px;width:100%">+ เพิ่มรูป (หัวหน้า)</button>');
+        : SOLO ? '' : '<button class="rtool" data-phopen="1" style="margin-top:12px;width:100%">+ เพิ่มรูป (หัวหน้า)</button>');
 }
 // ย่อรูปก่อนส่ง ตัวหนังสือยังอ่านออก
 const shrink = f => new Promise((ok, no) => {
@@ -2206,6 +2231,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.phv) viewPhoto(Number(t.dataset.phv));
   else if (t.dataset.phopen) toggleRosterAdmin();
   else if (t.dataset.phd) { if (t.dataset.sure) { const p = (S.ros.ph[S.ym] || [])[Number(t.dataset.phd)]; photoDo(ym => run('apiPhotoDel', S.code, ym, p.id), 'ลบรูปแล้ว'); } else { t.dataset.sure = 1; t.textContent = 'แตะอีกครั้งเพื่อลบ'; } }
+  else if (t.id === 'flink') sendLink();
   else if (t.dataset.froom) { S.ros.room = t.dataset.froom === '1'; document.querySelectorAll('[data-froom]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.froom === '1') === S.ros.room))); const m = $('#fme'); if (m) S.ros.me = cleanNick(m.value); if ($('#rsheet').classList.contains('hidden')) renderFree(); }
   else if (t.dataset.fday) tapDay(Number(t.dataset.fday));
   else if (t.id === 'fsave') saveDays();
@@ -2255,6 +2281,13 @@ setTimeout(greet, 700);
 if (typeof API_URL !== 'undefined' && !API_URL) { S.code = 'local'; } // ยังไม่เชื่อม: ไม่มีข้อมูลลับให้ล็อก
 if (!S.ym) S.ym = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).slice(0, 7);
 if (typeof START_PAGE !== 'undefined' && ['table', 'roster', 'sum'].indexOf(START_PAGE) !== -1) go(START_PAGE);
+if (SOLO) {
+  const m = new URLSearchParams(location.search).get('m') || '';
+  if (/^20\d\d-(0[1-9]|1[0-2])$/.test(m)) { S.ym = m; S.ros.seen = true; }
+  document.body.classList.add('solo');
+  go('roster');
+  $('#title').textContent = 'ลงวันว่างออกหน่วย ' + monthLabel();
+}
 // ดึงข้อมูลล่าสุดอัตโนมัติ: ทุก 2 นาที และทุกครั้งที่กลับมาเปิดหน้านี้
 setInterval(() => { if (!document.hidden && !S.edit && !document.querySelector('.paybox[open]') && $('#rsheet').classList.contains('hidden')) refresh(false); }, 120000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
