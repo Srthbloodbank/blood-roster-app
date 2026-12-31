@@ -804,7 +804,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-9';
+const BUILD = '20261231-10';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -2069,14 +2069,18 @@ function runAdd() {
 function toggleRosterAdmin() {
   if (S.ros.admin) { S.ros.admin = false; renderRoster(); return; }
   if (S.code) { S.ros.admin = true; renderRoster(); toast('เปิดโหมดจัดเวรแล้ว'); return; }
-  rsheet('โหมดจัดเวร', 'สำหรับผู้จัดเวร ใส่รหัสเพื่อเพิ่ม/ลบชื่อและใส่ยอด', `<div class="field"><input id="rscode" type="password" inputmode="numeric" maxlength="8" placeholder="••••" aria-label="รหัสผู้จัดเวร"></div>
+  rsheet('โหมดจัดเวร', 'สำหรับผู้จัดเวร ใส่รหัสเพื่อเพิ่ม/ลบชื่อและใส่ยอด', `<div class="field"><input id="rscode" type="text" name="roster-code" inputmode="numeric" maxlength="12" autocomplete="off" autocorrect="off" data-1p-ignore data-lpignore="true" placeholder="ตัวเลข 4 หลัก" aria-label="รหัสผู้จัดเวร"></div><p id="rscmsg" class="flack" role="alert"></p>
     <button class="btn" data-rgo="code">เปิดโหมดจัดเวร</button><button class="btn ghost" data-rclose="1">ยกเลิก</button>`);
   setTimeout(() => $('#rscode').focus(), 60);
 }
 async function checkRosterCode() {
-  const code = $('#rscode').value.trim();
+  // รับเลขไทยและตัดช่องว่างให้
+  const code = $('#rscode').value.replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c)).replace(/\D/g, ''), b = document.querySelector('[data-rgo="code"]'), m = $('#rscmsg');
+  if (!code) { m.textContent = 'ใส่รหัสก่อน'; return; }
+  if (b.disabled) return;
+  b.disabled = true; b.textContent = 'กำลังตรวจรหัส รอสักครู่…'; m.textContent = '';
   try { await run('apiRosterCheck', code); S.code = code; S.ros.admin = true; closeRs(); renderRoster(); toast('เปิดโหมดจัดเวรแล้ว'); }
-  catch (e) { toast(e.message || e, true); }
+  catch (e) { b.disabled = false; b.textContent = 'เปิดโหมดจัดเวร'; m.textContent = String(e.message || e); }
 }
 // พิมพ์ตารางเวร (A4 แนวนอน แบบกระดาษเดิม)
 function rosterReport() {
