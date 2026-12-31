@@ -420,6 +420,7 @@ body.solo nav,body.solo #rseg,body.solo .rtools,body.solo .monthbar,body.solo .f
 body.solo .hero{padding-bottom:26px}
 body.solo{padding-bottom:24px;padding-top:0}
 #roster>.card{margin-bottom:12px}
+.fdone{border:2px solid var(--mint);background:var(--mint-soft)}
 .fsend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .fsend .btn{width:auto;flex:1;min-width:200px}
 .fneed{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -820,7 +821,7 @@ body.solo{padding-bottom:24px;padding-top:0}
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-12';
+const BUILD = '20261231-13';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -1853,7 +1854,9 @@ function renderRoster() {
 /* ---------- ลงวันว่าง: ทุกคนลงชื่อวันที่สะดวก ก่อนผู้จัดจัดเวรจริง (ไม่แยกตำแหน่ง) ---------- */
 S.ros.mode = 'free'; S.ros.pick = new Set(); // วันที่กำลังเลือก
 const cleanNick = n => String(n || '').replace(/\s+/g, ' ').trim().replace(/^(RN|NA|BB|พนักงานขับรถ|คนขับรถ|คนขับ)[\s.:]+/i, '').trim();
-const myNick = v => { try { if (v) localStorage.setItem('myNick', v); return localStorage.getItem('myNick') || ''; } catch (e) { return v || ''; } };
+// ไม่จำชื่อไว้ในเครื่อง ช่องชื่อว่างทุกครั้ง กันสับสนเมื่อส่งต่อหรือใช้เครื่องร่วมกัน
+try { localStorage.removeItem('myNick'); } catch (e) {}
+const myNick = () => '';
 S.ros.me = myNick(); S.ros.room = false;
 // คนอยู่ห้องเก็บชื่อเป็น "จิ๊ก (ห้อง)" แยกจากคนไปหน่วย
 const isRoom = n => /\s*\(ห้อง\)$/.test(n), noRoom = n => String(n).replace(/\s*\(ห้อง\)$/, ''), withRoom = (n, r) => noRoom(n) + (r ? ' (ห้อง)' : '');
@@ -1891,7 +1894,9 @@ function renderFree() {
   const next = rows.filter(r => r.date >= S.today), none = next.filter(r => !goers(r).length).length;
   const lack = next.reduce((s, r) => s + Math.max(0, (Number(r.need) || 0) - goers(r).length), 0);
   const sum = !next.length ? (SOLO ? 'เดือนนี้ออกหน่วยครบทุกวันแล้ว ขอลิงก์เดือนใหม่จากหัวหน้า' : 'เดือนนี้ออกหน่วยครบทุกวันแล้ว เลือกเดือนถัดไปด้านบนได้เลย') : `เหลือออกหน่วย <b>${next.length} วัน</b> · ` + (none ? `ยังไม่มีคนลงชื่อ <b>${none} วัน</b>` : 'มีคนลงชื่อทุกวันแล้ว') + (lack ? ` · ขาดรวม <b>${lack} คน</b>` : '');
-  const form = ad || !next.length ? '' : `<div class="card"><p class="fstep">1. ชื่อของฉัน</p>
+  // ทุกวันที่เหลือใส่จำนวนที่ต้องการแล้วและคนครบ → ซ่อนช่องลงชื่อ เหลือแค่ตาราง
+  const full = next.length > 0 && next.every(r => Number(r.need) > 0 && !lackOf(r));
+  const form = ad || !next.length ? '' : full ? '<div class="card fdone"><b>จัดเวรครบทุกวันแล้ว</b><div class="muted">ดูรายชื่อแต่ละวันด้านล่าง ถ้าไม่สะดวก แตะชื่อตัวเองเพื่อเอาออก</div></div>' : `<div class="card"><p class="fstep">1. ชื่อของฉัน</p>
     <div class="field"><input id="fme" list="nicklist" autocomplete="off" maxlength="40" placeholder="พิมพ์ชื่อ เช่น ดาว" value="${esc(me)}" aria-label="ชื่อของฉัน"></div>
     <p class="fstep" style="margin-top:14px">2. ไปหน่วย หรืออยู่ห้อง</p>${roomSeg()}
     <p class="fstep" style="margin-top:14px">3. แตะวันที่สะดวก เลือกได้หลายวัน</p>
@@ -1909,7 +1914,7 @@ function renderFree() {
              : `<span class="rtag${need && d <= 0 ? ' full' : ''}">ไปหน่วย<b>${names.length}${need ? '/' + need : ''}</b>${rooms.length ? `<small>ห้อง ${rooms.length}</small>` : ''}</span>`}
       </div>
       <div class="fgrp"><b>ไปหน่วย</b><div class="rnames">${names.map(chip).join('')}
-        ${past ? (names.length ? '' : '<span class="muted">ไม่มีคนลงชื่อ</span>') : off ? '<span class="muted">ยังไม่มีคนลงชื่อ</span>' : `<button class="radd big" data-rfadd="${ri}">+ ลงชื่อ</button>`}</div></div>
+        ${past || (full && !ad) ? (names.length ? '' : '<span class="muted">ไม่มีคนลงชื่อ</span>') : off ? '<span class="muted">ยังไม่มีคนลงชื่อ</span>' : `<button class="radd big" data-rfadd="${ri}">+ ลงชื่อ</button>`}</div></div>
       ${rooms.length ? `<div class="fgrp"><b>อยู่ห้อง</b><div class="rnames">${rooms.map(chip).join('')}</div></div>` : ''}
       ${need && !past ? `<p class="flack${d <= 0 ? ' ok' : ''}">${d > 0 ? 'ขาดอีก ' + d + ' คน' : 'คนครบแล้ว'}</p>` : ''}
     </div>`;
@@ -1928,8 +1933,8 @@ function saveDays() {
   const n = cleanNick($('#fme').value), keys = [...S.ros.pick];
   if (n.length < 2) { toast('พิมพ์ชื่อของฉันก่อน', true); $('#fme').focus(); return; }
   if (!keys.length) { toast('แตะเลือกวันก่อน', true); return; }
-  S.ros.me = myNick(n);
-  rosterDo('apiFreeDays', [withRoom(n, S.ros.room), keys], `ลงชื่อ ${n} ${S.ros.room ? 'อยู่ห้อง' : 'ไปหน่วย'} ${keys.length} วันแล้ว`).then(ok => { if (ok) { S.ros.pick.clear(); renderFree(); } });
+  S.ros.me = n;
+  rosterDo('apiFreeDays', [withRoom(n, S.ros.room), keys], `ลงชื่อ ${n} ${S.ros.room ? 'อยู่ห้อง' : 'ไปหน่วย'} ${keys.length} วันแล้ว`).then(ok => { if (ok) { S.ros.pick.clear(); S.ros.me = ''; renderFree(); } });
 }
 function openFree(ri) {
   const r = S.ros.rows[ri], have = (r.free || []).map(noRoom), me = myNick();
