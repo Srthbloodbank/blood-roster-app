@@ -123,11 +123,14 @@ header{position:relative;z-index:5;--hh:112px;--tw:calc(var(--hh)*1.2);min-heigh
  .paper .st2{break-before:auto}
 }
 
-.helplink{display:block;background:linear-gradient(135deg,#eaf3ff,#dce9fa);color:#14263a;border:1px solid #9fbede;border-left:5px solid #2d6cdf;border-radius:10px;padding:12px 14px;margin-bottom:14px;text-decoration:none;font-size:15px;transition:transform .15s,box-shadow .15s}
-.helplink:hover,.helplink:focus{transform:translateY(-1px);box-shadow:0 3px 10px rgba(45,108,223,.2)}
-.helplink b{font-size:16px}
-[data-theme="dark"] .helplink{background:linear-gradient(135deg,#1a2d47,#162238);color:#e8f0fa;border-color:#2d4967;border-left-color:#4a90ff}
-[data-theme="dark"] .helplink .mute{color:#8fa5bf}
+.helplink{display:block;background:linear-gradient(135deg,#ffe8ea,#fdd4d8);color:#5a0e1e;border:1px solid #e4a8af;border-left:5px solid #c41e3a;border-radius:10px;padding:12px 14px;margin-bottom:14px;text-decoration:none;font-size:15px;transition:transform .15s,box-shadow .15s}
+.helplink:hover,.helplink:focus{transform:translateY(-1px);box-shadow:0 3px 10px rgba(196,30,58,.25);background:linear-gradient(135deg,#ffdce0,#fcc4c9)}
+.helplink b{font-size:16px;color:#8f1626}
+.helplink .warn{display:block;margin-top:4px;font-size:13px;color:#a01830;font-weight:600}
+[data-theme="dark"] .helplink{background:linear-gradient(135deg,#3a1a22,#2e1016);color:#ffdce0;border-color:#5f2029;border-left-color:#ff5062}
+[data-theme="dark"] .helplink b{color:#ffb8bf}
+[data-theme="dark"] .helplink .warn{color:#ffa3af}
+[data-theme="dark"] .helplink .mute{color:#d89098}
 .tdybar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--tdy);border-radius:10px;padding:12px 14px;margin-bottom:14px}
 .tdyd{flex:none;width:52px;text-align:center;line-height:1.05}
 .tdyd b{display:block;font-size:30px;font-weight:700;color:var(--tdy)}
@@ -343,7 +346,7 @@ function todayBar(){
 }
 var HELP_URL="https://docs.google.com/forms/d/1AJXx71PvvDXJoI6uw0naQsXAkKjB7t7IbKZwjY5gTDs/viewform";
 function vView(){
-  var h='<a class="helplink" href="'+HELP_URL+'" target="_blank" rel="noopener">📖 <b>การคัดเลือกผู้บริจาคโลหิต</b> <span class="mute">(สำหรับแพทย์)</span></a>';
+  var h='<a class="helplink" href="'+HELP_URL+'" target="_blank" rel="noopener">🩸 <b>การคัดเลือกผู้บริจาคโลหิต</b> <span class="mute">(สำหรับแพทย์)</span><span class="warn">⚠️ แพทย์ทุกคนต้องศึกษา/ทบทวนก่อนออกหน่วย ทุกปี</span></a>';
   h+=todayBar()+mbar()+tbl(evs(S.ym),true);
   var rs=doc(S.reserve);
   h+='<div class="note">'+(rs?'<b>แพทย์สำรอง</b> '+esc(rs.name)+(rs.tel?' <span class="tel">'+esc(rs.tel)+'</span>':'')+'<br>':'')+'<b>หมายเหตุ</b> '+esc(S.note)+'</div>';
