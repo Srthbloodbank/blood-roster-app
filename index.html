@@ -501,10 +501,14 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .bnav button svg{width:22px;height:22px}
 .bnav button.on{color:var(--red);font-weight:600}
 .bnav button.on svg{stroke:var(--red)}
-.pg-title{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:-4px -16px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.pg-title{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:-4px -16px 0;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .pg-title-ic{font-size:32px}
 .pg-title-nm{font-size:18px;font-weight:700;color:var(--fg)}
 .pg-title-desc{font-size:12px;color:var(--mute);margin-top:2px}
+.sub-tabs{display:flex;gap:0;margin:12px 0;background:var(--card);border-radius:var(--r2);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh1)}
+.sub-tab{flex:1;padding:10px 4px;text-align:center;font-size:12px;font-weight:600;color:var(--mute);border:none;background:transparent;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap}
+.sub-tab.on{color:var(--red);border-bottom-color:var(--red);background:var(--card)}
+.sub-tab:not(.on):hover{background:var(--card2)}
 
 /* ===== LOADING ===== */
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite}
@@ -571,8 +575,28 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 
 <!-- PAGE TITLES -->
 <div class="pg-title" id="pgTitleRoster" style="display:none"><div class="pg-title-ic">🏥</div><div><div class="pg-title-nm">เวรแพทย์ออกหน่วย</div><div class="pg-title-desc">จัดการเวร · ลงแผน · ตั้งค่า</div></div></div>
+<div class="sub-tabs" id="rosterTabs" style="display:none">
+ <button class="sub-tab on" data-rt="sched">ตารางเวร</button>
+ <button class="sub-tab" data-rt="plan">ลงแผนเดือน</button>
+ <button class="sub-tab" data-rt="places">รายชื่อหน่วย</button>
+ <button class="sub-tab" data-rt="admin">แอดมิน</button>
+</div>
+
 <div class="pg-title" id="pgTitleSupply" style="display:none"><div class="pg-title-ic">📦</div><div><div class="pg-title-nm">เบิกของออกหน่วย</div><div class="pg-title-desc">บันทึก · ประวัติ · บันทึกข้อความ · อาหาร</div></div></div>
+<div class="sub-tabs" id="supplyTabs" style="display:none">
+ <button class="sub-tab on" data-st="main">บันทึก</button>
+ <button class="sub-tab" data-st="hist">ประวัติ</button>
+ <button class="sub-tab" data-st="memo">สรุป</button>
+ <button class="sub-tab" data-st="food">อาหาร</button>
+ <button class="sub-tab" data-st="plan">แผน</button>
+</div>
+
 <div class="pg-title" id="pgTitleOutreach" style="display:none"><div class="pg-title-ic">🚐</div><div><div class="pg-title-nm">ออกหน่วยเคลื่อนที่</div><div class="pg-title-desc">ลงชื่อ · เวรห้อง · สรุปรายงาน</div></div></div>
+<div class="sub-tabs" id="outreachTabs" style="display:none">
+ <button class="sub-tab on" data-ot="checkin">ลงชื่อ</button>
+ <button class="sub-tab" data-ot="room">เวรห้อง</button>
+ <button class="sub-tab" data-ot="summary">สรุป</button>
+</div>
 
 <!-- SCHEDULE -->
 <div class="sec" id="secSched">
@@ -2579,44 +2603,71 @@ document.addEventListener('click',function(e){
 });
 
 /* ===== PAGE NAVIGATION ===== */
-var PAGE_MAP={
-  home:['clock-bar','heroWrap','stats','secSched','secApps'],
-  roster:['secSched','secForecast','secPlan','secPlaces','secAdmin','secDir','secCoord','tvOv'],
-  supply:['secSupply','secSupHist','secSupMemo','secSupEst','secSupFood','secSupVerify'],
-  outreach:['secOutreach','secRoom','secDocs']
-};
-var curPage='home';
+var ALL_SECS=['clock-bar','heroWrap','stats','secSched','secApps','secForecast','secPlan','secPlaces','secAdmin','secDir','secCoord','tvOv','secSupply','secSupHist','secSupMemo','secSupEst','secSupFood','secSupVerify','secOutreach','secRoom','secDocs'];
+var HOME_SECS=['clock-bar','heroWrap','stats','secSched','secApps'];
+var ROSTER_SUB={sched:['secSched','secForecast'],plan:['secPlan'],places:['secPlaces','secDir','secCoord'],admin:['secAdmin']};
+var SUPPLY_SUB={main:['secSupply'],hist:['secSupHist'],memo:['secSupMemo','secSupVerify'],food:['secSupFood'],plan:['secSupEst']};
+var OUTREACH_SUB={checkin:['secOutreach'],room:['secRoom'],summary:['secDocs']};
+var curPage='home',curRosterTab='sched',curSupplyTab='main',curOutreachTab='checkin';
 window.switchPage=switchPage;
-function switchPage(pg){
-  curPage=pg;
-  var allIds={};Object.keys(PAGE_MAP).forEach(function(p){PAGE_MAP[p].forEach(function(id){allIds[id]=1})});
-  Object.keys(allIds).forEach(function(id){
-    var el=document.getElementById(id);
-    if(!el){var c=document.querySelector('.'+id);if(c)el=c;}
-    if(el)el.style.display='none';
+
+function hideAll(){
+  ALL_SECS.forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none'});
+  ['pgTitleRoster','pgTitleSupply','pgTitleOutreach','rosterTabs','supplyTabs','outreachTabs'].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.style.display='none';
   });
-  var show=PAGE_MAP[pg]||[];
-  show.forEach(function(id){
-    var el=document.getElementById(id);
-    if(!el){var c=document.querySelector('.'+id);if(c)el=c;}
-    if(el){
-      if(id==='secSupHist'||id==='secSupMemo'||id==='secSupEst'||id==='secSupFood'||id==='secSupVerify')return;
-      el.style.display='';
+}
+function showSecs(ids){
+  ids.forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=''});
+}
+function setSubActive(containerId,attr,val){
+  var c=document.getElementById(containerId);if(!c)return;
+  c.querySelectorAll('.sub-tab').forEach(function(b){b.classList.toggle('on',b.getAttribute(attr)===val)});
+}
+
+function switchPage(pg,sub){
+  curPage=pg;hideAll();
+  if(pg==='home'){
+    showSecs(HOME_SECS);
+  }else if(pg==='roster'){
+    if(sub)curRosterTab=sub;
+    document.getElementById('pgTitleRoster').style.display='flex';
+    document.getElementById('rosterTabs').style.display='flex';
+    showSecs(ROSTER_SUB[curRosterTab]||[]);
+    setSubActive('rosterTabs','data-rt',curRosterTab);
+    if(curRosterTab==='admin'){
+      var ab=document.getElementById('adminBody');if(ab)ab.style.display='';
+      renderAdmin();
     }
-  });
-  ['pgTitleRoster','pgTitleSupply','pgTitleOutreach'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el)el.style.display='none';
-  });
-  var titleMap={roster:'pgTitleRoster',supply:'pgTitleSupply',outreach:'pgTitleOutreach'};
-  if(titleMap[pg]){var t=document.getElementById(titleMap[pg]);if(t)t.style.display='flex';}
+  }else if(pg==='supply'){
+    if(sub)curSupplyTab=sub;
+    document.getElementById('pgTitleSupply').style.display='flex';
+    document.getElementById('supplyTabs').style.display='flex';
+    showSecs(SUPPLY_SUB[curSupplyTab]||[]);
+    setSubActive('supplyTabs','data-st',curSupplyTab);
+  }else if(pg==='outreach'){
+    if(sub)curOutreachTab=sub;
+    document.getElementById('pgTitleOutreach').style.display='flex';
+    document.getElementById('outreachTabs').style.display='flex';
+    showSecs(OUTREACH_SUB[curOutreachTab]||[]);
+    setSubActive('outreachTabs','data-ot',curOutreachTab);
+  }
   var btns=document.querySelectorAll('.bnav button');
   btns.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-pg')===pg)});
-  window.scrollTo(0,0);
+  if(!sub)window.scrollTo(0,0);
 }
+
 document.getElementById('bnav').addEventListener('click',function(e){
-  var btn=e.target.closest('[data-pg]');
-  if(btn)switchPage(btn.getAttribute('data-pg'));
+  var btn=e.target.closest('[data-pg]');if(btn)switchPage(btn.getAttribute('data-pg'));
+});
+document.getElementById('rosterTabs').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-rt]');if(btn)switchPage('roster',btn.getAttribute('data-rt'));
+});
+document.getElementById('supplyTabs').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-st]');if(btn)switchPage('supply',btn.getAttribute('data-st'));
+});
+document.getElementById('outreachTabs').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-ot]');if(btn)switchPage('outreach',btn.getAttribute('data-ot'));
 });
 
 /* ===== INIT ===== */
