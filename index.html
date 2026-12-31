@@ -2,496 +2,514 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<title>BBMS — Blood Bank Management System</title>
+<title>BBMS — ระบบจัดการงานธนาคารเลือด</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&display=swap">
+<meta name="theme-color" content="#0f2440">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --o1:#1a6fb5;--o2:#0e4a7d;--o3:#082d4f;
-  --card:rgba(255,255,255,.95);--glass:rgba(255,255,255,.13);--glassBr:rgba(255,255,255,.22);
-  --ink:#1a1a2e;--mute:#546e8a;--line:rgba(0,80,160,.1);
-  --ok:#00a381;--okBg:#d5f5e3;--warn:#e67e22;--warnBg:#fef3cd;
-  --crim:#e74c3c;--sky:#74b9ff;--gold:#fdcb6e;--purple:#a29bfe;--pink:#fd79a8;--teal:#00b894;
-  --sh-card:0 8px 24px rgba(4,30,61,.2);
-  --sh-float:0 12px 40px rgba(4,30,61,.3);
+  --bg1:#0f2440;--bg2:#162d50;--bg3:#1a3660;
+  --card:#ffffff;--card2:#f8fafd;--cardBr:rgba(0,0,0,.06);
+  --glass:rgba(255,255,255,.08);--glassBr:rgba(255,255,255,.12);
+  --ink:#1a1a2e;--ink2:#2d3748;--mute:#64748b;--mute2:#94a3b8;
+  --line:#e2e8f0;--lineDk:rgba(255,255,255,.08);
+  --red:#ef4444;--redBg:#fef2f2;--redSoft:#fca5a5;
+  --blue:#3b82f6;--blueBg:#eff6ff;--blueSoft:#93c5fd;
+  --teal:#10b981;--tealBg:#ecfdf5;--tealSoft:#6ee7b7;
+  --amber:#f59e0b;--amberBg:#fffbeb;--amberSoft:#fcd34d;
+  --purple:#8b5cf6;--purpleBg:#f5f3ff;
+  --pink:#ec4899;--pinkBg:#fdf2f8;
+  --sh1:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --sh2:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --sh3:0 10px 30px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.06);
+  --r1:12px;--r2:16px;--r3:20px;
+}
+[data-theme="dark"]{
+  --card:#1e293b;--card2:#1a2332;--cardBr:rgba(255,255,255,.06);
+  --ink:#e2e8f0;--ink2:#cbd5e1;--mute:#94a3b8;--mute2:#64748b;
+  --line:#334155;
+  --redBg:#451a1a;--blueBg:#1a2744;--tealBg:#1a3a2e;--amberBg:#3d2e0a;--purpleBg:#2a1f4e;--pinkBg:#3d1a2e;
+  --sh1:0 1px 3px rgba(0,0,0,.2);--sh2:0 4px 12px rgba(0,0,0,.3);--sh3:0 10px 30px rgba(0,0,0,.4);
+  color-scheme:dark;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --o1:#0a3060;--o2:#051a38;--o3:#020e1e;
-  --card:rgba(10,36,66,.94);--glass:rgba(255,255,255,.08);--glassBr:rgba(255,255,255,.14);
-  --ink:#dce8f5;--mute:#7a9ec0;--line:rgba(100,180,255,.1);
-  --okBg:#0a3d2e;--ok:#2ecc71;--warnBg:#3d2e0a;--warn:#f0b040;
-  --crim:#ff6b81;--sh-card:0 8px 24px rgba(0,0,0,.5);--sh-float:0 12px 40px rgba(0,0,0,.5);
+  --card:#1e293b;--card2:#1a2332;--cardBr:rgba(255,255,255,.06);
+  --ink:#e2e8f0;--ink2:#cbd5e1;--mute:#94a3b8;--mute2:#64748b;
+  --line:#334155;
+  --redBg:#451a1a;--blueBg:#1a2744;--tealBg:#1a3a2e;--amberBg:#3d2e0a;--purpleBg:#2a1f4e;--pinkBg:#3d1a2e;
+  --sh1:0 1px 3px rgba(0,0,0,.2);--sh2:0 4px 12px rgba(0,0,0,.3);--sh3:0 10px 30px rgba(0,0,0,.4);
   color-scheme:dark;
 }}
-:root[data-theme="dark"]{
-  --o1:#0a3060;--o2:#051a38;--o3:#020e1e;
-  --card:rgba(10,36,66,.94);--glass:rgba(255,255,255,.08);--glassBr:rgba(255,255,255,.14);
-  --ink:#dce8f5;--mute:#7a9ec0;--line:rgba(100,180,255,.1);
-  --okBg:#0a3d2e;--ok:#2ecc71;--warnBg:#3d2e0a;--warn:#f0b040;
-  --crim:#ff6b81;--sh-card:0 8px 24px rgba(0,0,0,.5);--sh-float:0 12px 40px rgba(0,0,0,.5);
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0}
 body{
-  margin:0;font:14px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);
-  background:linear-gradient(180deg,var(--o1),var(--o2) 55%,var(--o3));
-  background-attachment:fixed;min-height:100vh;overflow-x:hidden;
-  padding:0 max(12px,env(safe-area-inset-left,0px)) calc(90px + env(safe-area-inset-bottom,0px));
+  font:14px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%);
+  background-attachment:fixed;min-height:100vh;
+  padding:0 0 calc(24px + env(safe-area-inset-bottom,0));
 }
-h1,h2,h3{margin:0;font-family:"Fredoka","IBM Plex Sans Thai",sans-serif}
-button{font:inherit;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--glassBr);border-radius:10px;padding:9px 10px;width:100%;backdrop-filter:blur(6px)}
-textarea{resize:vertical;min-height:40px}
+h1,h2,h3,h4{margin:0;font-family:"Fredoka","IBM Plex Sans Thai",sans-serif;font-weight:600}
+button{font:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:100%}
 .tnum{font-variant-numeric:tabular-nums}
 
-/* ocean bg */
-.ocean{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.bbl{position:absolute;bottom:-20px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.3),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.15);animation:rise linear infinite}
-@keyframes rise{0%{transform:translateY(0) translateX(0);opacity:.5}50%{transform:translateY(-50vh) translateX(12px);opacity:.3}100%{transform:translateY(-105vh) translateX(-8px);opacity:0}}
-.ray{position:absolute;top:-20%;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent);border-radius:50%;animation:rayP 6s ease-in-out infinite}
-@keyframes rayP{0%,100%{opacity:.2}50%{opacity:.45}}
-.fish{position:absolute;opacity:.35;animation:swim linear infinite}
-@keyframes swim{0%{transform:translateX(-50px) scaleX(1)}49%{transform:translateX(calc(100vw + 50px)) scaleX(1)}50%{transform:translateX(calc(100vw + 50px)) scaleX(-1)}100%{transform:translateX(-50px) scaleX(-1)}}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+@media(min-width:420px){.wrap{padding:0 20px}}
 
-/* header */
+/* ===== HEADER ===== */
 .hdr{
-  position:sticky;top:env(safe-area-inset-top,0);z-index:20;
-  background:linear-gradient(135deg,rgba(14,74,125,.9),rgba(8,45,79,.92));
-  backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);
-  margin:0 calc(-1*max(12px,env(safe-area-inset-left,0px)));
-  padding:12px max(12px,env(safe-area-inset-left,0px));
+  background:linear-gradient(135deg,rgba(15,36,64,.96),rgba(22,45,80,.96));
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--lineDk);
+  padding:env(safe-area-inset-top,0) 0 0;
+  position:sticky;top:0;z-index:50;
 }
-.hdr-inner{display:flex;align-items:center;gap:10px;max-width:600px;margin:0 auto}
-.hdr-ico{width:42px;height:42px;background:linear-gradient(135deg,#ff6b6b,#ee5a24);border-radius:13px;display:grid;place-items:center;font-size:22px;box-shadow:0 3px 12px rgba(238,90,36,.25);flex:none}
-.hdr .tt{flex:1;min-width:0}
-.hdr h1{font-size:18px;color:#fff}
-.hdr .sub{font-size:10.5px;color:var(--sky);letter-spacing:.4px;font-weight:500}
-.tbtn{flex:none;background:var(--glass);color:#fff;border:1px solid var(--glassBr);border-radius:10px;width:36px;height:36px;display:grid;place-items:center}
-.tbtn:hover{background:rgba(255,255,255,.2)}
-.tbtn svg{width:18px;height:18px}
+.hdr-in{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:640px;margin:0 auto}
+.hdr-logo{
+  width:44px;height:44px;border-radius:14px;flex:none;
+  background:linear-gradient(135deg,#ef4444,#dc2626);
+  display:grid;place-items:center;font-size:22px;
+  box-shadow:0 4px 12px rgba(239,68,68,.3);
+}
+.hdr-txt{flex:1;min-width:0}
+.hdr-txt h1{font-size:18px;color:#fff;line-height:1.2}
+.hdr-txt .sub{font-size:11px;color:var(--blueSoft);letter-spacing:.3px;font-weight:500}
+.hdr-btn{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  color:#fff;background:var(--glass);border:1px solid var(--glassBr);flex:none;
+}
+.hdr-btn:hover{background:rgba(255,255,255,.15)}
+.hdr-btn svg{width:18px;height:18px}
 
-/* clock */
-.clk-row{text-align:center;padding:14px 0 6px;position:relative;z-index:1}
-.clk{
-  display:inline-flex;align-items:center;gap:10px;
-  background:var(--glass);backdrop-filter:blur(14px);
-  border:1px solid var(--glassBr);border-radius:16px;
-  padding:10px 20px;box-shadow:var(--sh-float);
+/* ===== CLOCK BAR ===== */
+.clock-bar{padding:16px 0 8px}
+.clock-inner{
+  display:flex;align-items:center;gap:12px;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid var(--glassBr);border-radius:var(--r2);
+  padding:12px 16px;
 }
-.clk-t{font-family:"Fredoka",sans-serif;font-size:32px;font-weight:700;color:#fff;letter-spacing:1.5px;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,60,180,.3)}
-.clk-t .ss{font-size:18px;color:var(--sky);font-weight:500}
-.clk-d{text-align:left;color:var(--sky);font-size:12px;font-weight:500;line-height:1.35}
-.clk-d b{color:#fff;font-size:13.5px;display:block}
-.pdot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none;animation:pulse 2s ease-in-out infinite;box-shadow:0 0 6px var(--teal)}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.65)}}
+.clock-dot{width:8px;height:8px;border-radius:50%;background:#10b981;animation:pulse 2s ease-in-out infinite;box-shadow:0 0 8px rgba(16,185,129,.4);flex:none}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.clock-info{flex:1}
+.clock-info .day{font-size:13px;color:#fff;font-weight:600}
+.clock-info .date{font-size:11px;color:var(--blueSoft)}
+.clock-time{font-family:"Fredoka",sans-serif;font-size:28px;font-weight:700;color:#fff;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.clock-time .sec{font-size:16px;color:var(--blueSoft);font-weight:500}
 
-/* ====== CITY MAP ====== */
-.city{max-width:520px;margin:10px auto 0;position:relative;z-index:1;padding:0 4px}
-.brow{display:flex;justify-content:center;gap:6px;position:relative;z-index:1}
-.brow+.brow{margin-top:-4px}
-.brow.off{padding:0 6%}
-.brow.cen .tile{flex:0 0 40%}
-.deco-row{text-align:center;font-size:18px;letter-spacing:10px;opacity:.4;padding:2px 0;position:relative;z-index:0}
-.deco-row.big{font-size:22px;letter-spacing:14px}
+/* ===== TODAY HERO ===== */
+.hero{margin:8px 0 16px}
+.hero-card{
+  background:var(--card);border-radius:var(--r3);padding:20px;
+  box-shadow:var(--sh3);position:relative;overflow:hidden;
+}
+.hero-card::before{
+  content:"";position:absolute;top:0;right:0;width:120px;height:120px;
+  background:linear-gradient(135deg,var(--redBg),transparent);border-radius:0 0 0 100%;opacity:.6;
+}
+.hero-label{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--red);background:var(--redBg);
+  padding:4px 10px;border-radius:99px;margin-bottom:12px;
+}
+.hero-label .dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 2s ease-in-out infinite}
+.hero-place{font-size:20px;font-weight:700;line-height:1.3;margin-bottom:6px;position:relative}
+.hero-time{font-size:13px;color:var(--mute);margin-bottom:12px}
+.hero-docs{display:flex;flex-direction:column;gap:6px}
+.hero-doc{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card2);border:1px solid var(--cardBr);border-radius:var(--r1);padding:10px 12px;
+}
+.hero-doc .av{
+  width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),#2563eb);color:#fff;font-size:12px;font-weight:700;
+}
+.hero-doc .info{flex:1;min-width:0}
+.hero-doc .nm{font-weight:600;font-size:13px}
+.hero-doc .tel{font-size:11px;color:var(--mute)}
+.hero-doc .tel a{color:var(--blue);text-decoration:none}
+.hero-empty{text-align:center;padding:16px 0;color:var(--mute)}
+.hero-empty .ic{font-size:40px;margin-bottom:8px}
+.hero-empty .msg{font-size:14px;font-weight:500}
+.hero-reserve{
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px;
+}
+.hero-reserve b{color:var(--amber)}
+.hero-note{
+  margin-top:8px;font-size:11px;color:var(--mute);line-height:1.4;
+  padding:8px 10px;background:var(--amberBg);border-radius:8px;
+}
+.hero-travel{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;padding:3px 8px;border-radius:6px;
+  background:var(--blueBg);color:var(--blue);font-weight:600;margin-top:4px;
+}
 
-/* ====== TILE (building) ====== */
-.tile{flex:0 0 30%;max-width:160px;text-align:center;position:relative;padding-bottom:6px}
-.tile.main{cursor:pointer}
-.tile.main:hover .t-wrap,.tile.main:focus-visible .t-wrap{transform:translateY(-4px)}
-.tile.main:active .t-wrap{transform:translateY(-1px) scale(.97)}
-.t-wrap{
-  position:relative;transition:transform .25s cubic-bezier(.25,.46,.45,.94);
-  filter:drop-shadow(0 5px 0 rgba(0,30,60,.15)) drop-shadow(0 2px 6px rgba(0,0,0,.1));
+/* ===== STATS ROW ===== */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{
+  background:var(--card);border-radius:var(--r2);padding:14px 12px;text-align:center;
+  box-shadow:var(--sh1);cursor:pointer;transition:transform .2s,box-shadow .2s;
 }
-.t-emoji{
-  position:absolute;top:-6px;left:50%;transform:translateX(-50%);
-  font-size:32px;z-index:2;
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,.15));
-  line-height:1;
-}
-.t-plat{
-  width:100%;aspect-ratio:2/1;
-  background:linear-gradient(135deg,var(--c1),var(--c2));
-  clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
-  margin-top:26px;position:relative;
-}
-.t-plat::after{
-  content:"";position:absolute;inset:0;
-  background:repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(255,255,255,.05) 3px,rgba(255,255,255,.05) 4px);
-  clip-path:inherit;
-}
-.tile.main .t-plat{animation:glow 3s ease-in-out infinite}
-@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
-.t-badge{
-  position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
-  font-size:9px;font-weight:700;white-space:nowrap;
-  padding:2px 7px;border-radius:99px;z-index:3;
-  background:rgba(0,184,148,.85);color:#fff;
-  box-shadow:0 2px 6px rgba(0,184,148,.25);
-}
-.t-badge.warn{background:rgba(230,126,34,.8);box-shadow:0 2px 6px rgba(230,126,34,.25)}
-.t-badge.live{background:rgba(231,76,60,.8);box-shadow:0 2px 6px rgba(231,76,60,.25);animation:pulse 2.5s ease-in-out infinite}
-.t-name{
-  font-family:"Fredoka",sans-serif;font-size:11px;font-weight:600;
-  color:#fff;margin-top:4px;text-shadow:0 1px 4px rgba(0,20,60,.4);
-  line-height:1.2;
-}
-.t-sub{font-size:9.5px;color:var(--sky);font-weight:500;opacity:.8;line-height:1.2}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.stat:active{transform:scale(.97)}
+.stat .ic{font-size:24px;margin-bottom:4px}
+.stat .v{font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700;line-height:1}
+.stat .l{font-size:10px;color:var(--mute);margin-top:2px;font-weight:500}
+.stat.red .v{color:var(--red)}.stat.blue .v{color:var(--blue)}.stat.teal .v{color:var(--teal)}
 
-/* critter decorations */
-.critter{position:absolute;pointer-events:none;z-index:0;opacity:.4;animation:cfloat var(--d,4s) ease-in-out infinite}
-@keyframes cfloat{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(var(--dx,4px),var(--dy,-6px)) rotate(var(--dr,3deg))}}
+/* ===== SECTION ===== */
+.sec{background:var(--card);border-radius:var(--r3);padding:16px;margin-bottom:12px;box-shadow:var(--sh2)}
+.sec-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sec-hd .ic{font-size:20px}
+.sec-hd h3{flex:1;font-size:15px}
+.sec-hd .more{font-size:11px;color:var(--blue);font-weight:600;cursor:pointer;padding:4px 8px;border-radius:6px}
+.sec-hd .more:hover{background:var(--blueBg)}
+.sec-hd .cnt{font-size:11px;color:var(--mute);background:var(--card2);padding:2px 8px;border-radius:99px;font-weight:600}
 
-/* ====== PANEL (bottom sheet) ====== */
-.pov{
-  position:fixed;inset:0;background:rgba(0,20,50,.45);z-index:90;
-  opacity:0;pointer-events:none;transition:opacity .3s;
-  backdrop-filter:blur(4px);
-}
-.pov.open{opacity:1;pointer-events:auto}
-.pnl{
-  position:fixed;bottom:0;left:0;right:0;max-height:82vh;
-  background:var(--card);border-radius:20px 20px 0 0;
-  box-shadow:var(--sh-float);z-index:100;
-  transform:translateY(100%);transition:transform .38s cubic-bezier(.32,.72,.32,1);
-  overflow-y:auto;overscroll-behavior:contain;
-  padding-bottom:env(safe-area-inset-bottom,0);
-}
-.pnl.open{transform:translateY(0)}
-.pnl-head{
-  display:flex;align-items:center;gap:10px;padding:16px 16px 8px;
-  position:sticky;top:0;background:var(--card);z-index:2;
-  border-bottom:1px solid var(--line);
-}
-.pnl-head h2{flex:1;font-size:17px}
-.pnl-close{
-  width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
-  background:var(--glass);display:grid;place-items:center;flex:none;
-  font-size:16px;color:var(--mute);
-}
-.pnl-body{padding:12px 16px 20px}
+/* ===== SCHEDULE LIST ===== */
+.ev{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.ev:last-child{border-bottom:0}
+.ev-day{flex:none;width:46px;text-align:center}
+.ev-day .n{font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700;line-height:1}
+.ev-day .w{font-size:10px;color:var(--mute);font-weight:500}
+.ev-today .ev-day .n{color:var(--red)}
+.ev-info{flex:1;min-width:0}
+.ev-info .place{font-weight:600;font-size:13px;line-height:1.3}
+.ev-info .meta{font-size:11px;color:var(--mute);margin-top:2px}
+.ev-info .doc{font-size:12px;margin-top:3px}
+.ev-info .doc b{color:var(--red)}
+.ev-today{background:var(--redBg);margin:0 -16px;padding:10px 16px;border-radius:var(--r1)}
+.ev-today+.ev{border-top:0}
+.tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;vertical-align:middle;margin-left:4px}
+.tag-today{background:var(--red);color:#fff}
+.tag-tent{background:var(--amberBg);color:var(--amber)}
 
-/* schedule */
-.sr{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
-.sr:last-child{border-bottom:0}
-.sr-d{flex:none;width:44px;text-align:center}
-.sr-d .n{font-family:"Fredoka",sans-serif;font-size:24px;font-weight:700;color:#ff6b6b;line-height:1}
-.sr-d .w{font-size:10px;color:var(--mute);margin-top:1px}
-.sr-i{flex:1;min-width:0}
-.sr-i .p{font-weight:700;font-size:13.5px}
-.sr-i .m{font-size:11.5px;color:var(--mute)}
-.sr-i .doc{font-size:12px;margin-top:2px}
-.sr-i .doc b{color:#ff6b6b}
-.sr-today{background:linear-gradient(135deg,rgba(116,185,255,.08),rgba(0,184,148,.04));border:1px solid rgba(116,185,255,.15);border-radius:12px;padding:10px 12px;margin-bottom:6px}
-.sr-today .sr-d .n{color:var(--sky)}
-.tag-t{display:inline-block;background:linear-gradient(135deg,var(--sky),#0984e3);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:5px;vertical-align:middle}
-
-/* shifts */
-.stabs{display:flex;gap:5px;margin-bottom:10px}
-.stab{flex:1;border:1px solid var(--glassBr);background:var(--glass);color:var(--mute);border-radius:10px;padding:8px 4px;text-align:center;font-weight:600;font-size:12px;backdrop-filter:blur(4px)}
-.stab.on{background:linear-gradient(135deg,var(--sky),#0984e3);color:#fff;border-color:transparent;box-shadow:0 3px 12px rgba(9,132,227,.25)}
-.stab small{display:block;font-size:9.5px;opacity:.7;margin-top:1px}
-.ci-list{display:flex;flex-direction:column;gap:6px}
-.ci-r{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--glass);border:1px solid var(--glassBr);border-radius:10px;backdrop-filter:blur(4px)}
-.ci-r .av{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
-.ci-r .nm{flex:1;font-weight:600;font-size:13px}
-.ci-r .tm{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
-.ci-bg{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:700;background:var(--okBg);color:var(--ok)}
+/* ===== SHIFT TABS ===== */
+.sh-tabs{display:flex;gap:6px;margin-bottom:10px}
+.sh-tab{
+  flex:1;padding:8px 4px;text-align:center;border-radius:10px;
+  font-weight:600;font-size:12px;
+  background:var(--card2);border:1px solid var(--cardBr);color:var(--mute);
+  transition:all .2s;
+}
+.sh-tab.on{background:linear-gradient(135deg,var(--blue),#2563eb);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(59,130,246,.25)}
+.sh-tab small{display:block;font-size:9.5px;opacity:.7;margin-top:1px}
+.ci-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--card2);border:1px solid var(--cardBr);border-radius:10px;margin-bottom:4px}
+.ci-row .av{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.ci-row .nm{flex:1;font-weight:600;font-size:13px}
+.ci-row .tm{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ci-badge{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:700;background:var(--tealBg);color:var(--teal)}
 .ci-form{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .ci-form select{flex:1;min-width:0}
+.emsg{text-align:center;padding:16px 0;color:var(--mute);font-size:12px}
 
-/* supply */
-.ss-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-.ss{text-align:center;padding:12px 6px;border-radius:12px;border:1px solid var(--glassBr);background:var(--glass);backdrop-filter:blur(4px)}
-.ss .ic{font-size:20px}
-.ss .v{font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.ss.snack .v{color:#f0962e}.ss.water .v{color:var(--sky)}.ss.rice .v{color:var(--teal)}
-.ss .l{font-size:10px;color:var(--mute);margin-top:1px}
-.ss-recent{font-size:12px;color:var(--mute);padding:8px 0 2px;border-top:1px solid var(--line)}
-.ss-recent b{color:var(--ink)}
+/* ===== SUPPLY GRID ===== */
+.sup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.sup-item{text-align:center;padding:12px 6px;border-radius:var(--r1);background:var(--card2);border:1px solid var(--cardBr)}
+.sup-item .ic{font-size:22px}
+.sup-item .v{font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.sup-item.snack .v{color:var(--amber)}.sup-item.water .v{color:var(--blue)}.sup-item.rice .v{color:var(--teal)}
+.sup-item .l{font-size:10px;color:var(--mute);margin-top:1px}
+.sup-recent{font-size:12px;color:var(--mute);padding:8px 0 2px;border-top:1px solid var(--line)}
+.sup-recent b{color:var(--ink)}
 .sup-form{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .sup-form .fg{margin-bottom:8px}
 .sup-form label{font-size:11px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
 .sup-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .sup-form .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 
-/* buttons */
-.btn{border:none;border-radius:10px;padding:9px 14px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;white-space:nowrap;transition:all .2s}
-.btn.ok{background:linear-gradient(135deg,var(--teal),#00a381);color:#fff;box-shadow:0 3px 10px rgba(0,184,148,.25)}
+/* ===== APPS GRID ===== */
+.apps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.app-link{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border-radius:var(--r2);padding:14px;
+  box-shadow:var(--sh1);text-decoration:none;color:var(--ink);
+  transition:transform .2s,box-shadow .2s;
+}
+.app-link:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.app-link:active{transform:scale(.97)}
+.app-link .app-ic{
+  width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:20px;
+}
+.app-link .app-nm{font-weight:600;font-size:13px}
+.app-link .app-desc{font-size:10px;color:var(--mute)}
+
+/* ===== DOCTOR DIRECTORY ===== */
+.dir-search{margin-bottom:10px;position:relative}
+.dir-search input{padding-left:34px}
+.dir-search .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:16px}
+.dir-list{max-height:300px;overflow-y:auto}
+.dir-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dir-row:last-child{border-bottom:0}
+.dir-row .code{font-size:11px;font-weight:700;color:var(--red);width:32px;flex:none;text-align:center}
+.dir-row .nm{flex:1;font-size:13px;font-weight:500}
+.dir-row .tel{font-size:11px;color:var(--blue)}
+.dir-row .tel a{color:inherit;text-decoration:none}
+.dir-hidden{display:none}
+
+/* ===== BUTTONS ===== */
+.btn{border-radius:10px;padding:9px 14px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;white-space:nowrap;transition:all .2s}
+.btn.ok{background:linear-gradient(135deg,var(--teal),#059669);color:#fff;box-shadow:0 3px 10px rgba(16,185,129,.25)}
 .btn.ok:hover{transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,var(--blue),#2563eb);color:#fff;box-shadow:0 3px 10px rgba(59,130,246,.25)}
 .btn.sm{padding:7px 12px;font-size:12px;border-radius:8px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.emsg{text-align:center;padding:12px 0;color:var(--mute);font-size:12px}
 
-/* ====== HELPERS DOCK ====== */
-.dock{
-  position:fixed;bottom:0;left:0;right:0;z-index:80;
-  background:linear-gradient(0deg,rgba(8,45,79,.95) 60%,transparent);
-  padding:8px 12px calc(12px + env(safe-area-inset-bottom,0));
-  backdrop-filter:blur(8px);
+/* ===== PANEL (bottom sheet) ===== */
+.pov{position:fixed;inset:0;background:rgba(0,20,50,.5);z-index:90;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(4px)}
+.pov.open{opacity:1;pointer-events:auto}
+.pnl{
+  position:fixed;bottom:0;left:0;right:0;max-height:85vh;
+  background:var(--card);border-radius:var(--r3) var(--r3) 0 0;
+  box-shadow:var(--sh3);z-index:100;
+  transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,.32,1);
+  overflow-y:auto;overscroll-behavior:contain;
+  padding-bottom:env(safe-area-inset-bottom,0);
 }
-.dock-inner{display:flex;align-items:flex-end;gap:8px;max-width:520px;margin:0 auto}
-.helper{
-  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
-  background:var(--glass);border:1px solid var(--glassBr);border-radius:14px;
-  padding:8px 4px 6px;cursor:pointer;transition:all .25s;position:relative;
-}
-.helper:hover,.helper:focus-visible{background:rgba(255,255,255,.18);transform:translateY(-2px)}
-.helper:active{transform:scale(.95)}
-.helper .av{font-size:28px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
-.helper .nm{font-size:9px;color:var(--sky);font-weight:600;text-align:center;line-height:1.15}
-.helper .st{font-size:7.5px;color:rgba(255,255,255,.4);font-weight:500}
-.helper.active{background:linear-gradient(135deg,rgba(116,185,255,.2),rgba(0,184,148,.15));border-color:var(--sky);box-shadow:0 0 16px rgba(116,185,255,.2)}
-.mic-btn{
-  flex:none;width:50px;height:50px;border-radius:50%;border:2px solid var(--sky);
-  background:linear-gradient(135deg,rgba(116,185,255,.15),rgba(0,184,148,.1));
-  color:#fff;display:grid;place-items:center;cursor:pointer;transition:all .25s;
-}
-.mic-btn:hover{background:rgba(116,185,255,.25);transform:scale(1.05)}
-.mic-btn.on{background:linear-gradient(135deg,#ff6b6b,#ee5a24);border-color:#ff6b6b;animation:pulse 1.5s ease-in-out infinite}
-.mic-btn svg{width:22px;height:22px}
+.pnl.open{transform:translateY(0)}
+.pnl-handle{width:36px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
+.pnl-head{display:flex;align-items:center;gap:10px;padding:12px 16px 8px;position:sticky;top:0;background:var(--card);z-index:2;border-bottom:1px solid var(--line)}
+.pnl-head h2{flex:1;font-size:16px}
+.pnl-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;flex:none;font-size:14px;color:var(--mute)}
+.pnl-body{padding:12px 16px 20px}
 
-/* helper bubble */
-.hbubble{
-  position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0));left:50%;transform:translateX(-50%) translateY(10px);
-  background:var(--card);border-radius:16px;padding:12px 16px;
-  box-shadow:var(--sh-float);z-index:85;max-width:90%;min-width:260px;
-  opacity:0;pointer-events:none;transition:all .3s;text-align:center;
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(12px);
+  background:var(--ink);color:#fff;padding:10px 20px;border-radius:var(--r1);
+  box-shadow:var(--sh3);font-size:13px;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:120;max-width:88%;text-align:center;
 }
-.hbubble.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
-.hbubble .msg{font-size:13px;margin-bottom:8px;line-height:1.4}
-.hbubble .acts{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
-.hbubble .act{
-  padding:6px 12px;border-radius:99px;font-size:11px;font-weight:600;
-  border:1px solid var(--glassBr);background:var(--glass);color:var(--ink);
-  cursor:pointer;transition:all .2s;backdrop-filter:blur(4px);
-}
-.hbubble .act:hover{background:linear-gradient(135deg,var(--sky),#0984e3);color:#fff;border-color:transparent}
-
-/* toast */
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0));transform:translateX(-50%) translateY(14px);background:linear-gradient(135deg,rgba(10,61,122,.92),rgba(6,42,82,.92));color:#fff;padding:9px 18px;border-radius:12px;box-shadow:var(--sh-float);font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:110;max-width:88%;text-align:center;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* footer */
-.seabed{max-width:520px;margin:20px auto 0;text-align:center;color:rgba(255,255,255,.25);font-size:11px;position:relative;z-index:1}
-.seabed .p{font-size:24px;letter-spacing:6px;margin-bottom:4px;opacity:.4}
+/* ===== FOOTER ===== */
+.footer{text-align:center;color:rgba(255,255,255,.3);font-size:11px;padding:16px 0 8px;line-height:1.6}
+.footer a{color:rgba(255,255,255,.4);text-decoration:none}
 
-/* voice transcript */
-.vtxt{font-size:11px;color:var(--sky);margin-top:4px;min-height:14px;font-style:italic}
+/* ===== LOADING ===== */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.api-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);margin-top:8px}
+.api-dot{width:6px;height:6px;border-radius:50%;flex:none}
+.api-dot.ok{background:var(--teal)}.api-dot.err{background:var(--red)}.api-dot.load{background:var(--amber);animation:pulse 1s ease-in-out infinite}
 
 @media(max-width:380px){
-  .t-emoji{font-size:26px}.t-plat{margin-top:22px}
-  .t-name{font-size:10px}.t-sub{font-size:8.5px}
-  .clk-t{font-size:26px}.clk-t .ss{font-size:15px}
-  .tile{flex:0 0 28%}
-  .helper .av{font-size:22px}.helper{padding:6px 3px 5px}
+  .stats{gap:6px}.stat{padding:10px 6px}.stat .v{font-size:18px}.stat .ic{font-size:20px}
+  .hero-place{font-size:17px}.clock-time{font-size:24px}
+  .apps{grid-template-columns:1fr}
 }
-@media(min-width:600px){
-  .tile{max-width:170px}.t-emoji{font-size:38px;top:-8px}.t-plat{margin-top:30px}
-  .t-name{font-size:12px}.t-sub{font-size:10px}
-}
-@media(prefers-reduced-motion:reduce){*,.bbl,.fish,.ray,.pdot,.tile.main .t-plat,.critter{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="ocean" id="ocean"></div>
 
-<div class="hdr">
- <div class="hdr-inner">
-  <div class="hdr-ico">🩸</div>
-  <div class="tt"><h1>BBMS</h1><div class="sub">BLOOD BANK MANAGEMENT SYSTEM · โรงพยาบาลสุราษฎร์ธานี</div></div>
-  <button class="tbtn" id="themeBtn" aria-label="สลับธีม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+<!-- HEADER -->
+<header class="hdr">
+ <div class="hdr-in">
+  <div class="hdr-logo">🩸</div>
+  <div class="hdr-txt">
+   <h1>BBMS</h1>
+   <div class="sub">ระบบจัดการงานธนาคารเลือด · รพ.สุราษฎร์ธานี</div>
+  </div>
+  <button class="hdr-btn" id="themeBtn" aria-label="สลับธีม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+  <button class="hdr-btn" id="refreshBtn" aria-label="รีเฟรชข้อมูล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+ </div>
+</header>
+
+<div class="wrap">
+
+<!-- CLOCK -->
+<div class="clock-bar">
+ <div class="clock-inner">
+  <div class="clock-dot"></div>
+  <div class="clock-info"><div class="day" id="cDay"></div><div class="date" id="cDate"></div></div>
+  <div class="clock-time" id="cTime">--:--</div>
  </div>
 </div>
 
-<div class="clk-row"><div class="clk"><div class="pdot"></div><div class="clk-d"><b id="cDay"></b><span id="cDate"></span></div><div class="clk-t" id="cTime">--:--</div></div></div>
+<!-- TODAY HERO -->
+<div class="hero" id="heroWrap"></div>
 
-<div class="city" id="city">
-
- <div class="brow">
-  <div class="tile deco">
-   <div class="t-wrap"><div class="t-emoji">📋</div><div class="t-plat" style="--c1:#f5c882;--c2:#d4a64e"></div></div>
-   <div class="t-name">ข้อมูลแพทย์</div><div class="t-sub">ทะเบียนแพทย์</div>
-  </div>
-  <div class="tile main" data-m="hospital" tabindex="0">
-   <div class="t-wrap"><div class="t-emoji">🏥</div><div class="t-plat" style="--c1:#82d9f5;--c2:#4eb8d4"></div></div>
-   <span class="t-badge live" id="bHosp">LIVE</span>
-   <div class="t-name">ตารางเวรแพทย์</div><div class="t-sub">เวรออกหน่วย</div>
-  </div>
-  <div class="tile deco">
-   <div class="t-wrap"><div class="t-emoji">📊</div><div class="t-plat" style="--c1:#f5a0c8;--c2:#d47ea0"></div></div>
-   <div class="t-name">สถิติ</div><div class="t-sub">รายงานสรุป</div>
-  </div>
+<!-- STATS -->
+<div class="stats">
+ <div class="stat red" data-m="hospital">
+  <div class="ic">🏥</div>
+  <div class="v" id="sEvt">—</div>
+  <div class="l">เวรเดือนนี้</div>
  </div>
-
- <div class="deco-row">🪸🐠🪸</div>
-
- <div class="brow off">
-  <div class="tile main" data-m="submarine" tabindex="0">
-   <div class="t-wrap"><div class="t-emoji">🚢</div><div class="t-plat" style="--c1:#ffd56b;--c2:#d4a832"></div></div>
-   <span class="t-badge" id="bSub">0 คน</span>
-   <div class="t-name">ลงชื่อเวรห้อง</div><div class="t-sub">เช็คชื่อเวร</div>
-  </div>
-  <div class="tile deco">
-   <div class="t-wrap"><div class="t-emoji">🏛️</div><div class="t-plat" style="--c1:#a0a0f5;--c2:#7070d4"></div></div>
-   <div class="t-name">ศูนย์ข้อมูล</div><div class="t-sub">Blood Bank</div>
-  </div>
-  <div class="tile deco">
-   <div class="t-wrap"><div class="t-emoji">📅</div><div class="t-plat" style="--c1:#c8a0f5;--c2:#9a70d4"></div></div>
-   <div class="t-name">ปฏิทิน</div><div class="t-sub">กำหนดการ</div>
-  </div>
+ <div class="stat blue" data-m="submarine">
+  <div class="ic">👥</div>
+  <div class="v" id="sSub">0</div>
+  <div class="l">เวรห้องวันนี้</div>
  </div>
-
- <div class="deco-row big">🐬···🌉···🐬</div>
-
- <div class="brow">
-  <div class="tile main" data-m="market" tabindex="0">
-   <div class="t-wrap"><div class="t-emoji">📦</div><div class="t-plat" style="--c1:#82f5b8;--c2:#4ed48a"></div></div>
-   <span class="t-badge" id="bMkt">0 รายการ</span>
-   <div class="t-name">เบิกของ Supply</div><div class="t-sub">บันทึกเบิกจ่าย</div>
-  </div>
-  <div class="tile deco">
-   <div class="t-wrap"><div class="t-emoji">🔗</div><div class="t-plat" style="--c1:#c8b896;--c2:#a09070"></div></div>
-   <div class="t-name">เชื่อมต่อ</div><div class="t-sub">ระบบอื่น</div>
-  </div>
-  <div class="tile deco">
-   <div class="t-wrap"><div class="t-emoji">👩‍⚕️</div><div class="t-plat" style="--c1:#f582d4;--c2:#d45ab0"></div></div>
-   <div class="t-name">เจ้าหน้าที่</div><div class="t-sub">รายชื่อทีม</div>
-  </div>
+ <div class="stat teal" data-m="market">
+  <div class="ic">📦</div>
+  <div class="v" id="sSup">0</div>
+  <div class="l">เบิกเดือนนี้</div>
  </div>
-
- <div class="deco-row">🐢🌿🐙</div>
-
- <div class="brow cen">
-  <div class="tile deco">
-   <div class="t-wrap"><div class="t-emoji">⛲</div><div class="t-plat" style="--c1:#82f5d9;--c2:#4ed4b0"></div></div>
-   <div class="t-name">BBMS</div><div class="t-sub">โรงพยาบาลสุราษฎร์ธานี</div>
-  </div>
- </div>
-
 </div>
 
-<div class="seabed"><div class="p">🌿🪸🌊🐟🪸🌿</div>BBMS · Blood Bank Management System · โรงพยาบาลสุราษฎร์ธานี</div>
+<!-- SCHEDULE -->
+<div class="sec" id="secSched">
+ <div class="sec-hd">
+  <div class="ic">📅</div>
+  <h3>ตารางเวรแพทย์ออกหน่วย</h3>
+  <span class="cnt" id="schedCnt">0</span>
+  <button class="more" id="schedMore">ดูทั้งหมด</button>
+ </div>
+ <div id="schedList"></div>
+ <div class="api-status" id="apiHosp"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
+</div>
+
+<!-- ROOM DUTY -->
+<div class="sec" id="secRoom">
+ <div class="sec-hd">
+  <div class="ic">🚢</div>
+  <h3>เวรห้อง — ลงชื่อ</h3>
+ </div>
+ <div id="roomBody"></div>
+</div>
+
+<!-- SUPPLY -->
+<div class="sec" id="secSupply">
+ <div class="sec-hd">
+  <div class="ic">📦</div>
+  <h3>เบิกของ Supply</h3>
+  <button class="more" id="supplyMore">เพิ่มรายการ</button>
+ </div>
+ <div id="supplyBody"></div>
+ <div class="api-status" id="apiSup"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
+</div>
+
+<!-- APPS -->
+<div class="sec">
+ <div class="sec-hd"><div class="ic">🔗</div><h3>แอปพลิเคชัน</h3></div>
+ <div class="apps">
+  <a class="app-link" href="roster/" target="_blank">
+   <div class="app-ic" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff">🏥</div>
+   <div><div class="app-nm">ตารางเวรแพทย์</div><div class="app-desc">จัดการเวรออกหน่วย</div></div>
+  </a>
+  <a class="app-link" href="supply/" target="_blank">
+   <div class="app-ic" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff">📦</div>
+   <div><div class="app-nm">เบิกของออกหน่วย</div><div class="app-desc">บันทึกขนม/น้ำ/ข้าว</div></div>
+  </a>
+  <a class="app-link" href="outreach/" target="_blank">
+   <div class="app-ic" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff">🚐</div>
+   <div><div class="app-nm">ออกหน่วยเคลื่อนที่</div><div class="app-desc">บันทึกข้อมูลออกหน่วย</div></div>
+  </a>
+  <a class="app-link" href="shirt/" target="_blank">
+   <div class="app-ic" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff">👕</div>
+   <div><div class="app-nm">ลงทะเบียนรับเสื้อ</div><div class="app-desc">ผู้บริจาค 3 ครั้ง</div></div>
+  </a>
+ </div>
+</div>
+
+<!-- DOCTOR DIRECTORY -->
+<div class="sec" id="secDir">
+ <div class="sec-hd">
+  <div class="ic">👨‍⚕️</div>
+  <h3>ทะเบียนแพทย์</h3>
+  <span class="cnt" id="dirCnt">0</span>
+ </div>
+ <div class="dir-search"><span class="ic">🔍</span><input type="text" id="dirQ" placeholder="ค้นหาชื่อ / รหัสแพทย์"></div>
+ <div class="dir-list" id="dirList"></div>
+</div>
+
+</div><!-- /wrap -->
 
 <!-- Panel -->
 <div class="pov" id="pov"></div>
 <div class="pnl" id="pnl">
- <div class="pnl-head"><h2 id="pTitle"></h2><button class="pnl-close" id="pClose" aria-label="ปิด">✕</button></div>
+ <div class="pnl-handle"></div>
+ <div class="pnl-head"><h2 id="pTitle"></h2><button class="pnl-close" id="pClose">✕</button></div>
  <div class="pnl-body" id="pBody"></div>
-</div>
-
-<!-- Helpers Dock -->
-<div class="dock" id="dock">
- <div class="dock-inner">
-  <div class="helper" data-h="dolphin" tabindex="0">
-   <div class="av">🐬</div><div class="nm">น้องโลมา</div><div class="st">ช่วยทั่วไป</div>
-  </div>
-  <div class="helper" data-h="octo" tabindex="0">
-   <div class="av">🐙</div><div class="nm">น้องหมึก</div><div class="st">เบิกของ</div>
-  </div>
-  <div class="helper" data-h="turtle" tabindex="0">
-   <div class="av">🐢</div><div class="nm">น้องเต่า</div><div class="st">ดูเวร</div>
-  </div>
-  <div class="helper" data-h="crab" tabindex="0">
-   <div class="av">🦀</div><div class="nm">น้องปู</div><div class="st">ลงชื่อ</div>
-  </div>
-  <button class="mic-btn" id="micBtn" aria-label="สั่งงานด้วยเสียง">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-  </button>
- </div>
-</div>
-
-<!-- Helper bubble -->
-<div class="hbubble" id="hbubble">
- <div class="msg" id="hMsg"></div>
- <div class="vtxt" id="vTxt"></div>
- <div class="acts" id="hActs"></div>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<footer class="footer wrap">
+  BBMS · ระบบจัดการงานธนาคารเลือด<br>
+  โรงพยาบาลสุราษฎร์ธานี · งานธนาคารเลือด
+</footer>
+
 <script>
 (function(){
 'use strict';
+
+/* ===== CONSTANTS ===== */
 var M=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 var W=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
 var SHIFTS=[{id:'morning',label:'เช้า',time:'08:00–16:00'},{id:'afternoon',label:'บ่าย',time:'16:00–24:00'},{id:'night',label:'ดึก',time:'00:00–08:00'}];
 var STAFF=["กิ่ง","จิ๋ว","แป๋ว","นุช","ปุ๊ก","แอน","อ้อย","เปิ้ล","หมวย","ต้อย","นิด","จอย","เอ๋","พี่อ้อ","พี่แมว","พี่ตุ๊ก","พี่เล็ก","พี่แหม่ม"];
-var SEED=[
-  {date:"2026-11-02",n:3,codes:["D01"],time:"8.30 น."},{date:"2026-11-03",n:47,codes:["D02"],time:"8.30 น."},
-  {date:"2026-11-04",n:39,codes:["D03"],time:"8.30 น."},{date:"2026-11-05",n:19,codes:["D04"],time:"8.30 น."},
-  {date:"2026-11-06",n:64,codes:["D05"],time:"8.30 น."},{date:"2026-11-09",n:12,codes:["D06"],time:"8.30 น."},
-  {date:"2026-11-10",n:1,codes:["D07"],time:"8.30 น."},{date:"2026-11-11",n:68,codes:["D08"],time:"8.30 น."},
-  {date:"2026-11-12",n:49,codes:["D09"],time:"8.30 น."},{date:"2026-11-13",n:42,codes:["D10"],time:"8.30 น."},
-  {date:"2026-11-16",n:66,codes:["D11"],time:"8.30 น."},{date:"2026-11-17",n:14,codes:["D12"],time:"8.30 น."},
-  {date:"2026-11-18",n:9,codes:["D13"],time:"8.30 น."},{date:"2026-11-19",n:18,codes:["D14"],time:"8.30 น."},
-  {date:"2026-11-20",n:62,codes:["D15"],time:"8.30 น."},{date:"2026-11-23",n:67,codes:["D16"],time:"8.30 น."},
-  {date:"2026-11-24",n:69,codes:["D17"],time:"8.30 น."},{date:"2026-11-25",n:43,codes:["D18"],time:"8.30 น."},
-  {date:"2026-11-26",n:30,codes:["D19"],time:"8.30 น."},{date:"2026-11-27",n:41,codes:["D20"],time:"8.30 น."}
-];
-var DOCS=[
-  {code:"D01",name:"นพ.ภูริณัฐ ธีรวิศรุต"},{code:"D02",name:"พญ.ดวงกมล บุญสงค์"},
-  {code:"D03",name:"นพ.กิตติธัช วิสาละ"},{code:"D04",name:"นพ.เจตนิพัทธ์ ปัญญา"},
-  {code:"D05",name:"นพ.ธัชพล วรานันตกุล"},{code:"D06",name:"พญ.ปิ่นรดา กิ่งโพธิ์ตัน"},
-  {code:"D07",name:"พญ.มนัชญา มาลารัตน์"},{code:"D08",name:"พญ.ทิชา สุวีรานุวัฒน์"},
-  {code:"D09",name:"พญ.ณัชชา เจนกิจวัฒนาเลิศ"},{code:"D10",name:"พญ.พชรภา เจียรพันธุ์"},
-  {code:"D11",name:"พญ.ปุญญิศา ทวี"},{code:"D12",name:"พญ.พชรมน วิเศษคณากุล"},
-  {code:"D13",name:"นพ.น่านเจ้า กันทะมัง"},{code:"D14",name:"พญ.วิศรุตา แก้วหัวไทร"},
-  {code:"D15",name:"พญ.กษมา บุญนำ"},{code:"D16",name:"นพ.ศุภชัย เชิงดี"},
-  {code:"D17",name:"พญ.ศุภิสรา กรดแก้ว"},{code:"D18",name:"พญ.ญาณิศา สาเมือง"},
-  {code:"D19",name:"นพ.กันต์ธีร์ ทองสีพราย"},{code:"D20",name:"พญ.ศุภสุดา ยิ่งยง"},
-  {code:"D21",name:"พญ.ธนภรณ์ ชาคโรทัย"},{code:"D22",name:"ธันย์ชนก บรรฌราช"},
-  {code:"D23",name:"นพ.ออมทรัพย์ ลีลาประเสริฐศิลป์"},{code:"D24",name:"ณัฐมน โงกเขา"},
-  {code:"D25",name:"ธนธรณ์ วัชราวิวัฒน์"}
-];
-var PLACES={1:"ค่ายวิภาวดีรังสิต",2:"ธนาคารเลือด รพ.สุราษฎร์ธานี",3:"ม.ราชภัฏสุราษฎร์ธานี",4:"กองบิน 7",5:"ค่ายวิภาวดีฯ(นศ.วิชาทหาร)",6:"อ.กาญจนดิษฐ์",7:"อ.คีรีรัฐนิคม",8:"อ.เคียนซา",9:"อ.ชัยบุรี",10:"อ.ไชยา",11:"อ.ดอนสัก",12:"อ.ท่าฉาง",13:"อ.ท่าชนะ",14:"อ.บ้านตาขุน",15:"อ.บ้านนาสาร",16:"อ.พนม",17:"อ.พุนพิน",18:"อ.วิภาวดี",19:"บ.ซีพีแรม",20:"บ.โตโยต้า ตาปี",21:"บ.ทรงพรเจริญฯ",22:"บ.บ้านดอนปิยะกลการ(Honda)",23:"บ.ประดิษฐ์พงศ์มอเตอร์",24:"บ.เพชรศรีวิชัย",25:"บ.ศรีตรังโกลฟส์ฯ",26:"บ.ศรีสุบรรณฟาร์ม4",27:"บ.ศุภกิตต์มอเตอร์",28:"บ.สิริสิน อ.เวียงสระ",29:"บ้านรักสุขภาพ อ.เวียงสระ",30:"ม.สงขลานครินทร์ฯ",31:"เรือนจำกลางสุราษฎร์ธานี",32:"รพ.กรุงเทพสุราษฎร์ธานี",33:"รพสต.บ้านกงตาก",34:"ร.ร.เทพมิตรศึกษา",35:"ร.ร.บางสวรรค์",36:"ร.ร.บ้านนาวิทยาคม",37:"ร.ร.พระแสงวิทยา",38:"ร.ร.เมืองสุราษฎร์ธานี",39:"ร.ร.สุราษฎร์ธานี",40:"รร.ไดมอนด์พลาซ่า(คุมประพฤติ)",41:"วิทยาลัยอาชีวศึกษาฯ",42:"ศาลจังหวัดเวียงสระ",43:"ศูนย์ฝึกตำรวจภูธรภาค 8",44:"รพสต.เฉลิมพระเกียรติควนยูง",45:"สนง.ตำรวจภูธรจังหวัดฯ",46:"ห้างบิ๊กซีฯ",47:"ห้างเซ็นทรัลพลาซ่า",48:"ห้างสหไทย",49:"บ.สิริสินสุราษฎร์ธานี",50:"บ.โฮมโปร",51:"ร.ร.ราชประชานุเคราะห์",52:"รร.สุราษฎร์ธานี2",53:"ศูนย์บริการโลหิตแห่งชาติ",54:"ภาคบริการโลหิตที่ 11",55:"รพ.กาญจนดิษฐ์",56:"เขื่อนรัชชประภา",57:"รพ.สวนสราญรมณ์",58:"วิทยาลัยการอาชีพไชยา",59:"ห้างแม็คโคร",60:"รพ.มะเร็ง สุราษฎร์ธานี",61:"รพ.เกาะสมุย",62:"รร.วังใต้",63:"วิทยาลัยเทคนิคฯ",64:"ศูนย์การค้าโคลีเซี่ยมฯ",65:"รพ.หาดใหญ่",66:"รพ.สต.คลองสระ",67:"ศาลเยาวชน",68:"สนง.เทศบาลนครสุราษฎร์ธานี",69:"วิทยาลัยพยาบาล"};
 
 var SUPPLY_API='https://script.google.com/macros/s/AKfycbxXzn1pFVTcPKeH2NhZvCEh_BfrIff8nTpUBUymCMyfwUNg0yHyWH4kvy5-sehWX7Ov5w/exec';
 var HOSPITAL_API='https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec';
 var SUBMARINE_API='https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec';
 
-var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null;
+/* ===== SEED DATA (fallback) ===== */
+var SEED_EVENTS=[
+  {date:"2026-12-31",n:47,codes:["D02"],time:"8.30 น.",type:"หน่วยเคลื่อนที่",vans:"2"},
+  {date:"2027-01-05",n:3,codes:["D01"],time:"8.30 น."},{date:"2027-01-06",n:66,codes:["D03"],time:"8.30 น."},
+  {date:"2027-01-07",n:67,codes:["D04"],time:"8.30 น."},{date:"2027-01-08",n:64,codes:["D05"],time:"8.30 น."},
+  {date:"2027-01-09",n:19,codes:["D06"],time:"8.30 น."},{date:"2027-01-12",n:43,codes:["D07"],time:"8.30 น."},
+  {date:"2027-01-13",n:49,codes:["D08"],time:"8.30 น."},{date:"2027-01-14",n:68,codes:["D09"],time:"8.30 น."},
+  {date:"2027-01-15",n:12,codes:["D10"],time:"8.30 น."},{date:"2027-01-16",n:42,codes:["D11"],time:"8.30 น."},
+  {date:"2027-01-19",n:14,codes:["D12"],time:"8.30 น."},{date:"2027-01-20",n:9,codes:["D13"],time:"8.30 น."},
+  {date:"2027-01-21",n:18,codes:["D14"],time:"8.30 น."},{date:"2027-01-22",n:62,codes:["D15"],time:"8.30 น."},
+  {date:"2027-01-23",n:1,codes:["D16"],time:"8.30 น."},{date:"2027-01-26",n:69,codes:["D17"],time:"8.30 น."},
+  {date:"2027-01-27",n:30,codes:["D18"],time:"8.30 น."},{date:"2027-01-28",n:39,codes:["D19"],time:"8.30 น."},
+  {date:"2027-01-29",n:41,codes:["D20"],time:"8.30 น."},{date:"2027-01-30",n:46,codes:["D21"],time:"8.30 น."}
+];
+var SEED_DOCS=[
+  {code:"D01",name:"นพ.ภูริณัฐ ธีรวิศรุต",tel:"*9279"},{code:"D02",name:"พญ.ดวงกมล บุญสงค์",tel:"*9289"},
+  {code:"D03",name:"นพ.กิตติธัช วิสาละ",tel:"*9288"},{code:"D04",name:"นพ.เจตนิพัทธ์ ปัญญา",tel:"*9057, *9281"},
+  {code:"D05",name:"นพ.ธัชพล วรานันตกุล",tel:"*9278"},{code:"D06",name:"พญ.ปิ่นรดา กิ่งโพธิ์ตัน",tel:"*9062, *9284"},
+  {code:"D07",name:"พญ.มนัชญา มาลารัตน์",tel:"*9061, *9285"},{code:"D08",name:"พญ.ทิชา สุวีรานุวัฒน์",tel:"*9254"},
+  {code:"D09",name:"พญ.ณัชชา เจนกิจวัฒนาเลิศ",tel:"*9282"},{code:"D10",name:"พญ.พชรภา เจียรพันธุ์",tel:"*9250"},
+  {code:"D11",name:"พญ.ปุญญิศา ทวี",tel:"*9066, *9249"},{code:"D12",name:"พญ.พชรมน วิเศษคณากุล",tel:"*9280"},
+  {code:"D13",name:"นพ.น่านเจ้า กันทะมัง",tel:"*9290"},{code:"D14",name:"พญ.วิศรุตา แก้วหัวไทร",tel:"*9286"},
+  {code:"D15",name:"พญ.กษมา บุญนำ",tel:"*9077, *9291"},{code:"D16",name:"นพ.ศุภชัย เชิงดี",tel:"*9251"},
+  {code:"D17",name:"พญ.ศุภิสรา กรดแก้ว",tel:"*9260"},{code:"D18",name:"พญ.ญาณิศา สาเมือง",tel:"*9292"},
+  {code:"D19",name:"นพ.กันต์ธีร์ ทองสีพราย",tel:"*9014"},{code:"D20",name:"พญ.ศุภสุดา ยิ่งยง",tel:"*9017"},
+  {code:"D21",name:"พญ.ธนภรณ์ ชาคโรทัย",tel:"*9015"},{code:"D22",name:"ธันย์ชนก บรรฌราช",tel:"*9258"},
+  {code:"D23",name:"นพ.ออมทรัพย์ ลีลาประเสริฐศิลป์",tel:"*9287"},{code:"D24",name:"ณัฐมน โงกเขา",tel:"*9253"},
+  {code:"D25",name:"ธนธรณ์ วัชราวิวัฒน์",tel:"*9283"}
+];
+var SEED_PLACES={1:"ค่ายวิภาวดีรังสิต",2:"ธนาคารเลือด รพ.สุราษฎร์ธานี",3:"ม.ราชภัฏสุราษฎร์ธานี",4:"กองบิน 7",5:"ค่ายวิภาวดีฯ(นศ.วิชาทหาร)",6:"อ.กาญจนดิษฐ์",7:"อ.คีรีรัฐนิคม",8:"อ.เคียนซา",9:"อ.ชัยบุรี",10:"อ.ไชยา",11:"อ.ดอนสัก",12:"อ.ท่าฉาง",13:"อ.ท่าชนะ",14:"อ.บ้านตาขุน",15:"อ.บ้านนาสาร",16:"อ.พนม",17:"อ.พุนพิน",18:"อ.วิภาวดี",19:"บ.ซีพีแรม",20:"บ.โตโยต้า ตาปี",21:"บ.ทรงพรเจริญฯ",22:"บ.บ้านดอนปิยะกลการ(Honda)",23:"บ.ประดิษฐ์พงศ์มอเตอร์",24:"บ.เพชรศรีวิชัย",25:"บ.ศรีตรังโกลฟส์ฯ",26:"บ.ศรีสุบรรณฟาร์ม4",27:"บ.ศุภกิตต์มอเตอร์",28:"บ.สิริสิน อ.เวียงสระ",29:"บ้านรักสุขภาพ อ.เวียงสระ",30:"ม.สงขลานครินทร์ฯ",31:"เรือนจำกลางสุราษฎร์ธานี",32:"รพ.กรุงเทพสุราษฎร์ธานี",33:"รพสต.บ้านกงตาก",34:"ร.ร.เทพมิตรศึกษา",35:"ร.ร.บางสวรรค์",36:"ร.ร.บ้านนาวิทยาคม",37:"ร.ร.พระแสงวิทยา",38:"ร.ร.เมืองสุราษฎร์ธานี",39:"ร.ร.สุราษฎร์ธานี",40:"รร.ไดมอนด์พลาซ่า(คุมประพฤติ)",41:"วิทยาลัยอาชีวศึกษาฯ",42:"ศาลจังหวัดเวียงสระ",43:"ศูนย์ฝึกตำรวจภูธรภาค 8",44:"รพสต.เฉลิมพระเกียรติควนยูง",45:"สนง.ตำรวจภูธรจังหวัดฯ",46:"ห้างบิ๊กซีฯ",47:"ห้างเซ็นทรัลพลาซ่า",48:"ห้างสหไทย",49:"บ.สิริสินสุราษฎร์ธานี",50:"บ.โฮมโปร",51:"ร.ร.ราชประชานุเคราะห์",52:"รร.สุราษฎร์ธานี2",53:"ศูนย์บริการโลหิตแห่งชาติ",54:"ภาคบริการโลหิตที่ 11",55:"รพ.กาญจนดิษฐ์",56:"เขื่อนรัชชประภา",57:"รพ.สวนสราญรมณ์",58:"วิทยาลัยการอาชีพไชยา",59:"ห้างแม็คโคร",60:"รพ.มะเร็ง สุราษฎร์ธานี",61:"รพ.เกาะสมุย",62:"รร.วังใต้",63:"วิทยาลัยเทคนิคฯ",64:"ศูนย์การค้าโคลีเซี่ยมฯ",65:"รพ.หาดใหญ่",66:"รพ.สต.คลองสระ",67:"ศาลเยาวชน",68:"สนง.เทศบาลนครสุราษฎร์ธานี",69:"วิทยาลัยพยาบาล"};
 
+/* ===== STATE ===== */
+var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null,liveReserve='',liveNote='';
+var supplyData=[],roomData={},curShift='morning',showAllSched=false;
+var apiHospOk=null,apiSubOk=null,apiSupOk=null;
+
+/* ===== UTILS ===== */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pad(n){return n<10?'0'+n:''+n}
 function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-function docName(c){
-  var list=liveDocs||DOCS;
-  for(var i=0;i<list.length;i++)if(list[i].code===c)return list[i].name;
-  return c;
+function docObj(c){
+  var list=liveDocs||SEED_DOCS;
+  for(var i=0;i<list.length;i++)if(list[i].code===c)return list[i];
+  return {code:c,name:c,tel:''};
 }
+function docName(c){return docObj(c).name}
 function placeName(n){
   if(livePlaces){for(var i=0;i<livePlaces.length;i++)if(+livePlaces[i].n===+n)return livePlaces[i].name}
-  return PLACES[n]||'หน่วยที่ '+n;
+  return SEED_PLACES[n]||'หน่วยที่ '+n;
 }
 
-/* ocean scene */
-function buildOcean(){
-  var bg=document.getElementById('ocean'),h='';
-  for(var i=0;i<10;i++){var s=5+Math.random()*12,l=Math.random()*100,dur=10+Math.random()*14,del=Math.random()*8;h+='<div class="bbl" style="left:'+l+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+dur+'s;animation-delay:'+del+'s"></div>'}
-  h+='<div class="ray" style="left:8%;height:120vh;width:100px;transform:rotate(12deg)"></div>';
-  h+='<div class="ray" style="left:55%;height:100vh;width:70px;transform:rotate(-8deg);animation-delay:2.5s"></div>';
-  h+='<div class="ray" style="left:82%;height:90vh;width:50px;transform:rotate(18deg);animation-delay:1s"></div>';
-  ['🐟','🐠','🐡'].forEach(function(f,i){h+='<div class="fish" style="top:'+(20+i*25)+'%;font-size:'+(16+Math.random()*6)+'px;animation-duration:'+(18+Math.random()*20)+'s;animation-delay:'+(Math.random()*12)+'s">'+f+'</div>'});
-  bg.innerHTML=h;
-  var city=document.getElementById('city');
-  [{e:'🪼',x:'92%',y:'35%',d:'4.5s',dx:'3px',dy:'-10px',dr:'5deg'},
-   {e:'🦀',x:'6%',y:'55%',d:'3.5s',dx:'-4px',dy:'3px',dr:'-6deg'},
-   {e:'🦑',x:'4%',y:'82%',d:'4s',dx:'-6px',dy:'-7px',dr:'-3deg'},
-   {e:'🪸',x:'14%',y:'36%',d:'7s',dx:'2px',dy:'-3px',dr:'2deg'},
-   {e:'🪸',x:'80%',y:'58%',d:'6.5s',dx:'-3px',dy:'-4px',dr:'-2deg'}
-  ].forEach(function(c){var d=document.createElement('div');d.className='critter';d.textContent=c.e;d.setAttribute('aria-hidden','true');d.style.cssText='left:'+c.x+';top:'+c.y+';font-size:22px;--d:'+c.d+';--dx:'+c.dx+';--dy:'+c.dy+';--dr:'+c.dr;city.appendChild(d)});
-}
-
-/* clock */
+/* ===== CLOCK ===== */
 function tickClock(){
   var d=new Date(),h=pad(d.getHours()),m=pad(d.getMinutes()),s=pad(d.getSeconds());
-  document.getElementById('cTime').innerHTML=h+':'+m+'<span class="ss">:'+s+'</span>';
+  document.getElementById('cTime').innerHTML=h+':'+m+'<span class="sec">:'+s+'</span>';
   document.getElementById('cDay').textContent='วัน'+W[d.getDay()];
   document.getElementById('cDate').textContent=d.getDate()+' '+M[d.getMonth()]+' '+(d.getFullYear()+543);
 }
 
-/* theme */
+/* ===== THEME ===== */
 var THEMES=['auto','light','dark'],theme='auto';
 try{var t=localStorage.getItem('dashTheme');if(THEMES.indexOf(t)>=0)theme=t}catch(e){}
 function applyTheme(){
@@ -501,169 +519,138 @@ function applyTheme(){
 }
 document.getElementById('themeBtn').onclick=function(){theme=THEMES[(THEMES.indexOf(theme)+1)%3];try{localStorage.setItem('dashTheme',theme)}catch(e){}applyTheme()};
 
-/* panel */
-var curMod='';
-function openPanel(mod){
-  curMod=mod;closeBubble();
-  var title=document.getElementById('pTitle'),body=document.getElementById('pBody');
-  if(mod==='hospital'){title.textContent='🏥 ตารางเวรแพทย์ออกหน่วย';body.innerHTML=renderSched()}
-  else if(mod==='submarine'){title.textContent='🚢 ลงชื่ออยู่เวรห้อง';body.innerHTML=renderRoom();bindRoom()}
-  else if(mod==='market'){title.textContent='📦 บันทึกเบิกของ Supply';body.innerHTML=renderSupply()+renderSupplyForm();bindSupplyForm();fetchSupply()}
-  document.getElementById('pnl').classList.add('open');
-  document.getElementById('pov').classList.add('open');
-}
-function closePanel(){document.getElementById('pnl').classList.remove('open');document.getElementById('pov').classList.remove('open');curMod=''}
-document.getElementById('pov').onclick=closePanel;
-document.getElementById('pClose').onclick=closePanel;
-
-/* tile clicks */
-document.querySelectorAll('.tile.main').forEach(function(el){
-  el.addEventListener('click',function(){openPanel(el.dataset.m)});
-  el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openPanel(el.dataset.m)}});
-});
-
-/* schedule */
-function renderSched(){
-  var events=liveEvents||SEED;
-  var tdy=todayISO(),up=events.filter(function(e){return e.date>=tdy}).slice(0,5);
-  if(!up.length)return'<div class="emsg">ไม่มีเวรในช่วงนี้</div>';
-  var h='';
-  up.forEach(function(ev){
-    var d=new Date(ev.date.replace(/-/g,'/')),isT=ev.date===tdy;
-    var docs=ev.codes.map(docName).join(', ');
-    if(isT){
-      h+='<div class="sr-today"><div class="sr"><div class="sr-d"><div class="n">'+d.getDate()+'</div><div class="w">'+W[d.getDay()]+'</div></div>';
-      h+='<div class="sr-i"><div class="p">'+esc(placeName(ev.n))+'<span class="tag-t">วันนี้</span></div>';
-      h+='<div class="m">'+esc(ev.time)+'</div><div class="doc"><b>'+esc(ev.codes.join(', '))+'</b> '+esc(docs)+'</div></div></div></div>';
+/* ===== TODAY HERO ===== */
+function renderHero(){
+  var events=liveEvents||SEED_EVENTS,tdy=todayISO();
+  var todayEv=events.filter(function(e){return e.date===tdy&&e.n>0});
+  var el=document.getElementById('heroWrap');
+  if(!todayEv.length){
+    var nextEv=events.filter(function(e){return e.date>tdy&&e.n>0}).sort(function(a,b){return a.date<b.date?-1:1})[0];
+    if(nextEv){
+      var nd=new Date(nextEv.date.replace(/-/g,'/')),docs=nextEv.codes.map(function(c){return docObj(c)});
+      el.innerHTML='<div class="hero-card"><div class="hero-label">เวรถัดไป</div>'+
+        '<div class="hero-place">'+esc(placeName(nextEv.n))+'</div>'+
+        '<div class="hero-time">'+esc(nd.getDate()+' '+M[nd.getMonth()]+' '+(nd.getFullYear()+543)+' ('+W[nd.getDay()]+') · '+nextEv.time)+'</div>'+
+        '<div class="hero-docs">'+docs.map(function(d){return '<div class="hero-doc"><div class="av">'+esc(d.code)+'</div><div class="info"><div class="nm">'+esc(d.name)+'</div>'+(d.tel?'<div class="tel">'+esc(d.tel)+'</div>':'')+'</div></div>'}).join('')+'</div>'+
+        renderReserveNote()+'</div>';
     } else {
-      h+='<div class="sr"><div class="sr-d"><div class="n">'+d.getDate()+'</div><div class="w">'+W[d.getDay()]+'</div></div>';
-      h+='<div class="sr-i"><div class="p">'+esc(placeName(ev.n))+'</div>';
-      h+='<div class="m">'+esc(ev.time)+'</div><div class="doc"><b>'+esc(ev.codes.join(', '))+'</b> '+esc(docs)+'</div></div></div>';
+      el.innerHTML='<div class="hero-card"><div class="hero-empty"><div class="ic">📋</div><div class="msg">ไม่มีเวรในช่วงนี้</div></div>'+renderReserveNote()+'</div>';
     }
-  });return h;
+    return;
+  }
+  var h='';
+  todayEv.forEach(function(ev){
+    var docs=ev.codes.map(function(c){return docObj(c)});
+    h+='<div class="hero-card"><div class="hero-label"><div class="dot"></div> เวรวันนี้'+(ev.tent?' (สำรอง)':'')+'</div>'+
+      '<div class="hero-place">'+esc(placeName(ev.n))+'</div>'+
+      '<div class="hero-time">'+esc(ev.time);
+    if(ev.travel&&ev.travel.mode){h+=' · <span class="hero-travel">'+(ev.travel.mode==='self'?'ไปเองพร้อมเบอร์โทร':'รอรับที่หน้า ER')+'</span>'}
+    if(ev.type){h+=' · '+esc(ev.type)}
+    if(ev.vans){h+=' · รถ '+esc(ev.vans)+' คัน'}
+    h+='</div><div class="hero-docs">';
+    docs.forEach(function(d){
+      h+='<div class="hero-doc"><div class="av">'+esc(d.code)+'</div><div class="info"><div class="nm">'+esc(d.name)+'</div>';
+      if(d.tel)h+='<div class="tel">'+esc(d.tel)+'</div>';
+      if(ev.travel&&ev.travel.phone)h+='<div class="tel">ติดต่อ: '+esc(ev.travel.phone)+'</div>';
+      h+='</div></div>';
+    });
+    h+='</div>'+renderReserveNote()+'</div>';
+  });
+  el.innerHTML=h;
+}
+function renderReserveNote(){
+  var h='';
+  var res=liveReserve||'D18';
+  if(res){var rd=docObj(res);h+='<div class="hero-reserve">แพทย์สำรอง: <b>'+esc(rd.code)+' '+esc(rd.name)+'</b>'+(rd.tel?' ('+esc(rd.tel)+')':'')+'</div>'}
+  var note=liveNote||'หากมีการเปลี่ยนแปลงกรุณาแจ้ง งานธนาคารเลือด โทร 7301 , 7302';
+  if(note)h+='<div class="hero-note">'+esc(note)+'</div>';
+  return h;
 }
 
-/* room duty */
-var curShift='morning',roomData={};
+/* ===== SCHEDULE LIST ===== */
+function renderSched(){
+  var events=liveEvents||SEED_EVENTS,tdy=todayISO();
+  var upcoming=events.filter(function(e){return e.date>=tdy}).sort(function(a,b){return a.date<b.date?-1:1});
+  var show=showAllSched?upcoming:upcoming.slice(0,7);
+  document.getElementById('schedCnt').textContent=upcoming.length+' นัด';
+  if(!show.length){document.getElementById('schedList').innerHTML='<div class="emsg">ไม่มีเวรในช่วงนี้</div>';return}
+  var h='';
+  show.forEach(function(ev){
+    if(!ev.n||ev.n<=0)return;
+    var d=new Date(ev.date.replace(/-/g,'/')),isT=ev.date===tdy;
+    var docStr=ev.codes.map(docName).join(', ');
+    h+='<div class="ev'+(isT?' ev-today':'')+'">';
+    h+='<div class="ev-day"><div class="n">'+d.getDate()+'</div><div class="w">'+W[d.getDay()]+'</div></div>';
+    h+='<div class="ev-info"><div class="place">'+esc(placeName(ev.n));
+    if(isT)h+='<span class="tag tag-today">วันนี้</span>';
+    if(ev.tent)h+='<span class="tag tag-tent">สำรอง</span>';
+    h+='</div><div class="meta">'+esc(ev.time);
+    if(ev.type)h+=' · '+esc(ev.type);
+    if(ev.vans)h+=' · รถ '+esc(ev.vans)+' คัน';
+    h+='</div>';
+    h+='<div class="doc"><b>'+esc(ev.codes.join(', '))+'</b> '+esc(docStr)+'</div>';
+    h+='</div></div>';
+  });
+  document.getElementById('schedList').innerHTML=h;
+  var btn=document.getElementById('schedMore');
+  if(upcoming.length>7){btn.style.display='';btn.textContent=showAllSched?'ย่อ':'ดูทั้งหมด ('+upcoming.length+')'}
+  else btn.style.display='none';
+}
+document.getElementById('schedMore').onclick=function(){showAllSched=!showAllSched;renderSched()};
+
+/* ===== ROOM DUTY ===== */
 function detectShift(){var h=new Date().getHours();if(h>=8&&h<16)return'morning';if(h>=16)return'afternoon';return'night'}
 function loadRoom(){try{var r=localStorage.getItem('bbRoomDuty');if(r)roomData=JSON.parse(r)}catch(e){roomData={}}if(!roomData||typeof roomData!=='object')roomData={}}
 function saveRoom(){try{localStorage.setItem('bbRoomDuty',JSON.stringify(roomData))}catch(e){}}
 function getCI(s){return roomData[todayISO()+'_'+s]||[]}
 function renderRoom(){
-  var h='<div class="stabs" id="stabs">';
-  SHIFTS.forEach(function(s){var c=getCI(s.id).length;h+='<button class="stab'+(curShift===s.id?' on':'')+'" data-s="'+s.id+'">'+s.label+(c?' ('+c+')':'')+'<small>'+s.time+'</small></button>'});
-  h+='</div><div class="ci-list" id="ciList">';
+  var h='<div class="sh-tabs" id="stabs">';
+  SHIFTS.forEach(function(s){var c=getCI(s.id).length;h+='<button class="sh-tab'+(curShift===s.id?' on':'')+'" data-s="'+s.id+'">'+s.label+(c?' ('+c+')':'')+'<small>'+s.time+'</small></button>'});
+  h+='</div><div id="ciList">';
   var list=getCI(curShift);
-  if(!list.length){h+='<div class="emsg">ยังไม่มีคนลงชื่อเวรนี้</div>'}
-  else list.forEach(function(it){h+='<div class="ci-r"><div class="av">'+esc(it.name.charAt(0))+'</div><div class="nm">'+esc(it.name)+'</div><div class="tm">'+esc(it.time)+'</div><span class="ci-bg">มาแล้ว</span></div>'});
-  h+='</div><div class="ci-form"><select id="staffSel" aria-label="เลือกชื่อ"><option value="">— เลือกชื่อ —</option>';
+  if(!list.length)h+='<div class="emsg">ยังไม่มีคนลงชื่อเวรนี้</div>';
+  else list.forEach(function(it){h+='<div class="ci-row"><div class="av">'+esc(it.name.charAt(0))+'</div><div class="nm">'+esc(it.name)+'</div><div class="tm">'+esc(it.time)+'</div><span class="ci-badge">มาแล้ว</span></div>'});
+  h+='</div><div class="ci-form"><select id="staffSel"><option value="">— เลือกชื่อ —</option>';
   var checked=list.map(function(c){return c.name});
   STAFF.forEach(function(n){if(checked.indexOf(n)<0)h+='<option value="'+esc(n)+'">'+esc(n)+'</option>'});
-  h+='</select><button class="btn ok" id="ciBtn">ลงชื่อ</button></div>';return h;
+  h+='</select><button class="btn ok sm" id="ciBtn">ลงชื่อ</button></div>';
+  document.getElementById('roomBody').innerHTML=h;
+  bindRoom();
 }
 function bindRoom(){
-  document.getElementById('stabs').onclick=function(e){var b=e.target.closest('[data-s]');if(!b)return;curShift=b.dataset.s;refreshRoom()};
-  document.getElementById('ciBtn').onclick=function(){
+  var tabs=document.getElementById('stabs');
+  if(tabs)tabs.onclick=function(e){var b=e.target.closest('[data-s]');if(!b)return;curShift=b.dataset.s;renderRoom()};
+  var btn=document.getElementById('ciBtn');
+  if(btn)btn.onclick=function(){
     var sel=document.getElementById('staffSel'),name=sel.value;if(!name)return;
     var now=new Date(),time=pad(now.getHours())+':'+pad(now.getMinutes());
     var key=todayISO()+'_'+curShift;if(!roomData[key])roomData[key]=[];
-    roomData[key].push({name:name,time:time});saveRoom();updateBadges();refreshRoom();
+    roomData[key].push({name:name,time:time});saveRoom();updateStats();renderRoom();
     toast(name+' ลงชื่อเวร'+SHIFTS.filter(function(s){return s.id===curShift})[0].label+'แล้ว');
   };
 }
-function refreshRoom(){document.getElementById('pBody').innerHTML=renderRoom();bindRoom()}
-function signInByName(name){
-  var matched=STAFF.filter(function(n){return n.indexOf(name)>=0})[0];
-  if(!matched){toast('ไม่พบชื่อ "'+name+'"');return}
-  var now=new Date(),time=pad(now.getHours())+':'+pad(now.getMinutes());
-  var key=todayISO()+'_'+curShift;if(!roomData[key])roomData[key]=[];
-  var dup=roomData[key].filter(function(c){return c.name===matched});
-  if(dup.length){toast(matched+' ลงชื่อแล้ว');return}
-  roomData[key].push({name:matched,time:time});saveRoom();updateBadges();
-  if(curMod==='submarine')refreshRoom();
-  toast(matched+' ลงชื่อเวร'+SHIFTS.filter(function(s){return s.id===curShift})[0].label+'แล้ว');
-}
 
-/* ====== HOSPITAL API (เวรแพทย์) ====== */
-function loadHospital(){
-  try{var r=localStorage.getItem('bbHospDash');if(r){var d=JSON.parse(r);if(d.docs)liveDocs=d.docs;if(d.places)livePlaces=d.places;if(d.events)liveEvents=d.events;if(d.coords)liveCoords=d.coords}}catch(e){}
-  fetchHospital();
-}
-function fetchHospital(){
-  var cb='_hospCb'+Date.now();
-  window[cb]=function(d){
-    delete window[cb];var s=document.getElementById('hospJsonp');if(s)s.remove();
-    if(d&&d.cfg){
-      if(d.cfg.docs&&d.cfg.docs.length)liveDocs=d.cfg.docs;
-      if(d.cfg.places&&d.cfg.places.length)livePlaces=d.cfg.places;
-      if(d.cfg.coords)liveCoords=d.cfg.coords;
-    }
-    if(d&&d.events&&d.events.length)liveEvents=d.events;
-    try{localStorage.setItem('bbHospDash',JSON.stringify({docs:liveDocs,places:livePlaces,events:liveEvents,coords:liveCoords}))}catch(e){}
-    updateBadges();
-    if(curMod==='hospital'){document.getElementById('pBody').innerHTML=renderSched()}
-  };
-  var s=document.createElement('script');s.id='hospJsonp';s.src=HOSPITAL_API+'?callback='+cb;
-  s.onerror=function(){delete window[cb];s.remove()};
-  document.head.appendChild(s);
-}
-
-/* ====== SUBMARINE API (ลงชื่อเวรห้อง) ====== */
-function fetchSubmarine(){
-  var cb='_subCb'+Date.now();
-  window[cb]=function(d){
-    delete window[cb];var s=document.getElementById('subJsonp');if(s)s.remove();
-    if(d&&typeof d==='object'){
-      try{localStorage.setItem('bbSubLive',JSON.stringify(d))}catch(e){}
-      if(d.checkins){
-        var tdy=todayISO();
-        SHIFTS.forEach(function(sh){
-          var key=tdy+'_'+sh.id;
-          if(d.checkins[sh.id]&&!roomData[key]){roomData[key]=d.checkins[sh.id];saveRoom()}
-        });
-      }
-      updateBadges();
-      if(curMod==='submarine')refreshRoom();
-    }
-  };
-  var s=document.createElement('script');s.id='subJsonp';s.src=SUBMARINE_API+'?callback='+cb;
-  s.onerror=function(){delete window[cb];s.remove()};
-  document.head.appendChild(s);
-}
-
-/* supply */
-var supplyData=[];
-function loadSupply(){
-  try{var r=localStorage.getItem('bbSupplyDash');if(r)supplyData=JSON.parse(r)}catch(e){supplyData=[]}
-  if(!Array.isArray(supplyData))supplyData=[];
-  fetchSupply();
-}
-function fetchSupply(){
-  var cb='_supCb'+Date.now();
-  window[cb]=function(d){
-    delete window[cb];var s=document.getElementById('supplyJsonp');if(s)s.remove();
-    if(d&&d.ok&&Array.isArray(d.records)){supplyData=d.records;try{localStorage.setItem('bbSupplyDash',JSON.stringify(supplyData))}catch(e){}updateBadges();if(curMod==='market'){var body=document.getElementById('pBody');body.innerHTML=renderSupply()+renderSupplyForm();bindSupplyForm()}}
-  };
-  var s=document.createElement('script');s.id='supplyJsonp';s.src=SUPPLY_API+'?callback='+cb;
-  s.onerror=function(){delete window[cb];s.remove()};
-  document.head.appendChild(s);
-}
+/* ===== SUPPLY ===== */
+function loadSupply(){try{var r=localStorage.getItem('bbSupplyDash');if(r)supplyData=JSON.parse(r)}catch(e){supplyData=[]}if(!Array.isArray(supplyData))supplyData=[]}
 function renderSupply(){
   var now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
   var recs=supplyData.filter(function(r){return r.date&&r.date.slice(0,7)===ym});
   var ts=0,tw=0,tr=0;recs.forEach(function(r){ts+=(r.snack||0);tw+=(r.water||0);tr+=(r.rice||0)});
-  var h='<div class="ss-grid">';
-  h+='<div class="ss snack"><div class="ic">🍪</div><div class="v tnum">'+(ts||'—')+'</div><div class="l">ขนม (ชิ้น)</div></div>';
-  h+='<div class="ss water"><div class="ic">💧</div><div class="v tnum">'+(tw||'—')+'</div><div class="l">น้ำ (ขวด)</div></div>';
-  h+='<div class="ss rice"><div class="ic">🍚</div><div class="v tnum">'+(tr||'—')+'</div><div class="l">ข้าว (กล่อง)</div></div>';
-  h+='</div><div class="ss-recent">';
-  if(recs.length){var last=recs[recs.length-1];h+='ล่าสุด: <b>'+esc(last.place||last.date)+'</b> — ขนม '+(last.snack||0)+', น้ำ '+(last.water||0)+', ข้าว '+(last.rice||0)}
-  else h+=M[now.getMonth()]+' '+(now.getFullYear()+543)+' — ยังไม่มีรายการ';
-  h+='</div>';return h;
+  var h='<div class="sup-grid">';
+  h+='<div class="sup-item snack"><div class="ic">🍪</div><div class="v tnum">'+(ts||'—')+'</div><div class="l">ขนม (ชิ้น)</div></div>';
+  h+='<div class="sup-item water"><div class="ic">💧</div><div class="v tnum">'+(tw||'—')+'</div><div class="l">น้ำ (ขวด)</div></div>';
+  h+='<div class="sup-item rice"><div class="ic">🍚</div><div class="v tnum">'+(tr||'—')+'</div><div class="l">ข้าว (กล่อง)</div></div>';
+  h+='</div>';
+  if(recs.length){var last=recs[recs.length-1];h+='<div class="sup-recent">ล่าสุด: <b>'+esc(last.place||last.date)+'</b> — ขนม '+(last.snack||0)+', น้ำ '+(last.water||0)+', ข้าว '+(last.rice||0)+'</div>'}
+  else h+='<div class="sup-recent">'+M[now.getMonth()]+' '+(now.getFullYear()+543)+' — ยังไม่มีรายการ</div>';
+  document.getElementById('supplyBody').innerHTML=h;
 }
+document.getElementById('supplyMore').onclick=function(){openPanel('market')};
+
+/* ===== SUPPLY FORM (panel) ===== */
 function renderSupplyForm(){
-  var h='<div class="sup-form">';
-  h+='<div style="font-weight:700;font-size:13px;margin-bottom:8px">เพิ่มรายการเบิก</div>';
+  var h='<div style="font-weight:700;font-size:14px;margin-bottom:10px">เพิ่มรายการเบิก</div>';
+  h+='<div class="sup-form">';
   h+='<div class="fg row2"><div><label>วันที่</label><input type="date" id="sfDate" value="'+todayISO()+'"></div>';
   h+='<div><label>สถานที่</label><input type="text" id="sfPlace" placeholder="ชื่อสถานที่"></div></div>';
   h+='<div class="fg row3"><div><label>ขนม</label><input type="number" id="sfSnack" min="0" value="0"></div>';
@@ -692,7 +679,7 @@ function bindSupplyForm(){
     fetch(SUPPLY_API,{method:'POST',body:JSON.stringify({action:'save',record:rec}),headers:{'Content-Type':'text/plain'},mode:'no-cors'}).then(function(){
       toast('บันทึกสำเร็จ');
       supplyData.push(rec);try{localStorage.setItem('bbSupplyDash',JSON.stringify(supplyData))}catch(e){}
-      updateBadges();
+      updateStats();renderSupply();closePanel();
       setTimeout(function(){fetchSupply()},1500);
     }).catch(function(){
       toast('บันทึกไม่สำเร็จ');btn.disabled=false;btn.textContent='บันทึกรายการ';
@@ -700,125 +687,180 @@ function bindSupplyForm(){
   };
 }
 
-/* badges */
-function updateBadges(){
-  var events=liveEvents||SEED;
-  var tdy=todayISO(),todayEv=events.filter(function(e){return e.date===tdy});
-  var bH=document.getElementById('bHosp');
-  bH.textContent=todayEv.length?'วันนี้มีเวร':'เวรถัดไป';
-  bH.className='t-badge'+(todayEv.length?' live':'');
-  var total=0;SHIFTS.forEach(function(s){total+=getCI(s.id).length});
-  document.getElementById('bSub').textContent=total+' คน';
-  var now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
-  var recs=supplyData.filter(function(r){return r.date&&r.date.slice(0,7)===ym});
-  document.getElementById('bMkt').textContent=recs.length+' รายการ';
+/* ===== DOCTOR DIRECTORY ===== */
+function renderDir(){
+  var docs=liveDocs||SEED_DOCS;
+  document.getElementById('dirCnt').textContent=docs.length+' คน';
+  var h='';
+  docs.forEach(function(d){
+    h+='<div class="dir-row" data-q="'+esc((d.code+' '+d.name+' '+d.tel).toLowerCase())+'">';
+    h+='<div class="code">'+esc(d.code)+'</div>';
+    h+='<div class="nm">'+esc(d.name)+'</div>';
+    h+='<div class="tel">'+esc(d.tel||'')+'</div>';
+    h+='</div>';
+  });
+  document.getElementById('dirList').innerHTML=h;
 }
-
-/* toast */
-var _tt;function toast(msg){var el=document.getElementById('toast');el.textContent=msg;el.className='toast show';clearTimeout(_tt);_tt=setTimeout(function(){el.className='toast'},2800)}
-
-/* ====== HELPERS ====== */
-var curHelper='';
-var HELPERS={
-  dolphin:{emoji:'🐬',name:'น้องโลมา',greet:'สวัสดีค่ะ ต้องการอะไรคะ?',
-    acts:[
-      {label:'ดูเวรวันนี้',fn:function(){openPanel('hospital')}},
-      {label:'ลงชื่อเวรห้อง',fn:function(){openPanel('submarine')}},
-      {label:'เบิกของ Supply',fn:function(){openPanel('market')}}
-    ]},
-  octo:{emoji:'🐙',name:'น้องหมึก',greet:'จะเบิกอะไรดีคะ?',
-    acts:[
-      {label:'เปิดฟอร์มเบิกของ',fn:function(){openPanel('market')}},
-      {label:'ดูสถิติเบิก',fn:function(){openPanel('market')}}
-    ]},
-  turtle:{emoji:'🐢',name:'น้องเต่า',greet:'จะดูเวรอะไรดีคะ?',
-    acts:[
-      {label:'เวรแพทย์วันนี้',fn:function(){openPanel('hospital')}},
-      {label:'ดูเวรทั้งหมด',fn:function(){openPanel('hospital')}}
-    ]},
-  crab:{emoji:'🦀',name:'น้องปู',greet:'จะลงชื่อเวรไหนคะ? พูดชื่อได้เลย',
-    acts:[
-      {label:'ลงชื่อเวรเช้า',fn:function(){curShift='morning';openPanel('submarine')}},
-      {label:'ลงชื่อเวรบ่าย',fn:function(){curShift='afternoon';openPanel('submarine')}},
-      {label:'ลงชื่อเวรดึก',fn:function(){curShift='night';openPanel('submarine')}}
-    ]}
+document.getElementById('dirQ').oninput=function(){
+  var q=this.value.toLowerCase().trim();
+  document.querySelectorAll('.dir-row').forEach(function(el){
+    el.classList.toggle('dir-hidden',q&&el.dataset.q.indexOf(q)<0);
+  });
 };
 
-function showBubble(hid){
-  var h=HELPERS[hid];if(!h)return;
-  curHelper=hid;
-  document.querySelectorAll('.helper').forEach(function(el){el.classList.toggle('active',el.dataset.h===hid)});
-  document.getElementById('hMsg').innerHTML='<b>'+h.emoji+' '+h.name+':</b> '+h.greet;
-  document.getElementById('vTxt').textContent='';
-  var acts=document.getElementById('hActs');acts.innerHTML='';
-  h.acts.forEach(function(a){
-    var b=document.createElement('button');b.className='act';b.textContent=a.label;
-    b.onclick=function(){closeBubble();a.fn()};acts.appendChild(b);
-  });
-  document.getElementById('hbubble').classList.add('show');
-}
-function closeBubble(){
-  document.getElementById('hbubble').classList.remove('show');
-  document.querySelectorAll('.helper').forEach(function(el){el.classList.remove('active')});
-  curHelper='';
+/* ===== STATS ===== */
+function updateStats(){
+  var events=liveEvents||SEED_EVENTS,now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var monthEv=events.filter(function(e){return e.date&&e.date.slice(0,7)===ym&&e.n>0});
+  document.getElementById('sEvt').textContent=monthEv.length;
+  var total=0;SHIFTS.forEach(function(s){total+=getCI(s.id).length});
+  document.getElementById('sSub').textContent=total;
+  var recs=supplyData.filter(function(r){return r.date&&r.date.slice(0,7)===ym});
+  document.getElementById('sSup').textContent=recs.length;
 }
 
-document.querySelectorAll('.helper').forEach(function(el){
+/* ===== API STATUS ===== */
+function setApiStatus(id,ok){
+  var el=document.getElementById(id);if(!el)return;
+  if(ok===true)el.innerHTML='<div class="api-dot ok"></div>ข้อมูลจาก Google Sheets (อัปเดตล่าสุด)';
+  else if(ok===false)el.innerHTML='<div class="api-dot err"></div>ใช้ข้อมูลสำรอง (ไม่สามารถเชื่อมต่อ API)';
+  else el.innerHTML='<div class="api-dot load"></div>กำลังโหลดข้อมูล...';
+}
+
+/* ===== HOSPITAL API ===== */
+function loadHospital(){
+  try{var r=localStorage.getItem('bbHospDash');if(r){var d=JSON.parse(r);if(d.docs)liveDocs=d.docs;if(d.places)livePlaces=d.places;if(d.events)liveEvents=d.events;if(d.coords)liveCoords=d.coords;if(d.reserve)liveReserve=d.reserve;if(d.note)liveNote=d.note}}catch(e){}
+  fetchHospital();
+}
+function fetchHospital(){
+  var cb='_hospCb'+Date.now();
+  window[cb]=function(d){
+    delete window[cb];var s=document.getElementById('hospJsonp');if(s)s.remove();
+    if(d&&d.cfg){
+      if(d.cfg.docs&&d.cfg.docs.length)liveDocs=d.cfg.docs;
+      if(d.cfg.places&&d.cfg.places.length)livePlaces=d.cfg.places;
+      if(d.cfg.coords)liveCoords=d.cfg.coords;
+      if(d.cfg.reserve)liveReserve=d.cfg.reserve;
+      if(d.cfg.note)liveNote=d.cfg.note;
+    }
+    if(d&&d.events&&d.events.length)liveEvents=d.events;
+    try{localStorage.setItem('bbHospDash',JSON.stringify({docs:liveDocs,places:livePlaces,events:liveEvents,coords:liveCoords,reserve:liveReserve,note:liveNote}))}catch(e){}
+    apiHospOk=true;setApiStatus('apiHosp',true);
+    refreshAll();
+  };
+  var s=document.createElement('script');s.id='hospJsonp';s.src=HOSPITAL_API+'?callback='+cb;
+  s.onerror=function(){delete window[cb];s.remove();apiHospOk=false;setApiStatus('apiHosp',false)};
+  document.head.appendChild(s);
+  setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('hospJsonp');if(el)el.remove();if(apiHospOk===null){apiHospOk=false;setApiStatus('apiHosp',false)}}},12000);
+}
+
+/* ===== SUBMARINE API ===== */
+function fetchSubmarine(){
+  var cb='_subCb'+Date.now();
+  window[cb]=function(d){
+    delete window[cb];var s=document.getElementById('subJsonp');if(s)s.remove();
+    if(d&&typeof d==='object'){
+      apiSubOk=true;
+      try{localStorage.setItem('bbSubLive',JSON.stringify(d))}catch(e){}
+      if(d.checkins){
+        var tdy=todayISO();
+        SHIFTS.forEach(function(sh){
+          var key=tdy+'_'+sh.id;
+          if(d.checkins[sh.id]&&!roomData[key]){roomData[key]=d.checkins[sh.id];saveRoom()}
+        });
+      }
+      updateStats();renderRoom();
+    }
+  };
+  var s=document.createElement('script');s.id='subJsonp';s.src=SUBMARINE_API+'?callback='+cb;
+  s.onerror=function(){delete window[cb];s.remove();apiSubOk=false};
+  document.head.appendChild(s);
+}
+
+/* ===== SUPPLY API ===== */
+function fetchSupply(){
+  var cb='_supCb'+Date.now();
+  window[cb]=function(d){
+    delete window[cb];var s=document.getElementById('supplyJsonp');if(s)s.remove();
+    if(d&&d.ok&&Array.isArray(d.records)){
+      supplyData=d.records;apiSupOk=true;setApiStatus('apiSup',true);
+      try{localStorage.setItem('bbSupplyDash',JSON.stringify(supplyData))}catch(e){}
+      updateStats();renderSupply();
+    }
+  };
+  var s=document.createElement('script');s.id='supplyJsonp';s.src=SUPPLY_API+'?callback='+cb;
+  s.onerror=function(){delete window[cb];s.remove();apiSupOk=false;setApiStatus('apiSup',false)};
+  document.head.appendChild(s);
+  setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('supplyJsonp');if(el)el.remove();if(apiSupOk===null){apiSupOk=false;setApiStatus('apiSup',false)}}},12000);
+}
+
+/* ===== REFRESH ALL ===== */
+function refreshAll(){
+  renderHero();renderSched();renderRoom();renderSupply();renderDir();updateStats();
+}
+
+/* ===== PANEL ===== */
+var curMod='';
+function openPanel(mod){
+  curMod=mod;
+  var title=document.getElementById('pTitle'),body=document.getElementById('pBody');
+  if(mod==='hospital'){
+    title.textContent='ตารางเวรแพทย์ออกหน่วย';
+    var events=liveEvents||SEED_EVENTS,tdy=todayISO();
+    var all=events.filter(function(e){return e.date>=tdy&&e.n>0}).sort(function(a,b){return a.date<b.date?-1:1});
+    var h='';
+    all.forEach(function(ev){
+      var d=new Date(ev.date.replace(/-/g,'/')),isT=ev.date===tdy;
+      var docStr=ev.codes.map(docName).join(', ');
+      h+='<div class="ev'+(isT?' ev-today':'')+'">';
+      h+='<div class="ev-day"><div class="n">'+d.getDate()+'</div><div class="w">'+W[d.getDay()]+'</div></div>';
+      h+='<div class="ev-info"><div class="place">'+esc(placeName(ev.n));
+      if(isT)h+='<span class="tag tag-today">วันนี้</span>';
+      h+='</div><div class="meta">'+esc(ev.time)+'</div>';
+      h+='<div class="doc"><b>'+esc(ev.codes.join(', '))+'</b> '+esc(docStr)+'</div>';
+      h+='</div></div>';
+    });
+    if(!h)h='<div class="emsg">ไม่มีเวรในช่วงนี้</div>';
+    body.innerHTML=h;
+  }
+  else if(mod==='market'){
+    title.textContent='เพิ่มรายการเบิกของ Supply';
+    body.innerHTML=renderSupplyForm();bindSupplyForm();
+  }
+  document.getElementById('pnl').classList.add('open');
+  document.getElementById('pov').classList.add('open');
+}
+function closePanel(){document.getElementById('pnl').classList.remove('open');document.getElementById('pov').classList.remove('open');curMod=''}
+document.getElementById('pov').onclick=closePanel;
+document.getElementById('pClose').onclick=closePanel;
+
+/* stat card clicks */
+document.querySelectorAll('.stat').forEach(function(el){
   el.addEventListener('click',function(){
-    if(curHelper===el.dataset.h)closeBubble();
-    else showBubble(el.dataset.h);
+    var m=el.dataset.m;
+    if(m==='hospital')openPanel('hospital');
+    else if(m==='submarine'){document.getElementById('secRoom').scrollIntoView({behavior:'smooth'})}
+    else if(m==='market')openPanel('market');
   });
 });
 
-/* ====== VOICE ====== */
-var SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
-var listening=false,rec=null;
-if(SpeechRec){
-  rec=new SpeechRec();rec.lang='th-TH';rec.continuous=false;rec.interimResults=true;
-  rec.onresult=function(e){
-    var txt='';for(var i=e.resultIndex;i<e.results.length;i++)txt+=e.results[i][0].transcript;
-    document.getElementById('vTxt').textContent=txt;
-    if(e.results[e.results.length-1].isFinal)processVoice(txt.trim());
-  };
-  rec.onend=function(){listening=false;document.getElementById('micBtn').classList.remove('on')};
-  rec.onerror=function(){listening=false;document.getElementById('micBtn').classList.remove('on')};
-}
+/* ===== TOAST ===== */
+var _tt;function toast(msg){var el=document.getElementById('toast');el.textContent=msg;el.className='toast show';clearTimeout(_tt);_tt=setTimeout(function(){el.className='toast'},2800)}
 
-document.getElementById('micBtn').onclick=function(){
-  if(!rec){toast('เบราว์เซอร์ไม่รองรับคำสั่งเสียง');return}
-  if(listening){rec.stop();return}
-  listening=true;document.getElementById('micBtn').classList.add('on');
-  if(!curHelper)showBubble('dolphin');
-  document.getElementById('vTxt').textContent='กำลังฟัง...';
-  try{rec.start()}catch(e){listening=false;document.getElementById('micBtn').classList.remove('on')}
+/* ===== REFRESH BUTTON ===== */
+document.getElementById('refreshBtn').onclick=function(){
+  toast('กำลังรีเฟรชข้อมูล...');
+  setApiStatus('apiHosp',null);setApiStatus('apiSup',null);
+  fetchHospital();fetchSubmarine();fetchSupply();
 };
 
-function processVoice(txt){
-  if(!txt)return;
-  var low=txt.toLowerCase();
-  if(low.indexOf('เวรแพทย์')>=0||low.indexOf('ตารางเวร')>=0||low.indexOf('ดูเวร')>=0){
-    closeBubble();openPanel('hospital');toast('เปิดตารางเวรแพทย์');return;
-  }
-  if(low.indexOf('เบิกของ')>=0||low.indexOf('supply')>=0||low.indexOf('ซัพพลาย')>=0){
-    closeBubble();openPanel('market');toast('เปิดฟอร์มเบิกของ');return;
-  }
-  if(low.indexOf('ลงชื่อ')>=0){
-    var nameMatch=low.replace(/ลงชื่อ/g,'').replace(/เวร(เช้า|บ่าย|ดึก)/g,function(m,s){
-      if(s==='เช้า')curShift='morning';else if(s==='บ่าย')curShift='afternoon';else if(s==='ดึก')curShift='night';return'';
-    }).trim();
-    if(nameMatch){signInByName(nameMatch);closeBubble();return}
-    closeBubble();openPanel('submarine');toast('เปิดลงชื่อเวรห้อง');return;
-  }
-  if(low.indexOf('เวรเช้า')>=0){curShift='morning';closeBubble();openPanel('submarine');return}
-  if(low.indexOf('เวรบ่าย')>=0){curShift='afternoon';closeBubble();openPanel('submarine');return}
-  if(low.indexOf('เวรดึก')>=0){curShift='night';closeBubble();openPanel('submarine');return}
-  toast('ไม่เข้าใจคำสั่ง: '+txt);
-}
+/* ===== INIT ===== */
+tickClock();setInterval(tickClock,1000);applyTheme();
+curShift=detectShift();loadRoom();loadSupply();loadHospital();fetchSubmarine();fetchSupply();
+refreshAll();
 
-/* init */
-buildOcean();tickClock();setInterval(tickClock,1000);applyTheme();loadHospital();fetchSubmarine();
-curShift=detectShift();loadRoom();loadSupply();updateBadges();
 try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom()}catch(e){}
+
 })();
 </script>
 </body>
