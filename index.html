@@ -676,11 +676,11 @@ var SEED_COORDS=[
 ];
 
 /* ===== STATE ===== */
-var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null,liveReserve='',liveNote='';
+var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null,liveReserve='D23',liveNote='หากมีการเปลี่ยนแปลงกรุณาแจ้ง งานธนาคารเลือด โทร 7301 , 7302';
 var supplyData=[],roomData={},curShift='morning',showAllSched=false;
 var apiHospOk=null,apiSubOk=null,apiSupOk=null,apiOcOk=null;
 var ocCheckins={},ocPicked=[],ocStaff=[];
-var shirtStats={total:0,received:0,remaining:0};
+var shirtStats={total:401,received:368,remaining:33};
 
 /* ===== UTILS ===== */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
