@@ -559,22 +559,88 @@ var DOC_RATE=500,STAFF_RATE=300;
 
 /* ===== SEED DATA (fallback) ===== */
 var SEED_EVENTS=[
-  {date:"2026-12-31",n:47,codes:["D02"],time:"8.30 น.",type:"หน่วยเคลื่อนที่",vans:"2"},
-  {date:"2027-01-05",n:3,codes:["D01"],time:"8.30 น."},{date:"2027-01-06",n:66,codes:["D03"],time:"8.30 น."},
-  {date:"2027-01-07",n:67,codes:["D04"],time:"8.30 น."},{date:"2027-01-08",n:64,codes:["D05"],time:"8.30 น."},
-  {date:"2027-01-09",n:19,codes:["D06"],time:"8.30 น."},{date:"2027-01-12",n:43,codes:["D07"],time:"8.30 น."},
-  {date:"2027-01-13",n:49,codes:["D08"],time:"8.30 น."},{date:"2027-01-14",n:68,codes:["D09"],time:"8.30 น."},
-  {date:"2027-01-15",n:12,codes:["D10"],time:"8.30 น."},{date:"2027-01-16",n:42,codes:["D11"],time:"8.30 น."},
-  {date:"2027-01-19",n:14,codes:["D12"],time:"8.30 น."},{date:"2027-01-20",n:9,codes:["D13"],time:"8.30 น."},
-  {date:"2027-01-21",n:18,codes:["D14"],time:"8.30 น."},{date:"2027-01-22",n:62,codes:["D15"],time:"8.30 น."},
-  {date:"2027-01-23",n:1,codes:["D16"],time:"8.30 น."},{date:"2027-01-26",n:69,codes:["D17"],time:"8.30 น."},
-  {date:"2027-01-27",n:30,codes:["D18"],time:"8.30 น."},{date:"2027-01-28",n:39,codes:["D19"],time:"8.30 น."},
-  {date:"2027-01-29",n:41,codes:["D20"],time:"8.30 น."},{date:"2027-01-30",n:46,codes:["D21"],time:"8.30 น."}
+  {date:"2026-10-06",n:66,codes:["D01"],time:"8.30 น.",travel:{mode:"self",phone:"0000000000"}},
+  {date:"2026-10-07",n:67,codes:["D02"],time:"8.30 น.",tent:true},
+  {date:"2026-10-08",n:64,codes:["D11"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-09",n:19,codes:["D13"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-12",n:3,codes:["D05"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-14",n:43,codes:["D14"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-15",n:47,codes:["D07"],time:"8.30 น.",travel:{mode:"self",phone:"0863816843"}},
+  {date:"2026-10-16",n:49,codes:["D08"],time:"8.30 น.",travel:{mode:"self",phone:"0634415456"}},
+  {date:"2026-10-19",n:12,codes:["D09"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-20",n:14,codes:["D10"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-21",n:69,codes:["D26"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-22",n:68,codes:["D12"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-24",n:62,codes:["D04"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-26",n:9,codes:["D06"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-28",n:18,codes:["D15"],time:"8.30 น.",travel:{mode:"self",phone:"0896522739"}},
+  {date:"2026-10-29",n:70,codes:["D16"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-10-30",n:42,codes:["D17"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-02",n:72,codes:["D02"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-03",n:47,codes:["D13"],time:"8.30 น.",travel:{mode:"self",phone:"0000000000"}},
+  {date:"2026-11-04",n:29,codes:["D16"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-05",n:73,codes:["D12"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-06",n:56,codes:["D17"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-09",n:34,codes:["D05"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-10",n:74,codes:["D18"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-11",n:75,codes:["D07"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-12",n:1,codes:["D09"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-13",n:57,codes:["D06"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-15",n:76,codes:["D10"],time:"8.30 น."},
+  {date:"2026-11-17",n:77,codes:["D15"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-18",n:59,codes:["D06"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-19",n:6,codes:["D14"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-20",n:15,codes:["D01"],time:"8.30 น.",travel:{mode:"self",phone:"0943951215"}},
+  {date:"2026-11-21",n:20,codes:["D08"],time:"8.30 น.",travel:{mode:"self",phone:"0634415456"}},
+  {date:"2026-11-23",n:7,codes:["D11"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-24",n:30,codes:["D03"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-25",n:17,codes:["D13"],time:"8.30 น.",travel:{mode:"self",phone:"0893210789"}},
+  {date:"2026-11-27",n:35,codes:["D26"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-11-30",n:23,codes:["D16"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-01",n:47,codes:["D07"],time:"8.30 น.",travel:{mode:"self",phone:"0863816843"}},
+  {date:"2026-12-02",n:3,codes:["D25"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-03",n:45,codes:["D14"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-04",n:40,codes:["D15"],time:"8.30 น.",travel:{mode:"self",phone:"063-903-5132"}},
+  {date:"2026-12-08",n:8,codes:["D24"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-09",n:43,codes:["D03"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-11",n:13,codes:["D13"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-12",n:22,codes:["D07"],time:"8.30 น.",travel:{mode:"self",phone:"0863816843"}},
+  {date:"2026-12-14",n:78,codes:["D15"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-15",n:48,codes:["D12"],time:"8.30 น."},
+  {date:"2026-12-17",n:50,codes:["D05"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-18",n:16,codes:["D03"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-21",n:33,codes:["D09"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-22",n:4,codes:["D08"],time:"8.30 น."},
+  {date:"2026-12-23",n:58,codes:["D05"],time:"8.30 น."},
+  {date:"2026-12-24",n:11,codes:["D18"],time:"8.30 น."},
+  {date:"2026-12-25",n:25,codes:["D26"],time:"8.30 น."},
+  {date:"2026-12-26",n:27,codes:["D12"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2026-12-28",n:10,codes:["D11"],time:"8.30 น.",travel:{mode:"self",phone:"0962171608"}},
+  {date:"2026-12-29",n:32,codes:["D06"],time:"8.30 น.",travel:{mode:"er"}},
+  {date:"2027-01-05",n:47,codes:["D24"],time:"8.30 น."},
+  {date:"2027-01-07",n:64,codes:["D05"],time:"8.30 น."},
+  {date:"2027-01-08",n:19,codes:["D15"],time:"8.30 น."},
+  {date:"2027-01-11",n:39,codes:["D06"],time:"8.30 น."},
+  {date:"2027-01-12",n:12,codes:["D08"],time:"8.30 น."},
+  {date:"2027-01-14",n:52,codes:["D11"],time:"8.30 น."},
+  {date:"2027-01-15",n:14,codes:["D12"],time:"8.30 น."},
+  {date:"2027-01-16",n:40,codes:["D18"],time:"8.30 น."},
+  {date:"2027-01-18",n:79,codes:["D26"],time:"8.30 น."},
+  {date:"2027-01-19",n:80,codes:["D03"],time:"8.30 น."},
+  {date:"2027-01-20",n:43,codes:["D25"],time:"8.30 น."},
+  {date:"2027-01-21",n:9,codes:["D01"],time:"8.30 น."},
+  {date:"2027-01-22",n:49,codes:["D07"],time:"8.30 น."},
+  {date:"2027-01-23",n:62,codes:["D09"],time:"8.30 น."},
+  {date:"2027-01-25",n:38,codes:["D14"],time:"8.30 น."},
+  {date:"2027-01-26",n:18,codes:["D13"],time:"8.30 น."},
+  {date:"2027-01-27",n:41,codes:["D02"],time:"8.30 น."},
+  {date:"2027-01-28",n:3,codes:["D22"],time:"8.30 น."},
+  {date:"2027-01-29",n:42,codes:["D04"],time:"8.30 น."}
 ];
 var SEED_DOCS=[
   {code:"D01",name:"นพ.ภูริณัฐ ธีรวิศรุต",tel:"*9279"},{code:"D02",name:"พญ.ดวงกมล บุญสงค์",tel:"*9289"},
   {code:"D03",name:"นพ.กิตติธัช วิสาละ",tel:"*9288"},{code:"D04",name:"นพ.เจตนิพัทธ์ ปัญญา",tel:"*9057, *9281"},
-  {code:"D05",name:"นพ.ธัชพล วรานันตกุล",tel:"*9278"},{code:"D06",name:"พญ.ปิ่นรดา กิ่งโพธิ์ตัน",tel:"*9062, *9284"},
+  {code:"D05",name:"นพ.ธัชพล วรานันตกุล",tel:"*9278"},{code:"D06",name:"พญ.ปิ่นรดา กิ่งโพธิ์ตัน",tel:"*9284"},
   {code:"D07",name:"พญ.มนัชญา มาลารัตน์",tel:"*9061, *9285"},{code:"D08",name:"พญ.ทิชา สุวีรานุวัฒน์",tel:"*9254"},
   {code:"D09",name:"พญ.ณัชชา เจนกิจวัฒนาเลิศ",tel:"*9282"},{code:"D10",name:"พญ.พชรภา เจียรพันธุ์",tel:"*9250"},
   {code:"D11",name:"พญ.ปุญญิศา ทวี",tel:"*9066, *9249"},{code:"D12",name:"พญ.พชรมน วิเศษคณากุล",tel:"*9280"},
@@ -582,16 +648,31 @@ var SEED_DOCS=[
   {code:"D15",name:"พญ.กษมา บุญนำ",tel:"*9077, *9291"},{code:"D16",name:"นพ.ศุภชัย เชิงดี",tel:"*9251"},
   {code:"D17",name:"พญ.ศุภิสรา กรดแก้ว",tel:"*9260"},{code:"D18",name:"พญ.ญาณิศา สาเมือง",tel:"*9292"},
   {code:"D19",name:"นพ.กันต์ธีร์ ทองสีพราย",tel:"*9014"},{code:"D20",name:"พญ.ศุภสุดา ยิ่งยง",tel:"*9017"},
-  {code:"D21",name:"พญ.ธนภรณ์ ชาคโรทัย",tel:"*9015"},{code:"D22",name:"ธันย์ชนก บรรฌราช",tel:"*9258"},
-  {code:"D23",name:"นพ.ออมทรัพย์ ลีลาประเสริฐศิลป์",tel:"*9287"},{code:"D24",name:"ณัฐมน โงกเขา",tel:"*9253"},
-  {code:"D25",name:"ธนธรณ์ วัชราวิวัฒน์",tel:"*9283"}
+  {code:"D21",name:"พญ.ธนภรณ์ ชาคโรทัย",tel:"*9015"},{code:"D22",name:"พญ.ธันย์ชนก บรรฌราช",tel:"*9258"},
+  {code:"D23",name:"นพ.ออมทรัพย์ ลีลาประเสริฐศิลป์",tel:"*9287"},{code:"D24",name:"พญ.ณัฐมน โงกเขา",tel:"*9253"},
+  {code:"D25",name:"นพ.ธนธรณ์ วัชราวิวัฒน์",tel:"*9283"},{code:"D26",name:"พญ.วริทยา แถลงดี",tel:"*9293"}
 ];
-var SEED_PLACES={1:"ค่ายวิภาวดีรังสิต",2:"ธนาคารเลือด รพ.สุราษฎร์ธานี",3:"ม.ราชภัฏสุราษฎร์ธานี",4:"กองบิน 7",5:"ค่ายวิภาวดีฯ(นศ.วิชาทหาร)",6:"อ.กาญจนดิษฐ์",7:"อ.คีรีรัฐนิคม",8:"อ.เคียนซา",9:"อ.ชัยบุรี",10:"อ.ไชยา",11:"อ.ดอนสัก",12:"อ.ท่าฉาง",13:"อ.ท่าชนะ",14:"อ.บ้านตาขุน",15:"อ.บ้านนาสาร",16:"อ.พนม",17:"อ.พุนพิน",18:"อ.วิภาวดี",19:"บ.ซีพีแรม",20:"บ.โตโยต้า ตาปี",21:"บ.ทรงพรเจริญฯ",22:"บ.บ้านดอนปิยะกลการ(Honda)",23:"บ.ประดิษฐ์พงศ์มอเตอร์",24:"บ.เพชรศรีวิชัย",25:"บ.ศรีตรังโกลฟส์ฯ",26:"บ.ศรีสุบรรณฟาร์ม4",27:"บ.ศุภกิตต์มอเตอร์",28:"บ.สิริสิน อ.เวียงสระ",29:"บ้านรักสุขภาพ อ.เวียงสระ",30:"ม.สงขลานครินทร์ฯ",31:"เรือนจำกลางสุราษฎร์ธานี",32:"รพ.กรุงเทพสุราษฎร์ธานี",33:"รพสต.บ้านกงตาก",34:"ร.ร.เทพมิตรศึกษา",35:"ร.ร.บางสวรรค์",36:"ร.ร.บ้านนาวิทยาคม",37:"ร.ร.พระแสงวิทยา",38:"ร.ร.เมืองสุราษฎร์ธานี",39:"ร.ร.สุราษฎร์ธานี",40:"รร.ไดมอนด์พลาซ่า(คุมประพฤติ)",41:"วิทยาลัยอาชีวศึกษาฯ",42:"ศาลจังหวัดเวียงสระ",43:"ศูนย์ฝึกตำรวจภูธรภาค 8",44:"รพสต.เฉลิมพระเกียรติควนยูง",45:"สนง.ตำรวจภูธรจังหวัดฯ",46:"ห้างบิ๊กซีฯ",47:"ห้างเซ็นทรัลพลาซ่า",48:"ห้างสหไทย",49:"บ.สิริสินสุราษฎร์ธานี",50:"บ.โฮมโปร",51:"ร.ร.ราชประชานุเคราะห์",52:"รร.สุราษฎร์ธานี2",53:"ศูนย์บริการโลหิตแห่งชาติ",54:"ภาคบริการโลหิตที่ 11",55:"รพ.กาญจนดิษฐ์",56:"เขื่อนรัชชประภา",57:"รพ.สวนสราญรมณ์",58:"วิทยาลัยการอาชีพไชยา",59:"ห้างแม็คโคร",60:"รพ.มะเร็ง สุราษฎร์ธานี",61:"รพ.เกาะสมุย",62:"รร.วังใต้",63:"วิทยาลัยเทคนิคฯ",64:"ศูนย์การค้าโคลีเซี่ยมฯ",65:"รพ.หาดใหญ่",66:"รพ.สต.คลองสระ",67:"ศาลเยาวชน",68:"สนง.เทศบาลนครสุราษฎร์ธานี",69:"วิทยาลัยพยาบาล"};
+var SEED_PLACES={1:"ค่ายวิภาวดีรังสิต",2:"ธนาคารเลือด รพ.สุราษฎร์ธานี",3:"ม.ราชภัฏสุราษฎร์ธานี",4:"กองบิน 7",5:"ค่ายวิภาวดีฯ(นศ.วิชาทหาร)",6:"อ.กาญจนดิษฐ์",7:"อ.คีรีรัฐนิคม",8:"อ.เคียนซา",9:"อ.ชัยบุรี",10:"อ.ไชยา",11:"อ.ดอนสัก",12:"อ.ท่าฉาง",13:"อ.ท่าชนะ",14:"อ.บ้านตาขุน",15:"อ.บ้านนาสาร",16:"อ.พนม",17:"อ.พุนพิน",18:"อ.วิภาวดี",19:"บ.ซีพีแรม",20:"บ.โตโยต้า ตาปี",21:"บ.ทรงพรเจริญฯ",22:"บ.บ้านดอนปิยะกลการ(Honda)",23:"บ.ประดิษฐ์พงศ์มอเตอร์",24:"บ.เพชรศรีวิชัย",25:"บ.ศรีตรังโกลฟส์ฯ",26:"บ.ศรีสุบรรณฟาร์ม4",27:"บ.ศุภกิตต์มอเตอร์",28:"บ.สิริสิน อ.เวียงสระ",29:"บ้านรักสุขภาพ อ.เวียงสระ",30:"ม.สงขลานครินทร์ฯ",31:"เรือนจำกลางสุราษฎร์ธานี",32:"รพ.กรุงเทพสุราษฎร์ธานี",33:"รพสต.บ้านกงตาก",34:"ร.ร.เทพมิตรศึกษา",35:"ร.ร.บางสวรรค์",36:"ร.ร.บ้านนาวิทยาคม",37:"ร.ร.พระแสงวิทยา",38:"ร.ร.เมืองสุราษฎร์ธานี",39:"ร.ร.สุราษฎร์ธานี",40:"รร.ไดมอนด์พลาซ่า(คุมประพฤติ)",41:"วิทยาลัยอาชีวศึกษาฯ",42:"ศาลจังหวัดเวียงสระ",43:"ศูนย์ฝึกตำรวจภูธรภาค 8",44:"รพสต.เฉลิมพระเกียรติควนยูง",45:"สนง.ตำรวจภูธรจังหวัดฯ",46:"ห้างบิ๊กซีฯ",47:"ห้างเซ็นทรัลพลาซ่า",48:"ห้างสหไทย",49:"บ.สิริสินสุราษฎร์ธานี",50:"บ.โฮมโปร",51:"ร.ร.ราชประชานุเคราะห์",52:"รร.สุราษฎร์ธานี2",53:"ศูนย์บริการโลหิตแห่งชาติ",54:"ภาคบริการโลหิตที่ 11",55:"รพ.กาญจนดิษฐ์",56:"เขื่อนรัชชประภา",57:"รพ.สวนสราญรมณ์",58:"วิทยาลัยการอาชีพไชยา",59:"ห้างแม็คโคร",60:"รพ.มะเร็ง สุราษฎร์ธานี",61:"รพ.เกาะสมุย",62:"รร.วังใต้",63:"วิทยาลัยเทคนิคฯ",64:"ศูนย์การค้าโคลีเซี่ยมฯ",65:"รพ.หาดใหญ่",66:"รพ.สต.คลองสระ",67:"ศาลเยาวชน",68:"สนง.เทศบาลนครสุราษฎร์ธานี",69:"วิทยาลัยพยาบาล",70:"เมกาโฮม เวียงสระ",71:"ศาลากลางจังหวัด สฎ",72:"บ.วนชัย",73:"ร.ร.ธิดาแม่พระ",74:"บ.หาดทิพย์",75:"อ.พระแสง",76:"ที่ว่าการ อ.เกาะพะงัน",77:"ที่ว่าการ อ.บ้านนาเดิม",78:"รร.สุราษฎร์พิทยา",79:"ร.ร.ไชยาวิทยาคม",80:"ร.ร.เตรียมอุดมศึกษาพัฒนาการ"};
 
 var SEED_COORDS=[
-  {n:19,name:"กิ่ง",tel:"088-784-2259",note:"บริษัทซีพีแรม"},
-  {n:47,name:"พี่แมว",tel:"077-275-009",note:"ห้างเซ็นทรัลพลาซ่า"},
-  {n:3,name:"พี่อ้อ",tel:"077-913-333",note:"ม.ราชภัฏสุราษฎร์ธานี"}
+  {n:18,name:"จิ๋ว",tel:"093-781-4412"},
+  {n:70,name:"แบม",tel:"098-085-7595"},
+  {n:42,name:"ตา",tel:"095-037-9521"},
+  {n:47,name:"เนย",tel:"086-050-1005"},
+  {n:29,name:"มล",tel:"086-595-3828"},
+  {n:73,name:"ครูเม",tel:"097-942-3915"},
+  {n:56,name:"Noko",tel:""},
+  {n:34,name:"จูน",tel:"094-595-3652"},
+  {n:75,name:"แป๊ะ",tel:"080-036-9030"},
+  {n:59,name:"นิ",tel:""},
+  {n:7,name:"ปาล์ม",tel:"087-418-2957"},
+  {n:35,name:"แป๊ะ",tel:"080-036-9030"},
+  {n:40,name:"ฝน",tel:"093-575-4888"},
+  {n:43,name:"คุณชัยณรงค์",tel:"062-910-6999"},
+  {n:48,name:"ปลัดปาล์ม",tel:"063-903-7999"},
+  {n:50,name:"เมย์",tel:"099-220-8370"},
+  {n:33,name:"มีน",tel:"061-243-6089"},
+  {n:32,name:"พลอย",tel:"095-260-8514"}
 ];
 
 /* ===== STATE ===== */
@@ -655,7 +736,7 @@ function renderHero(){
   }
   var h='';
   todayEv.forEach(function(ev){
-    var docs=ev.codes.map(function(c){return docObj(c)});
+    var docs=(ev.codes||[]).map(function(c){return docObj(c)});
     h+='<div class="hero-card"><div class="hero-label"><div class="dot"></div> เวรวันนี้'+(ev.tent?' (สำรอง)':'')+'</div>'+
       '<div class="hero-place">'+esc(placeName(ev.n))+'</div>'+
       '<div class="hero-time">'+esc(ev.time);
@@ -675,7 +756,7 @@ function renderHero(){
 }
 function renderReserveNote(){
   var h='';
-  var res=liveReserve||'D18';
+  var res=liveReserve||'D23';
   if(res){var rd=docObj(res);h+='<div class="hero-reserve">แพทย์สำรอง: <b>'+esc(rd.code)+' '+esc(rd.name)+'</b>'+(rd.tel?' ('+esc(rd.tel)+')':'')+'</div>'}
   var note=liveNote||'หากมีการเปลี่ยนแปลงกรุณาแจ้ง งานธนาคารเลือด โทร 7301 , 7302';
   if(note)h+='<div class="hero-note">'+esc(note)+'</div>';
@@ -693,7 +774,8 @@ function renderSched(){
   show.forEach(function(ev){
     if(!ev.n||ev.n<=0)return;
     var d=new Date(ev.date.replace(/-/g,'/')),isT=ev.date===tdy;
-    var docStr=ev.codes.map(docName).join(', ');
+    var codes=ev.codes||[];
+    var docStr=codes.map(docName).join(', ');
     h+='<div class="ev'+(isT?' ev-today':'')+'">';
     h+='<div class="ev-day"><div class="n">'+d.getDate()+'</div><div class="w">'+W[d.getDay()]+'</div></div>';
     h+='<div class="ev-info"><div class="place">'+esc(placeName(ev.n));
@@ -703,7 +785,7 @@ function renderSched(){
     if(ev.type)h+=' · '+esc(ev.type);
     if(ev.vans)h+=' · รถ '+esc(ev.vans)+' คัน';
     h+='</div>';
-    h+='<div class="doc"><b>'+esc(ev.codes.join(', '))+'</b> '+esc(docStr)+'</div>';
+    h+='<div class="doc"><b>'+esc(codes.join(', '))+'</b> '+esc(docStr)+'</div>';
     h+='</div></div>';
   });
   document.getElementById('schedList').innerHTML=h;
@@ -936,14 +1018,15 @@ function renderOutreach(){
   var h='';
   todayEvts.forEach(function(ev){
     var names=getOcNames(ev.date,''+ev.n);
-    var docStr=ev.codes.map(docName).join(', ');
+    var codes=ev.codes||[];
+    var docStr=codes.map(docName).join(', ');
     h+='<div class="oc-ev" data-date="'+esc(ev.date)+'" data-unit="'+ev.n+'">';
     h+='<div class="place">'+esc(placeName(ev.n))+'</div>';
     h+='<div class="meta">หน่วย '+ev.n+' · '+esc(ev.time);
     if(ev.type)h+=' · '+esc(ev.type);
     if(ev.vans)h+=' · รถ '+esc(ev.vans)+' คัน';
     h+='</div>';
-    h+='<div class="doc"><b>'+esc(ev.codes.join(', '))+'</b> '+esc(docStr)+'</div>';
+    h+='<div class="doc"><b>'+esc(codes.join(', '))+'</b> '+esc(docStr)+'</div>';
     h+='</div>';
     if(names.length){
       h+='<div class="oc-tags" data-unit="'+ev.n+'">';
@@ -1029,6 +1112,10 @@ function fetchOutreach(){
   setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('ocJsonp');if(el)el.remove();if(apiOcOk===null){apiOcOk=false;setApiStatus('apiOc',apiHospOk||false)}}},12000);
 }
 
+/* ===== SHIRT DATA ===== */
+function loadShirt(){try{var r=localStorage.getItem('bbShirtStats');if(r){var d=JSON.parse(r);if(d&&d.total)shirtStats=d}}catch(e){}}
+function saveShirt(){try{localStorage.setItem('bbShirtStats',JSON.stringify(shirtStats))}catch(e){}}
+
 /* ===== FORECAST ===== */
 function renderForecast(){
   var events=liveEvents||SEED_EVENTS,now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
@@ -1084,7 +1171,8 @@ function renderDocSummary(){
   if(!rows.length)return h+'<div style="text-align:center;padding:20px;color:var(--mute)">ยังไม่มีข้อมูลเวรแพทย์เดือนนี้</div>';
   h+='<table class="sum-tbl"><tr><th>รหัส</th><th>ชื่อแพทย์</th><th style="text-align:right">ครั้ง</th><th style="text-align:right">เงิน (บาท)</th></tr>';
   rows.forEach(function(r){h+='<tr><td>'+esc(r.code)+'</td><td class="nm">'+esc(r.name)+'</td><td class="num">'+r.count+'</td><td class="num">'+r.pay.toLocaleString()+'</td></tr>'});
-  h+='<tr class="total"><td colspan="2">รวม '+rows.length+' คน</td><td class="num">'+monthEv.length+'</td><td class="num">'+totalPay.toLocaleString()+'</td></tr>';
+  var totalCount=rows.reduce(function(s,r){return s+r.count},0);
+  h+='<tr class="total"><td colspan="2">รวม '+rows.length+' คน</td><td class="num">'+totalCount+'</td><td class="num">'+totalPay.toLocaleString()+'</td></tr>';
   h+='</table>';
   return h;
 }
@@ -1150,13 +1238,14 @@ function openPanel(mod){
     var h='';
     all.forEach(function(ev){
       var d=new Date(ev.date.replace(/-/g,'/')),isT=ev.date===tdy;
-      var docStr=ev.codes.map(docName).join(', ');
+      var codes=ev.codes||[];
+      var docStr=codes.map(docName).join(', ');
       h+='<div class="ev'+(isT?' ev-today':'')+'">';
       h+='<div class="ev-day"><div class="n">'+d.getDate()+'</div><div class="w">'+W[d.getDay()]+'</div></div>';
       h+='<div class="ev-info"><div class="place">'+esc(placeName(ev.n));
       if(isT)h+='<span class="tag tag-today">วันนี้</span>';
       h+='</div><div class="meta">'+esc(ev.time)+'</div>';
-      h+='<div class="doc"><b>'+esc(ev.codes.join(', '))+'</b> '+esc(docStr)+'</div>';
+      h+='<div class="doc"><b>'+esc(codes.join(', '))+'</b> '+esc(docStr)+'</div>';
       h+='</div></div>';
     });
     if(!h)h='<div class="emsg">ไม่มีเวรในช่วงนี้</div>';
@@ -1212,7 +1301,7 @@ document.getElementById('refreshBtn').onclick=function(){
 
 /* ===== INIT ===== */
 tickClock();setInterval(tickClock,1000);applyTheme();
-curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();fetchSubmarine();fetchSupply();fetchOutreach();
+curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();loadShirt();fetchSubmarine();fetchSupply();fetchOutreach();
 refreshAll();
 
 try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom();Object.keys(ocCheckins).forEach(function(k){if(k<ck)delete ocCheckins[k]});saveOcLocal()}catch(e){}
