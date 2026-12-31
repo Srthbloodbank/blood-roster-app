@@ -494,8 +494,17 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ===== FOOTER ===== */
-.footer{text-align:center;color:rgba(255,255,255,.3);font-size:11px;padding:16px 0 8px;line-height:1.6}
+.footer{text-align:center;color:rgba(255,255,255,.3);font-size:11px;padding:16px 0 68px;line-height:1.6}
 .footer a{color:rgba(255,255,255,.4);text-decoration:none}
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:80;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px 0 max(4px,env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+.bnav button{flex:1;background:none;border:none;font:inherit;font-size:10px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}
+.bnav button svg{width:22px;height:22px}
+.bnav button.on{color:var(--red);font-weight:600}
+.bnav button.on svg{stroke:var(--red)}
+.pg-title{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:-4px -16px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.pg-title-ic{font-size:32px}
+.pg-title-nm{font-size:18px;font-weight:700;color:var(--fg)}
+.pg-title-desc{font-size:12px;color:var(--mute);margin-top:2px}
 
 /* ===== LOADING ===== */
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite}
@@ -530,7 +539,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 <div class="wrap">
 
 <!-- CLOCK -->
-<div class="clock-bar">
+<div class="clock-bar" id="clock-bar">
  <div class="clock-inner">
   <div class="clock-dot"></div>
   <div class="clock-info"><div class="day" id="cDay"></div><div class="date" id="cDate"></div></div>
@@ -542,23 +551,28 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 <div class="hero" id="heroWrap"></div>
 
 <!-- STATS -->
-<div class="stats">
- <div class="stat red" data-m="hospital">
+<div class="stats" id="stats">
+ <div class="stat red" data-m="hospital" onclick="switchPage('roster')">
   <div class="ic">🏥</div>
   <div class="v" id="sEvt">—</div>
-  <div class="l">เวรเดือนนี้</div>
+  <div class="l">เวรแพทย์</div>
  </div>
- <div class="stat blue" data-m="submarine">
+ <div class="stat blue" data-m="submarine" onclick="switchPage('outreach')">
   <div class="ic">👥</div>
   <div class="v" id="sSub">0</div>
-  <div class="l">เวรห้องวันนี้</div>
+  <div class="l">ออกหน่วย</div>
  </div>
- <div class="stat teal" data-m="market">
+ <div class="stat teal" data-m="market" onclick="switchPage('supply')">
   <div class="ic">📦</div>
   <div class="v" id="sSup">0</div>
-  <div class="l">เบิกเดือนนี้</div>
+  <div class="l">เบิกของ</div>
  </div>
 </div>
+
+<!-- PAGE TITLES -->
+<div class="pg-title" id="pgTitleRoster" style="display:none"><div class="pg-title-ic">🏥</div><div><div class="pg-title-nm">เวรแพทย์ออกหน่วย</div><div class="pg-title-desc">จัดการเวร · ลงแผน · ตั้งค่า</div></div></div>
+<div class="pg-title" id="pgTitleSupply" style="display:none"><div class="pg-title-ic">📦</div><div><div class="pg-title-nm">เบิกของออกหน่วย</div><div class="pg-title-desc">บันทึก · ประวัติ · บันทึกข้อความ · อาหาร</div></div></div>
+<div class="pg-title" id="pgTitleOutreach" style="display:none"><div class="pg-title-ic">🚐</div><div><div class="pg-title-nm">ออกหน่วยเคลื่อนที่</div><div class="pg-title-desc">ลงชื่อ · เวรห้อง · สรุปรายงาน</div></div></div>
 
 <!-- SCHEDULE -->
 <div class="sec" id="secSched">
@@ -776,7 +790,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 </div>
 
 <!-- APPS -->
-<div class="sec">
+<div class="sec" id="secApps">
  <div class="sec-hd"><div class="ic">🔗</div><h3>แอปพลิเคชัน</h3></div>
  <div class="apps">
   <a class="app-link" href="roster/" target="_blank">
@@ -822,6 +836,14 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav" id="bnav">
+ <button class="on" data-pg="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4h4v4a1 1 0 001 1h3a1 1 0 001-1V10"/></svg>หน้าหลัก</button>
+ <button data-pg="roster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 014 4c0 2.21-4 6-4 6s-4-3.79-4-6a4 4 0 014-4z"/><path d="M4 21v-1a4 4 0 014-4h8a4 4 0 014 4v1"/></svg>เวรแพทย์</button>
+ <button data-pg="supply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><path d="M12 12v4"/><path d="M10 14h4"/></svg>เบิกของ</button>
+ <button data-pg="outreach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="22" height="5" rx="1"/><rect x="1" y="16" width="22" height="5" rx="1"/><path d="M6 8v8"/><path d="M18 8v8"/></svg>ออกหน่วย</button>
+</nav>
 
 <footer class="footer wrap">
   Blood Bank Management System (BBMS)<br>
@@ -2556,6 +2578,47 @@ document.addEventListener('click',function(e){
   if(btn)openTravel(btn.getAttribute('data-trv'));
 });
 
+/* ===== PAGE NAVIGATION ===== */
+var PAGE_MAP={
+  home:['clock-bar','heroWrap','stats','secSched','secApps'],
+  roster:['secSched','secForecast','secPlan','secPlaces','secAdmin','secDir','secCoord','tvOv'],
+  supply:['secSupply','secSupHist','secSupMemo','secSupEst','secSupFood','secSupVerify'],
+  outreach:['secOutreach','secRoom','secDocs']
+};
+var curPage='home';
+window.switchPage=switchPage;
+function switchPage(pg){
+  curPage=pg;
+  var allIds={};Object.keys(PAGE_MAP).forEach(function(p){PAGE_MAP[p].forEach(function(id){allIds[id]=1})});
+  Object.keys(allIds).forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el){var c=document.querySelector('.'+id);if(c)el=c;}
+    if(el)el.style.display='none';
+  });
+  var show=PAGE_MAP[pg]||[];
+  show.forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el){var c=document.querySelector('.'+id);if(c)el=c;}
+    if(el){
+      if(id==='secSupHist'||id==='secSupMemo'||id==='secSupEst'||id==='secSupFood'||id==='secSupVerify')return;
+      el.style.display='';
+    }
+  });
+  ['pgTitleRoster','pgTitleSupply','pgTitleOutreach'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.style.display='none';
+  });
+  var titleMap={roster:'pgTitleRoster',supply:'pgTitleSupply',outreach:'pgTitleOutreach'};
+  if(titleMap[pg]){var t=document.getElementById(titleMap[pg]);if(t)t.style.display='flex';}
+  var btns=document.querySelectorAll('.bnav button');
+  btns.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-pg')===pg)});
+  window.scrollTo(0,0);
+}
+document.getElementById('bnav').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-pg]');
+  if(btn)switchPage(btn.getAttribute('data-pg'));
+});
+
 /* ===== INIT ===== */
 tickClock();setInterval(tickClock,1000);applyTheme();
 curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();
@@ -2563,6 +2626,7 @@ setApiStatus('apiHosp','seed');setApiStatus('apiSup','seed');setApiStatus('apiOc
 initPlanYM();
 refreshAll();renderPlan();renderPlaces();renderSupBill();
 fetchHospital();fetchSupply();fetchOutreach();
+switchPage('home');
 
 try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom();Object.keys(ocCheckins).forEach(function(k){if(k<ck)delete ocCheckins[k]});saveOcLocal()}catch(e){}
 
