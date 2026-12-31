@@ -804,7 +804,7 @@ table.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14p
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-8';
+const BUILD = '20261231-9';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -818,7 +818,7 @@ const BUILD = '20261231-8';
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();
 </script>
-<script src="config.js?v=20261231-5"></script>
+<script src="config.js?v=20261231-9"></script>
 <script>
 // เชื่อมหน้าเว็บกับ Apps Script (แทน google.script.run)
 (function () {
