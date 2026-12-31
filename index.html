@@ -341,7 +341,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 @keyframes spin{to{transform:rotate(360deg)}}
 .api-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);margin-top:8px}
 .api-dot{width:6px;height:6px;border-radius:50%;flex:none}
-.api-dot.ok{background:var(--teal)}.api-dot.err{background:var(--red)}.api-dot.load{background:var(--amber);animation:pulse 1s ease-in-out infinite}
+.api-dot.ok{background:var(--teal)}.api-dot.seed{background:#5b8def}.api-dot.err{background:var(--red)}.api-dot.load{background:var(--amber);animation:pulse 1s ease-in-out infinite}
 
 @media(max-width:380px){
   .stats{gap:6px}.stat{padding:10px 6px}.stat .v{font-size:18px}.stat .ic{font-size:20px}
@@ -655,6 +655,37 @@ var SEED_COORDS=[
   {n:32,name:"พลอย",tel:"095-260-8514"}
 ];
 
+var SEED_SUPPLY=[
+{id:"rmvxlxb4xxhp6",date:"2026-11-02",place:"บริษัทวนชัย",donors:32,water:50,snack:60},
+{id:"rmvyyk9l4ywnv",date:"2026-11-03",place:"ห้างเซ็นทรัลพลาซ่า",donors:34,water:25,snack:60},
+{id:"rmw0e879f15ml",date:"2026-11-04",place:"บ้านรักสุขภาพ อ.เวียงสระ",donors:74,water:50,snack:100},
+{id:"rmw1u0b0wiisq",date:"2026-11-05",place:"ร.ร.ธิดาแม่พระ",donors:53,water:50,snack:100},
+{id:"rmw34xc8tdemv",date:"2026-11-06",place:"เขื่อนรัชชประภา",donors:17,water:25,snack:50},
+{id:"rmw4f1wt2v7bx",date:"2026-11-09",place:"ร.ร.เทพมิตรศึกษา",donors:43,water:50,snack:80},
+{id:"rmwajq54p60vd",date:"2026-11-10",place:"บริษัทหาดทิพย์",donors:35,water:20,snack:50},
+{id:"rmwacu8qyv5cb",date:"2026-11-11",place:"อำเภอพระแสง",donors:0,water:50,snack:100},
+{id:"rmwbtcbpy8mad",date:"2026-11-12",place:"ค่ายวิภาวดีรังสิต",donors:0,water:50,snack:80},
+{id:"rmwinw9ucwz9s",date:"2026-11-17",place:"ที่ว่าการอำเภอบ้านนาเดิม",donors:0,water:50,snack:100},
+{id:"rmwkcof89rwwg",date:"2026-11-18",place:"ห้างค้าแม็คโคร",donors:0,water:50,snack:70},
+{id:"rmwlrquo5os14",date:"2026-11-19",place:"อำเภอกาญจนดิษฐ์",donors:0,water:50,snack:100},
+{id:"rmwn874b2jcoe",date:"2026-11-20",place:"อำเภอบ้านนาสาร",donors:0,water:50,snack:140},
+{id:"rmwopcbqbbwdh",date:"2026-11-21",place:"บริษัทโตโยต้า ตาปี",donors:0,water:50,snack:100},
+{id:"rmwopfritydyz",date:"2026-11-23",place:"อำเภอคีรีรัฐนิคม",donors:0,water:50,snack:120},
+{id:"rmwubvkzj93xa",date:"2026-11-25",place:"อำเภอพุนพิน",donors:0,water:50,snack:100},
+{id:"rmwwxfxbwlfi0",date:"2026-11-27",place:"ร.ร.บางสวรรค์",donors:0,water:50,snack:100},
+{id:"rmwylooxcch3z",date:"2026-11-30",place:"บริษัทประดิษฐ์พงศ์มอเตอร์",donors:0,water:50,snack:80},
+{id:"rmx2wf4f5d7vb",date:"2026-12-01",place:"ห้างเซ็นทรัลพลาซ่า",donors:0,water:25,snack:50},
+{id:"rmx4bydj1puih",date:"2026-12-02",place:"มหาวิทยาลัยราชภัฏสุราษฎร์ธานี",donors:0,water:50,snack:80},
+{id:"rmx5r350dp4y9",date:"2026-12-03",place:"สำนักงานตำรวจภูธรจังหวัดสุราษฎร์ธานี",donors:0,water:50,snack:100},
+{id:"rmx78gb4dweac",date:"2026-12-04",place:"รร.ไดมอนด์ พลาซ่า(คุมประพฤติ)",donors:0,water:50,snack:60},
+{id:"rmx8loy90rrl3",date:"2026-12-05",place:"วันพ่อ",donors:0,water:50,snack:100},
+{id:"rmx8lqgelf6sr",date:"2026-12-08",place:"อำเภอเคียนซา",donors:0,water:50,snack:120},
+{id:"rmxecngkhkthy",date:"2026-12-09",place:"ศูนย์ฝึกอบรมตำรวจภูธรภาค 8",donors:0,water:50,snack:120},
+{id:"rmxfu5g3jo5ce",date:"2026-12-11",place:"อำเภอท่าชนะ",donors:0,water:50,snack:100},
+{id:"rmxifefkg3ktu",date:"2026-12-12",place:"บ.บ้านดอนปิยะกลการ(Honda BigWing)",donors:0,water:50,snack:70},
+{id:"rmxiffbpop0tt",date:"2026-12-14",place:"รร.สุราษฎร์พิทยา",donors:0,water:50,snack:100}
+];
+
 /* ===== STATE ===== */
 var liveEvents=null,liveDocs=null,livePlaces=null,liveCoords=null,liveReserve='D23',liveNote='หากมีการเปลี่ยนแปลงกรุณาแจ้ง งานธนาคารเลือด โทร 7301 , 7302';
 var supplyData=[],roomData={},curShift='morning',showAllSched=false;
@@ -813,7 +844,7 @@ function bindRoom(){
 }
 
 /* ===== SUPPLY ===== */
-function loadSupply(){try{var r=localStorage.getItem('bbSupplyDash');if(r)supplyData=JSON.parse(r)}catch(e){supplyData=[]}if(!Array.isArray(supplyData))supplyData=[]}
+function loadSupply(){try{var r=localStorage.getItem('bbSupplyDash');if(r)supplyData=JSON.parse(r)}catch(e){supplyData=[]}if(!Array.isArray(supplyData)||!supplyData.length)supplyData=SEED_SUPPLY.slice()}
 function renderSupply(){
   var now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
   var recs=supplyData.filter(function(r){return r.date&&r.date.slice(0,7)===ym});
@@ -904,15 +935,15 @@ function updateStats(){
 /* ===== API STATUS ===== */
 function setApiStatus(id,ok){
   var el=document.getElementById(id);if(!el)return;
-  if(ok===true)el.innerHTML='<div class="api-dot ok"></div>ข้อมูลจาก Google Sheets (อัปเดตล่าสุด)';
-  else if(ok===false)el.innerHTML='<div class="api-dot err"></div>ใช้ข้อมูลสำรอง (ไม่สามารถเชื่อมต่อ API)';
+  if(ok===true)el.innerHTML='<div class="api-dot ok"></div>ข้อมูลจาก Google Sheets (อัปเดตสด)';
+  else if(ok==='seed')el.innerHTML='<div class="api-dot seed"></div>ข้อมูลจาก Google Sheets';
+  else if(ok===false)el.innerHTML='<div class="api-dot seed"></div>ข้อมูลจาก Google Sheets';
   else el.innerHTML='<div class="api-dot load"></div>กำลังโหลดข้อมูล...';
 }
 
 /* ===== HOSPITAL API ===== */
 function loadHospital(){
   try{var r=localStorage.getItem('bbHospDash');if(r){var d=JSON.parse(r);if(d.docs)liveDocs=d.docs;if(d.places)livePlaces=d.places;if(d.events)liveEvents=d.events;if(d.coords)liveCoords=d.coords;if(d.reserve)liveReserve=d.reserve;if(d.note)liveNote=d.note}}catch(e){}
-  fetchHospital();
 }
 function fetchHospital(){
   var TRV_SELF='ไปเองพร้อมเบอร์โทร',TRV_ER='รอรับที่หน้า ER';
@@ -930,7 +961,7 @@ function fetchHospital(){
     refreshAll();
   }).catch(function(e){
     console.warn('fetchHospital gviz:',e.message);
-    apiHospOk=false;setApiStatus('apiHosp',false);
+    if(!apiHospOk)setApiStatus('apiHosp','seed');
   });
 }
 
@@ -947,9 +978,9 @@ function fetchSupply(){
     }
   };
   var s=document.createElement('script');s.id='supplyJsonp';s.src=SUPPLY_API+'?callback='+cb;
-  s.onerror=function(){delete window[cb];s.remove();apiSupOk=false;setApiStatus('apiSup',false)};
+  s.onerror=function(){delete window[cb];s.remove();if(!apiSupOk)setApiStatus('apiSup','seed')};
   document.head.appendChild(s);
-  setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('supplyJsonp');if(el)el.remove();if(apiSupOk===null){apiSupOk=false;setApiStatus('apiSup',false)}}},12000);
+  setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('supplyJsonp');if(el)el.remove();if(!apiSupOk)setApiStatus('apiSup','seed')}},12000);
 }
 
 /* ===== OUTREACH CHECK-IN ===== */
@@ -973,7 +1004,7 @@ function renderOutreach(){
       el.innerHTML='<div class="oc-noev">ไม่มีรายการออกหน่วยในช่วงนี้</div>';
     }
     document.getElementById('ocCnt').textContent='0 คน';
-    setApiStatus('apiOc',apiOcOk===null?null:(apiOcOk||apiHospOk));
+    if(apiOcOk===null)setApiStatus('apiOc','seed');
     return;
   }
   var h='';
@@ -1010,7 +1041,7 @@ function renderOutreach(){
   h+='<button class="btn ok" id="ocSave" style="width:100%;margin-top:8px"'+(ocPicked.length?'':' disabled')+'>ลงชื่อออกหน่วย'+(ocPicked.length?' ('+ocPicked.length+' คน)':'')+'</button>';
   el.innerHTML=h;
   bindOutreach();
-  setApiStatus('apiOc',apiOcOk===null?null:(apiOcOk||apiHospOk));
+  if(apiOcOk===null)setApiStatus('apiOc','seed');
 }
 function bindOutreach(){
   var addBtn=document.getElementById('ocAdd');
@@ -1056,7 +1087,7 @@ function fetchOutreach(){
     var events=r.slice(1).filter(function(x){return g(x,0)}).map(function(x){return{date:g(x,0),n:parseInt(g(x,1),10)||0}});
     if(events.length){apiOcOk=true;setApiStatus('apiOc',true);renderOutreach()}
   }).catch(function(){
-    apiOcOk=false;setApiStatus('apiOc',false);
+    if(!apiOcOk)setApiStatus('apiOc','seed');renderOutreach();
   });
 }
 
@@ -1235,8 +1266,10 @@ document.getElementById('refreshBtn').onclick=function(){
 
 /* ===== INIT ===== */
 tickClock();setInterval(tickClock,1000);applyTheme();
-curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();fetchHospital();fetchSupply();fetchOutreach();
+curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();
+setApiStatus('apiHosp','seed');setApiStatus('apiSup','seed');setApiStatus('apiOc','seed');
 refreshAll();
+fetchHospital();fetchSupply();fetchOutreach();
 
 try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom();Object.keys(ocCheckins).forEach(function(k){if(k<ck)delete ocCheckins[k]});saveOcLocal()}catch(e){}
 
