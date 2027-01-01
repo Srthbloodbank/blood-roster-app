@@ -1033,38 +1033,48 @@
 
   /* ════════════════════════════════════════════
      STAFF ROSTER — ดึงข้อมูลเวรเจ้าหน้าที่
+     Sheet structure: row1=title, row2=headers, row3=sub-headers, row4+=data
+     Columns: A=วัน, B=วันที่, C-G=เวรเช้า(5), H-L=ห้องเจาะ(5), M-N=บ่าย(2), O-P=ดึก(2), Q=เพิ่มเติม
   ════════════════════════════════════════════ */
   var staffData = [];
   var staffNames = [];
+  var staffTitle = "";
+
+  function fetchRawCSV(sheetId, tab) {
+    var url = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(tab);
+    return fetch(url).then(function(r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function(text) {
+      return text.trim().split("\n").map(parseLine);
+    });
+  }
 
   function loadStaffRoster() {
     document.getElementById("staffLoading").style.display = "";
     document.getElementById("staffTable").style.display = "none";
 
-    fetchCSV(STAFF_SHEET, "ตารางเวร")
-      .then(function(rows) {
-        staffData = rows;
+    fetchRawCSV(STAFF_SHEET, "ตารางเวร")
+      .then(function(allRows) {
+        staffTitle = "";
+        var scheduleRows = [];
+        for (var i = 0; i < allRows.length; i++) {
+          var row = allRows[i];
+          if (row[0] && row[0].indexOf("เดือน") >= 0) staffTitle = row[0];
+          var dateNum = parseInt(row[1]);
+          if (!isNaN(dateNum) && dateNum >= 1 && dateNum <= 31) {
+            scheduleRows.push(row);
+          }
+        }
+        staffData = scheduleRows;
         loadStaffNames();
       })
       .catch(function() {
-        postAPI(STAFF_API, { fn: "apiRoster", args: [new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0")] })
-          .then(function(res) {
-            if (res && res.ok && res.data) {
-              staffData = res.data.rows || [];
-              renderStaffRoster();
-              trackConn(true);
-              document.getElementById("staffUpdated").textContent = "เชื่อมต่อสำเร็จ (API)";
-              return;
-            }
-            throw new Error("API not ok");
-          })
-          .catch(function() {
-            document.getElementById("staffLoading").innerHTML = '<div style="color:var(--red)">ไม่สามารถโหลดข้อมูลเวรเจ้าหน้าที่ได้<br><small>กรุณาลองใหม่อีกครั้ง</small></div>';
-            document.getElementById("homeStaff").textContent = "ไม่สามารถเชื่อมต่อ";
-            trackConn(false);
-            document.getElementById("staffUpdated").textContent = "เชื่อมต่อไม่ได้";
-            document.getElementById("staffUpdated").style.color = "var(--red)";
-          });
+        document.getElementById("staffLoading").innerHTML = '<div style="color:var(--red)">ไม่สามารถโหลดข้อมูลเวรเจ้าหน้าที่ได้<br><small>กรุณาแชร์ Google Sheet เป็น "ทุกคนที่มีลิงก์"</small></div>';
+        document.getElementById("homeStaff").textContent = "เชื่อมต่อไม่ได้";
+        trackConn(false);
+        document.getElementById("staffUpdated").textContent = "เชื่อมต่อไม่ได้";
+        document.getElementById("staffUpdated").style.color = "var(--red)";
       });
   }
 
@@ -1083,14 +1093,26 @@
       });
   }
 
+  function getStaffFromRow(row, start, count) {
+    var names = [];
+    for (var i = start; i < start + count && i < row.length; i++) {
+      var v = (row[i] || "").trim();
+      if (v) names.push(v);
+    }
+    return names;
+  }
+
   function renderStaffRoster() {
     document.getElementById("staffLoading").style.display = "none";
     document.getElementById("staffTable").style.display = "";
 
-    var now = new Date();
-    var thaiYear = now.getFullYear() + 543;
-    var monthTH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
-    document.getElementById("staffCalTitle").textContent = "ตารางเวร " + monthTH[now.getMonth()] + " " + thaiYear;
+    if (staffTitle) {
+      document.getElementById("staffCalTitle").textContent = staffTitle;
+    } else {
+      var now2 = new Date();
+      var monthTH2 = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+      document.getElementById("staffCalTitle").textContent = "ตารางเวร " + monthTH2[now2.getMonth()] + " " + (now2.getFullYear() + 543);
+    }
 
     document.getElementById("staffTotal").textContent = staffNames.length > 0 ? staffNames.length + " คน" : "-";
     document.getElementById("staffCount").textContent = staffNames.length || staffData.length || "-";
@@ -1098,62 +1120,64 @@
 
     if (staffData.length === 0) return;
 
-    var keys = Object.keys(staffData[0]);
     var filterText = (document.getElementById("staffFilter").value || "").trim().toLowerCase();
     var shiftFilter = document.getElementById("staffShiftFilter").value;
+    var now = new Date();
     var today = now.getDate();
 
-    var headerRow = staffData.length > 0 ? keys : [];
-    var showCols = headerRow.slice(0, Math.min(headerRow.length, 17));
-    document.getElementById("staffHead").innerHTML = '<tr>' + showCols.map(function(k) {
-      return '<th>' + k + '</th>';
-    }).join("") + '</tr>';
+    document.getElementById("staffHead").innerHTML = '<tr><th>วัน</th><th>วันที่</th><th>เวรเช้า x-match</th><th>ห้องเจาะเลือด</th><th>เวรบ่าย</th><th>เวรดึก</th><th>เพิ่มเติม</th></tr>';
 
     var filtered = staffData.filter(function(row) {
       if (filterText) {
-        var match = keys.some(function(k) { return String(row[k]).toLowerCase().indexOf(filterText) >= 0; });
-        if (!match) return false;
+        var all = row.join(" ").toLowerCase();
+        if (all.indexOf(filterText) < 0) return false;
       }
       if (shiftFilter) {
-        var dayKey = keys.find(function(k) { return k === String(today) || k === "วันที่ " + today || k.indexOf(String(today)) >= 0; });
-        if (dayKey) {
-          var val = String(row[dayKey] || "").toLowerCase();
-          if (val.indexOf(shiftFilter) < 0) return false;
-        }
+        var morning = getStaffFromRow(row, 2, 5).concat(getStaffFromRow(row, 7, 5));
+        var afternoon = getStaffFromRow(row, 12, 2);
+        var night = getStaffFromRow(row, 14, 2);
+        if (shiftFilter === "เช้า" && morning.length === 0) return false;
+        if (shiftFilter === "บ่าย" && afternoon.length === 0) return false;
+        if (shiftFilter === "ดึก" && night.length === 0) return false;
       }
       return true;
     });
 
-    document.getElementById("staffRows").innerHTML = filtered.slice(0, 50).map(function(row) {
-      return '<tr>' + showCols.map(function(k) {
-        var v = row[k] || "";
-        if (!v) return '<td>-</td>';
-        var vl = String(v).toLowerCase();
-        var badge = "";
-        if (vl.indexOf("เช้า") >= 0) badge = "b-ok";
-        else if (vl.indexOf("บ่าย") >= 0) badge = "b-wait";
-        else if (vl.indexOf("ดึก") >= 0) badge = "b-done";
-        return '<td>' + (badge ? '<span class="badge ' + badge + '">' + v + '</span>' : v) + '</td>';
-      }).join("") + '</tr>';
+    document.getElementById("staffRows").innerHTML = filtered.map(function(row) {
+      var dateNum = parseInt(row[1]);
+      var isToday = dateNum === today;
+      var trStyle = isToday ? ' style="background:var(--red-soft)"' : '';
+      var morning = getStaffFromRow(row, 2, 5);
+      var jabRoom = getStaffFromRow(row, 7, 5);
+      var afternoon = getStaffFromRow(row, 12, 2);
+      var night = getStaffFromRow(row, 14, 2);
+      var extra = (row[16] || "").trim();
+
+      return '<tr' + trStyle + '>' +
+        '<td>' + (row[0] || "-") + '</td>' +
+        '<td><strong>' + (row[1] || "-") + '</strong></td>' +
+        '<td>' + (morning.length > 0 ? morning.map(function(n) { return '<span class="chip chip-d">' + n.substring(0, 15) + '</span>'; }).join(" ") : '-') + '</td>' +
+        '<td>' + (jabRoom.length > 0 ? jabRoom.map(function(n) { return '<span class="chip chip-c">' + n.substring(0, 15) + '</span>'; }).join(" ") : '-') + '</td>' +
+        '<td>' + (afternoon.length > 0 ? afternoon.map(function(n) { return '<span class="badge b-wait">' + n.substring(0, 15) + '</span>'; }).join(" ") : '-') + '</td>' +
+        '<td>' + (night.length > 0 ? night.map(function(n) { return '<span class="badge b-done">' + n.substring(0, 15) + '</span>'; }).join(" ") : '-') + '</td>' +
+        '<td>' + (extra || '-') + '</td></tr>';
     }).join("");
 
+    var todayRow = staffData.find(function(row) { return parseInt(row[1]) === today; });
     var todayDuties = [];
-    var dayKey = keys.find(function(k) { return k === String(today) || k === "วันที่ " + today || k.indexOf(String(today)) >= 0; });
-    if (dayKey) {
-      staffData.forEach(function(row) {
-        var val = (row[dayKey] || "").trim();
-        if (val) {
-          todayDuties.push({ name: row[keys[0]] || row[keys[1]] || "?", shift: val });
-        }
-      });
+    if (todayRow) {
+      getStaffFromRow(todayRow, 2, 5).forEach(function(n) { todayDuties.push({ name: n, shift: "เช้า x-match" }); });
+      getStaffFromRow(todayRow, 7, 5).forEach(function(n) { todayDuties.push({ name: n, shift: "เช้า ห้องเจาะ" }); });
+      getStaffFromRow(todayRow, 12, 2).forEach(function(n) { todayDuties.push({ name: n, shift: "บ่าย" }); });
+      getStaffFromRow(todayRow, 14, 2).forEach(function(n) { todayDuties.push({ name: n, shift: "ดึก" }); });
     }
     document.getElementById("staffToday").textContent = todayDuties.length + " คน";
-    document.getElementById("staffRecent").textContent = staffData.length + " แถว";
+    document.getElementById("staffRecent").textContent = staffData.length + " วัน";
 
     var dutyEl = document.getElementById("staffDutyList");
     dutyEl.innerHTML = todayDuties.length === 0
       ? '<div style="color:var(--muted)">ไม่มีข้อมูลเวรวันนี้</div>'
-      : todayDuties.slice(0, 15).map(function(d) {
+      : todayDuties.map(function(d) {
           var badge = "b-ok";
           if (d.shift.indexOf("บ่าย") >= 0) badge = "b-wait";
           else if (d.shift.indexOf("ดึก") >= 0) badge = "b-done";
