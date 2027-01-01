@@ -264,7 +264,7 @@
         <div class="toolbar">
           <button class="btn" id="rosterRefresh">&#8635; โหลดใหม่</button>
           <button class="btn" id="rosterViewToggle" onclick="toggleRosterView()">สลับมุมมอง: แอปเต็ม / ปฏิทิน</button>
-          <a class="btn" href="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
+          <a class="btn" href="roster/" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
         </div>
         <div class="grid-4" style="margin-bottom:14px" id="rosterStats">
           <div class="card"><small style="color:var(--muted)">แพทย์เข้าเวร</small><div style="font-size:24px;font-weight:700" id="statDoc">-</div></div>
@@ -278,14 +278,14 @@
           <div id="rosterFrameLoading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;background:var(--card)">
             <div class="spinner"></div>
             <div style="font-size:14px;color:var(--muted)">กำลังโหลดแอปจัดเวรแพทย์...</div>
-            <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec"
+            <a class="btn btn-primary" href="roster/"
               target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">
               เปิดแอปจัดเวรแพทย์ &#8599;
             </a>
             <div style="font-size:12px;color:var(--muted)">เปลี่ยนหมอ / คอนเฟิร์ม / ส่ง LINE ได้ทันที</div>
           </div>
-          <iframe id="rosterFrame" src="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec"
-            style="width:100%;height:80vh;min-height:700px;border:none;border-radius:14px"
+          <iframe id="rosterFrame" src="roster/"
+            style="width:100%;height:85vh;min-height:750px;border:none;border-radius:14px"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             allow="clipboard-write" onload="document.getElementById('rosterFrameLoading').style.display='none'"></iframe>
         </div>
@@ -355,38 +355,60 @@
 
       <!-- ═══ 4. ออกหน่วย ═══ -->
       <section class="page" id="outreach">
+        <div class="toolbar">
+          <button class="btn" id="outreachRefresh" onclick="document.getElementById('outreachFrame').src=document.getElementById('outreachFrame').src">&#8635; โหลดใหม่</button>
+          <button class="btn" onclick="toggleOutreachView()">สลับมุมมอง</button>
+          <a class="btn" href="outreach/" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
+        </div>
         <div class="grid-4" style="margin-bottom:14px">
           <div class="card"><small style="color:var(--muted)">หน่วยออกบริการวันนี้</small><div style="font-size:24px;font-weight:700" id="outUnit">-</div></div>
           <div class="card"><small style="color:var(--muted)">เจ้าหน้าที่ลงชื่อ</small><div style="font-size:24px;font-weight:700" id="outStaff">-</div></div>
           <div class="card"><small style="color:var(--muted)">ยอดบริจาครวม</small><div style="font-size:24px;font-weight:700" id="outDonate">-</div></div>
-          <div class="card" style="display:flex;align-items:center;justify-content:center">
-            <a class="btn btn-primary" href="outreach/" target="_blank" style="width:100%;padding:14px;text-align:center;text-decoration:none;display:block">เปิดแอปออกหน่วย</a>
-          </div>
+          <div class="card"><small style="color:var(--muted)">สถานะข้อมูล</small><div style="font-size:14px;font-weight:600;color:var(--green)" id="outStatus">-</div></div>
         </div>
-        <div class="grid-map">
+
+        <!-- มุมมองแอปเต็ม (iframe) — ลงชื่อ/จัดเวร/ส่ง LINE ได้ -->
+        <div id="outreachAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
+          <div id="outreachFrameLoading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;background:var(--card)">
+            <div class="spinner"></div>
+            <div style="font-size:14px;color:var(--muted)">กำลังโหลดแอปออกหน่วย...</div>
+            <a class="btn btn-primary" href="outreach/" target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">
+              เปิดแอปออกหน่วย &#8599;
+            </a>
+            <div style="font-size:12px;color:var(--muted)">ลงชื่อ / จัดเวร / ส่ง LINE ได้ทันที</div>
+          </div>
+          <iframe id="outreachFrame" src="outreach/"
+            style="width:100%;height:85vh;min-height:750px;border:none;border-radius:14px"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+            allow="clipboard-write" onload="document.getElementById('outreachFrameLoading').style.display='none'"></iframe>
+        </div>
+
+        <!-- มุมมองสรุป (ซ่อนเริ่มต้น) -->
+        <div id="outreachSummaryView" style="display:none">
+          <div class="grid-map">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong>แผนที่หน่วยเคลื่อนที่</strong>
+              </div>
+              <div class="map-box" style="margin-top:10px">
+                <div class="pin pin-hosp">รพ.สุราษฎร์ธานี</div>
+                <div id="mapPins"></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div id="outreachCards">
+                <div class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลหน่วยออกบริการ...</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="section-title">รายชื่อเจ้าหน้าที่ลงเวรออกหน่วย</div>
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong>แผนที่หน่วยเคลื่อนที่</strong>
-              <button class="btn" id="outreachRefresh">&#8635; โหลดใหม่</button>
-            </div>
-            <div class="map-box" style="margin-top:10px">
-              <div class="pin pin-hosp">รพ.สุราษฎร์ธานี</div>
-              <div id="mapPins"></div>
-            </div>
+            <table style="display:none" id="outreachTable">
+              <thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>หน่วย</th><th>เวร</th></tr></thead>
+              <tbody id="outreachRows"></tbody>
+            </table>
+            <div class="load-msg" id="outreachLoading"><div class="spinner"></div><div>กำลังโหลด...</div></div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div id="outreachCards">
-              <div class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลหน่วยออกบริการ...</div></div>
-            </div>
-          </div>
-        </div>
-        <div class="section-title">รายชื่อเจ้าหน้าที่ลงเวรออกหน่วย</div>
-        <div class="card">
-          <table style="display:none" id="outreachTable">
-            <thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>หน่วย</th><th>เวร</th></tr></thead>
-            <tbody id="outreachRows"></tbody>
-          </table>
-          <div class="load-msg" id="outreachLoading"><div class="spinner"></div><div>กำลังโหลด...</div></div>
         </div>
       </section>
 
@@ -562,6 +584,14 @@
     document.getElementById("rosterViewToggle").textContent = rosterViewApp ? "สลับมุมมอง: แอปเต็ม / ปฏิทิน" : "สลับมุมมอง: ปฏิทิน / แอปเต็ม";
   }
   window.toggleRosterView = toggleRosterView;
+
+  var outreachViewApp = true;
+  function toggleOutreachView() {
+    outreachViewApp = !outreachViewApp;
+    document.getElementById("outreachAppView").style.display = outreachViewApp ? "" : "none";
+    document.getElementById("outreachSummaryView").style.display = outreachViewApp ? "none" : "";
+  }
+  window.toggleOutreachView = toggleOutreachView;
   navBtns.forEach(function(b) { b.addEventListener("click", function() { showPage(b.dataset.page); }); });
   document.querySelectorAll("[data-jump]").forEach(function(el) {
     el.addEventListener("click", function(e) {
