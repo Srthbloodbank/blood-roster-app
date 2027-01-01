@@ -45,6 +45,9 @@ jobs:
           mkdir -p _site/outreach
           cp outreach/index.html outreach/*.js outreach/*.json outreach/*.png _site/outreach/
 
+          mkdir -p _site/staffroster
+          cp staffroster/index.html _site/staffroster/
+
           mkdir -p _site/roster
           cp roster/index.html _site/roster/
           cp roster/manifest.json _site/roster/ 2>/dev/null || true
