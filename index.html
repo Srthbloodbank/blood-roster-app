@@ -262,15 +262,9 @@
       <!-- ═══ 2. เวรแพทย์ ═══ -->
       <section class="page" id="roster">
         <div class="toolbar">
-          <input id="rosterFilter" placeholder="ค้นหาชื่อแพทย์ / เจ้าหน้าที่..."/>
-          <select id="shiftFilter">
-            <option value="">ทุกเวร</option>
-            <option value="เช้า">เวรเช้า</option>
-            <option value="บ่าย">เวรบ่าย</option>
-            <option value="ดึก">เวรดึก</option>
-          </select>
           <button class="btn" id="rosterRefresh">&#8635; โหลดใหม่</button>
-          <a class="btn" href="roster/" target="_blank">เปิดแอปเต็ม</a>
+          <button class="btn" id="rosterViewToggle" onclick="toggleRosterView()">สลับมุมมอง: แอปเต็ม / ปฏิทิน</button>
+          <a class="btn" href="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
         </div>
         <div class="grid-4" style="margin-bottom:14px" id="rosterStats">
           <div class="card"><small style="color:var(--muted)">แพทย์เข้าเวร</small><div style="font-size:24px;font-weight:700" id="statDoc">-</div></div>
@@ -278,25 +272,36 @@
           <div class="card"><small style="color:var(--muted)">จุดบริการ</small><div style="font-size:24px;font-weight:700" id="statDept">-</div></div>
           <div class="card"><small style="color:var(--muted)">ข้อมูลอัปเดต</small><div style="font-size:14px;font-weight:600;color:var(--green)" id="rosterUpdated">-</div></div>
         </div>
-        <div class="grid-2">
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <strong id="calTitle">กำลังโหลด...</strong>
-              <span class="badge b-done">รายเดือน</span>
-            </div>
-            <div class="cal-grid" id="calGrid"></div>
-            <div class="load-msg" id="rosterLoading"><div class="spinner"></div><div>กำลังโหลดข้อมูลเวร...</div></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:14px">
+
+        <!-- มุมมองแอปเต็ม (iframe) — เปลี่ยนหมอ/คอนเฟิร์ม/ส่ง LINE ได้ -->
+        <div id="rosterAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px">
+          <iframe id="rosterFrame" src="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec"
+            style="width:100%;height:75vh;min-height:600px;border:none;border-radius:14px" loading="lazy"
+            allow="clipboard-write"></iframe>
+        </div>
+
+        <!-- มุมมองปฏิทิน (ซ่อนเริ่มต้น) -->
+        <div id="rosterCalView" style="display:none">
+          <div class="grid-2">
             <div class="card">
-              <strong>เจ้าหน้าที่เข้าเวรวันนี้</strong>
-              <div id="dutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:13px">
-                <div class="load-msg"><div class="spinner"></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <strong id="calTitle">กำลังโหลด...</strong>
+                <span class="badge b-done">รายเดือน</span>
               </div>
+              <div class="cal-grid" id="calGrid"></div>
+              <div class="load-msg" id="rosterLoading"><div class="spinner"></div><div>กำลังโหลดข้อมูลเวร...</div></div>
             </div>
-            <div class="card">
-              <strong>รายชื่อหน่วย</strong>
-              <div id="rolesList" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="card">
+                <strong>เจ้าหน้าที่เข้าเวรวันนี้</strong>
+                <div id="dutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+                  <div class="load-msg"><div class="spinner"></div></div>
+                </div>
+              </div>
+              <div class="card">
+                <strong>รายชื่อหน่วย</strong>
+                <div id="rolesList" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
+              </div>
             </div>
           </div>
         </div>
@@ -538,6 +543,15 @@
     document.getElementById("pageTitle").textContent = titles[id] || "BBMS";
   }
   window.showPage = showPage;
+
+  var rosterViewApp = true;
+  function toggleRosterView() {
+    rosterViewApp = !rosterViewApp;
+    document.getElementById("rosterAppView").style.display = rosterViewApp ? "" : "none";
+    document.getElementById("rosterCalView").style.display = rosterViewApp ? "none" : "";
+    document.getElementById("rosterViewToggle").textContent = rosterViewApp ? "สลับมุมมอง: แอปเต็ม / ปฏิทิน" : "สลับมุมมอง: ปฏิทิน / แอปเต็ม";
+  }
+  window.toggleRosterView = toggleRosterView;
   navBtns.forEach(function(b) { b.addEventListener("click", function() { showPage(b.dataset.page); }); });
   document.querySelectorAll("[data-jump]").forEach(function(el) {
     el.addEventListener("click", function(e) {
@@ -803,7 +817,11 @@
       else renderRosterFromCSV();
     }
   });
-  document.getElementById("rosterRefresh").addEventListener("click", loadRoster);
+  document.getElementById("rosterRefresh").addEventListener("click", function() {
+    loadRoster();
+    var frame = document.getElementById("rosterFrame");
+    if (frame && rosterViewApp) frame.src = frame.src;
+  });
 
   /* ════════════════════════════════════════════
      SUPPLY — ดึงข้อมูลเบิกของ
