@@ -409,7 +409,7 @@ function ser(){return evs(S.ym).map(function(e){return pd(e.date).getDate()+" "+
 function vAdmin(){
   if(AT===null)AT=ser();
   var h='<div class="row"><button class="b" data-a="logout">ออกจากแอดมิน</button><button class="b p" data-a="openSum">📄 สรุปเวรประจำเดือน</button></div>'+mbar()+'<h2 style="margin-top:4px">1. ลงแผนเดือนนี้ (พิมพ์เร็ว)</h2><p class="mute" style="margin-top:-4px">หนึ่งบรรทัดต่อหนึ่งวัน: <b>วันที่ ลำดับหน่วย รหัสแพทย์</b> เช่น <code>6 1 D01</code> ถ้ายังไม่กำหนดให้ใส่ <code>-</code> เช่น <code>5 -</code> · เติม <code>?</code> ท้ายบรรทัดถ้าเป็น<b>แผนสำรอง/ยังไม่แน่ใจ</b> เช่น <code>8 3 D05 ?</code> การบันทึกจะแทนที่แผนทั้งเดือนนี้ และหมอทุกคนจะเห็นทันที</p>';
-  h+='<textarea id="plan" spellcheck="false">'+esc(AT)+'</textarea><div class="row" style="margin-top:8px"><button class="b p" data-a="applyPlan">บันทึกแผนเดือนนี้</button><button class="b" data-a="resetPlan">คืนค่าเดิม</button><button class="b d" data-a="clearMonth">'+(CF==="cm"?"ยืนยันล้างทั้งเดือน":"ล้างแผนเดือนนี้")+'</button></div>'+(amsg?'<div class="'+(amsg.charAt(0)==="⚠"?"err":"ok")+'" style="white-space:pre-line">'+esc(amsg)+'</div>':'');
+  h+='<textarea id="plan" spellcheck="false">'+esc(AT)+'</textarea><div class="row" style="margin-top:8px"><button class="b p" data-a="applyPlan">บันทึกแผนเดือนนี้</button><button class="b" data-a="resetPlan">คืนค่าเดิม</button><button class="b" data-a="ocrPlan" style="background:#e8f4ff;color:#0b4a82;border:1px solid #9ec5ea">📷 อ่านจากรูป</button><button class="b d" data-a="clearMonth">'+(CF==="cm"?"ยืนยันล้างทั้งเดือน":"ล้างแผนเดือนนี้")+'</button></div>'+(amsg?'<div class="'+(amsg.charAt(0)==="⚠"?"err":"ok")+'" style="white-space:pre-line">'+esc(amsg)+'</div>':'');
   h+='<h2>ผลที่ได้ และยืนยันข้อมูลออกหน่วย</h2><p class="mute" style="margin-top:-4px">กดปุ่มท้ายแถวเพื่อยืนยันการเดินทาง ประเภทหน่วย และจำนวนรถของวันนั้น ข้อมูลจะไปแสดงในตารางเวรและข้อความแจ้ง LINE ให้อัตโนมัติ</p>'+tbl(evs(S.ym),'travel')+'<div class="row" style="margin-top:10px"><button class="b" data-a="linemonth">📋 คัดลอกสรุปทั้งเดือนส่ง LINE</button></div>';
   h+='<h2>2. ท้ายตาราง</h2><label for="rs">รหัสแพทย์สำรอง</label><input id="rs" data-set="reserve" value="'+esc(S.reserve)+'"><label for="nt">หมายเหตุ</label><input id="nt" data-set="note" value="'+esc(S.note)+'"><h2>3. แพทย์และรหัสประจำตัว ('+S.docs.length+' คน)</h2><p class="mute" style="margin:-4px 0 8px">กด + เพิ่มแพทย์ ระบบจะให้รหัสถัดไปอัตโนมัติและพาไปพิมพ์ชื่อได้ทันที บันทึกลง Google ชีตเอง</p><input id="dq" value="'+esc(DQ)+'" placeholder="ค้นหาแพทย์ (รหัส ชื่อ หรือสตาร์)" autocomplete="off">';
   var dqf=S.docs.filter(function(d){return !DQ||(d.code+" "+d.name+" "+(d.tel||"")).toLowerCase().indexOf(DQ.toLowerCase())>=0});
@@ -516,6 +516,46 @@ function copyText(t){
   var fb=function(){try{var ta=document.getElementById("lntext");ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);done(document.execCommand("copy"))}catch(x){done(false)}};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done(true)},fb);else fb();
 }
+var _TESS_LOADING=false,_TESS_LOADED=false;
+function loadTesseract(){
+  return new Promise(function(ok,no){
+    if(_TESS_LOADED)return ok();
+    if(_TESS_LOADING){var t=setInterval(function(){if(_TESS_LOADED){clearInterval(t);ok()}},200);return}
+    _TESS_LOADING=true;
+    var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload=function(){_TESS_LOADED=true;ok()};s.onerror=function(){_TESS_LOADING=false;no(new Error("โหลดไลบรารี OCR ไม่ได้ ลองเปิดเน็ตแล้วลองใหม่"))};
+    document.head.appendChild(s);
+  });
+}
+function parseOCRLine(line){
+  line=line.replace(/[^\d\sDdD\-_?]/g," ").replace(/\s+/g," ").trim();
+  var m=line.match(/^(\d{1,2})\s+(\d{1,3}|[\-_])\s+([Dd]?\d{1,3})(.*)$/);
+  if(!m)return null;
+  var date=parseInt(m[1],10);if(date<1||date>31)return null;
+  var unit=m[2]==="-"||m[2]==="_"?"-":m[2];
+  var code=m[3].toUpperCase();if(!/^D/.test(code))code="D"+code;
+  var n=code.slice(1);if(n.length===1)code="D0"+n;
+  var tail=m[4]||"";var hasQ=/\?/.test(tail)||/\?/.test(line);
+  return date+" "+unit+" "+code+(hasQ?" ?":"");
+}
+function startOCR(){
+  var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.setAttribute("capture","environment");inp.style.display="none";
+  inp.onchange=function(){var f=inp.files&&inp.files[0];if(f)runOCR(f);try{document.body.removeChild(inp)}catch(e){}};
+  document.body.appendChild(inp);inp.click();
+}
+async function runOCR(file){
+  amsg="⏳ กำลังโหลด OCR และอ่านรูป... รอบแรกอาจนาน 1-2 นาที (ดาวน์โหลดภาษาไทย)";render();
+  try{
+    await loadTesseract();
+    var r=await Tesseract.recognize(file,"tha+eng",{logger:function(m){if(m.status==="recognizing text"){amsg="⏳ กำลังอ่านรูป... "+Math.round(m.progress*100)+"%";render()}}});
+    var raw=(r&&r.data&&r.data.text)||"";
+    var lines=raw.split(/\n+/).map(function(l){return parseOCRLine(l)}).filter(Boolean);
+    if(!lines.length){amsg="⚠ ไม่พบรูปแบบ \"วันที่ หน่วย รหัสหมอ\" ในรูป\nข้อความที่อ่านได้ดิบๆ:\n"+raw.slice(0,300);render();return}
+    AT=lines.join("\n");
+    amsg="✓ อ่านได้ "+lines.length+" บรรทัด — โปรดตรวจและแก้ไขก่อนกดบันทึก";
+    render();
+  }catch(e){amsg="⚠ อ่านรูปไม่สำเร็จ: "+(e.message||e);render()}
+}
 async function applyPlan(){
   var ym=S.ym,p=ym.split("-"),dim=new Date(+p[0],+p[1],0).getDate(),old={},out={},w=[];
   evs(ym).forEach(function(e){old[e.date]=e.time});
@@ -592,6 +632,7 @@ document.addEventListener("click",function(e){
   else if(a==="clearMonth"){if(CF!=="cm"){CF="cm";render();return}CF="";delMonth(S.ym);return}
   else if(a==="delMonth"){var mm=b.getAttribute("data-m");if(CF!=="m"+mm){CF="m"+mm;render();return}CF="";delMonth(mm);return}
   else if(a==="applyPlan"){applyPlan();return}
+  else if(a==="ocrPlan"){startOCR();return}
   else if(a==="resetPlan"){AT=null;amsg=""}
   else if(a==="addPlaceQ"){var nm0=PQ.trim();if(!nm0)return;var mx0=S.places.reduce(function(m,x){return Math.max(m,+x.n)},0);S.places.push({n:mx0+1,name:nm0});PQ="";FOCUS="pname"+(S.places.length-1);cfgSave("เพิ่มหน่วย "+(mx0+1)+" "+nm0+" ลง Google ชีตแล้ว")}
   else if(a==="addDocQ"){var nm1=DQ.trim();if(!nm1)return;var k1=S.docs.length+1;while(doc("D"+pad(k1)))k1++;S.docs.push({code:"D"+pad(k1),name:nm1,tel:""});DQ="";FOCUS="dt"+(S.docs.length-1);cfgSave("เพิ่มแพทย์ D"+pad(k1)+" "+nm1+" ลง Google ชีตแล้ว")}
