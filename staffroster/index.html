@@ -20,8 +20,9 @@ body.dark{
   --shadow:0 2px 12px rgba(0,0,0,.3);--table-alt:#1e293b;
   --table-weekend:#292524;--highlight:#f59e0b;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:rgba(0,0,0,.1)}
+html{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;-webkit-overflow-scrolling:touch}
 
 .header{
   background:linear-gradient(135deg,var(--header-from),var(--header-to));
@@ -34,12 +35,13 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .header-top{display:flex;justify-content:space-between;align-items:flex-start}
 .header h1{font-size:18px;font-weight:700;line-height:1.4}
 .header .date{font-size:13px;opacity:.85;margin-top:2px}
-.header-actions{display:flex;gap:8px}
+.header-actions{display:flex;gap:10px}
 .header-actions button{
-  background:rgba(255,255,255,.2);border:none;color:#fff;width:36px;height:36px;
-  border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.2);border:none;color:#fff;width:44px;height:44px;
+  border-radius:50%;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;
+  touch-action:manipulation;
 }
-.header-actions button:hover{background:rgba(255,255,255,.35)}
+.header-actions button:hover,.header-actions button:active{background:rgba(255,255,255,.4)}
 
 .mascot{position:absolute;right:16px;bottom:20px;width:80px;height:80px;z-index:1;animation:float 3s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
@@ -53,10 +55,12 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 
 .tabs{display:flex;gap:8px;margin-bottom:16px}
 .tab{
-  flex:1;padding:14px;border:none;border-radius:var(--radius);font-size:15px;font-weight:600;
+  flex:1;padding:16px 12px;border:none;border-radius:var(--radius);font-size:16px;font-weight:600;
   cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;
   background:var(--card);color:var(--muted);box-shadow:var(--shadow);
+  touch-action:manipulation;min-height:52px;
 }
+.tab:active{transform:scale(.97)}
 .tab.active{background:var(--header-from);color:#fff;box-shadow:0 4px 16px rgba(13,148,136,.3)}
 
 .room-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
@@ -64,9 +68,11 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 
 .room-card{
   border-radius:var(--radius);padding:20px 16px;color:#fff;position:relative;overflow:hidden;
-  cursor:pointer;transition:transform .2s;min-height:160px;display:flex;flex-direction:column;justify-content:flex-end;
+  cursor:pointer;transition:transform .15s;min-height:160px;display:flex;flex-direction:column;justify-content:flex-end;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
 }
 .room-card:hover{transform:translateY(-3px)}
+.room-card:active{transform:scale(.97)}
 .room-card.opd{background:linear-gradient(135deg,#8b5cf6,#a78bfa)}
 .room-card.donor{background:linear-gradient(135deg,#0d9488,#2dd4bf)}
 .room-card.xmatch{background:linear-gradient(135deg,#f43f5e,#fb7185)}
@@ -80,33 +86,33 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 
 .schedule-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px}
 .schedule-controls button{
-  background:var(--card);border:1px solid var(--border);width:36px;height:36px;
-  border-radius:50%;cursor:pointer;font-size:18px;color:var(--text);
-  display:flex;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--border);width:44px;height:44px;
+  border-radius:50%;cursor:pointer;font-size:22px;color:var(--text);
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation;
 }
-.schedule-controls button:hover{background:var(--header-from);color:#fff;border-color:var(--header-from)}
+.schedule-controls button:hover,.schedule-controls button:active{background:var(--header-from);color:#fff;border-color:var(--header-from)}
 .month-label{font-size:18px;font-weight:700;color:var(--header-from);min-width:160px;text-align:center}
 
 .search-bar{
   display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);
-  border-radius:var(--radius);padding:10px 14px;margin-bottom:8px;
+  border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;
 }
-.search-bar input{flex:1;border:none;outline:none;background:transparent;font-size:14px;color:var(--text)}
+.search-bar input{flex:1;border:none;outline:none;background:transparent;font-size:16px;color:var(--text)}
 .search-hint{font-size:12px;color:var(--muted);margin-bottom:12px}
 
 .table-wrap{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow);background:var(--card)}
 table{width:100%;border-collapse:collapse;font-size:12px}
 thead th{
-  background:var(--table-header);color:#fff;padding:10px 6px;
-  font-size:11px;font-weight:600;position:sticky;top:0;z-index:1;white-space:nowrap;
+  background:var(--table-header);color:#fff;padding:12px 8px;
+  font-size:12px;font-weight:600;position:sticky;top:0;z-index:1;white-space:nowrap;
 }
-tbody td{padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top;font-size:11px;line-height:1.4}
+tbody td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.5}
 tbody tr:nth-child(even){background:var(--table-alt)}
 tbody tr.weekend{background:var(--table-weekend)}
 tbody tr.today{outline:2px solid var(--highlight);outline-offset:-2px}
 tbody tr.today td:first-child{font-weight:700;color:var(--header-from)}
-td.name-cell{min-width:60px}
-td.day-cell{white-space:nowrap;font-weight:600;min-width:50px}
+td.name-cell{min-width:70px}
+td.day-cell{white-space:nowrap;font-weight:600;min-width:55px}
 .search-match{background:#fef08a;border-radius:2px;padding:0 2px}
 body.dark .search-match{background:#854d0e;color:#fef08a}
 
@@ -122,9 +128,22 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
 
 @media(max-width:600px){
   .header h1{font-size:16px}
-  table{font-size:10px}
-  thead th{padding:8px 4px;font-size:10px}
-  tbody td{padding:6px 4px;font-size:10px}
+  .header-actions button{width:48px;height:48px;font-size:22px}
+  .tab{min-height:54px;font-size:15px;padding:14px 10px}
+  .room-card{min-height:140px;padding:18px 14px}
+  .room-card h3{font-size:15px}
+  .schedule-controls button{width:48px;height:48px;font-size:24px}
+  .search-bar{padding:14px 16px}
+  .search-bar input{font-size:16px}
+  table{font-size:11px}
+  thead th{padding:10px 6px;font-size:11px}
+  tbody td{padding:10px 6px;font-size:12px}
+}
+@media(max-width:380px){
+  .header h1{font-size:14px}
+  .container{padding:0 10px 30px}
+  .room-card h3{font-size:14px}
+  .tab{font-size:14px;min-height:50px}
 }
 </style>
 </head>
