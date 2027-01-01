@@ -4,89 +4,97 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#ef4444" />
+  <meta name="theme-color" content="#0a0a1e" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <title>BBMS — ระบบบริหารคลังเลือด</title>
+  <title>BBMS — Blood Bank Management System</title>
   <style>
     :root{
-      --bg:#f5f7fa;--surface:#fff;--surface-soft:#f8fafc;--text:#111827;--muted:#6b7280;
-      --border:#e5e7eb;--red:#ef4444;--red-soft:#fef2f2;--blue:#2563eb;--blue-soft:#eff6ff;
-      --green:#16a34a;--green-soft:#f0fdf4;--amber:#d97706;--amber-soft:#fffbeb;
-      --shadow:0 1px 3px rgba(0,0,0,.06);--radius:14px;
-    }
-    body.dark{
-      --bg:#0f172a;--surface:#1e293b;--surface-soft:#0f172a;--text:#f8fafc;--muted:#94a3b8;
-      --border:#334155;--red-soft:rgba(239,68,68,.16);--blue-soft:rgba(37,99,235,.16);
-      --green-soft:rgba(22,163,74,.16);--amber-soft:rgba(217,119,6,.16);
-      --shadow:0 1px 3px rgba(0,0,0,.2);
+      --bg:#080818;--surface:rgba(20,20,45,.85);--surface-soft:rgba(15,15,35,.9);--glass:rgba(30,30,65,.55);
+      --text:#e8e8f0;--muted:#8888aa;--border:rgba(100,100,160,.2);
+      --red:#ef4444;--red-glow:rgba(239,68,68,.35);--red-soft:rgba(239,68,68,.12);
+      --blue:#60a5fa;--blue-soft:rgba(96,165,250,.12);
+      --green:#34d399;--green-soft:rgba(52,211,153,.12);
+      --amber:#fbbf24;--amber-soft:rgba(251,191,36,.12);
+      --shadow:0 4px 24px rgba(0,0,0,.3);--radius:16px;
+      --neon:0 0 20px rgba(239,68,68,.25);
     }
     *{box-sizing:border-box;margin:0}
-    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;
+      background-image:radial-gradient(ellipse at 20% 50%,rgba(239,68,68,.06) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(96,165,250,.04) 0%,transparent 50%)}
 
     /* ── Sidebar ── */
-    aside{width:250px;background:var(--surface);border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
-    .logo{display:flex;align-items:center;gap:10px;padding:6px 8px 18px;border-bottom:1px solid var(--border);margin-bottom:8px}
-    .logo img{width:36px;height:36px;border-radius:10px}
-    .logo small{display:block;font-size:11px;color:var(--muted)}
-    .nav-label{font-size:10px;letter-spacing:.06em;color:var(--muted);padding:12px 10px 4px;text-transform:uppercase}
-    .nav-btn{width:100%;border:0;background:0 0;color:var(--text);padding:11px 14px;border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;text-align:left;transition:background .12s}
-    .nav-btn:hover{background:var(--surface-soft)}
-    .nav-btn.active{background:var(--red-soft);color:var(--red);font-weight:600;border:1px solid rgba(239,68,68,.25)}
-    .nav-count{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--surface-soft);color:var(--muted);border:1px solid var(--border)}
-    .sidebar-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
-    .mode-switch{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px}
-    .mode-switch button{border:0;background:0 0;color:var(--muted);padding:7px;border-radius:8px;cursor:pointer;font-size:12px}
-    .mode-switch button.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow)}
+    aside{width:260px;background:var(--surface);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-right:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+    .logo{display:flex;align-items:center;gap:12px;padding:8px 8px 20px;border-bottom:1px solid var(--border);margin-bottom:10px}
+    .logo img{width:44px;height:44px;border-radius:14px;box-shadow:var(--neon)}
+    .logo strong{font-size:18px;letter-spacing:1px}
+    .logo small{display:block;font-size:10px;color:var(--muted);letter-spacing:.5px}
+    .nav-label{font-size:9px;letter-spacing:.12em;color:var(--muted);padding:14px 10px 6px;text-transform:uppercase}
+    .nav-btn{width:100%;border:0;background:0 0;color:var(--text);padding:12px 14px;border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;text-align:left;transition:all .2s}
+    .nav-btn:hover{background:rgba(239,68,68,.08)}
+    .nav-btn.active{background:var(--red-soft);color:var(--red);font-weight:600;border:1px solid rgba(239,68,68,.3);box-shadow:var(--neon)}
+    .nav-num{font-size:10px;color:var(--muted);margin-right:8px;font-weight:700;opacity:.6}
+    .nav-count{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+    .sidebar-footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
 
     /* ── Content ── */
     .content{flex:1;display:flex;flex-direction:column;min-width:0}
-    topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
-    .status-dot{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600}
+    topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px;background:var(--surface);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);flex-wrap:wrap}
+    .status-dot{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;font-size:12px;font-weight:600}
     .status-dot.online{background:var(--green-soft);color:var(--green)}
     .status-dot.loading{background:var(--amber-soft);color:var(--amber);animation:pulse 1.5s infinite}
     .status-dot.error{background:var(--red-soft);color:var(--red)}
     @keyframes pulse{50%{opacity:.5}}
     .user-box{display:flex;align-items:center;gap:12px;font-size:13px}
-    .avatar{width:36px;height:36px;border-radius:999px;background:var(--red-soft);color:var(--red);display:grid;place-items:center;font-weight:700;font-size:16px}
+    .avatar{width:38px;height:38px;border-radius:999px;background:var(--red-soft);color:var(--red);display:grid;place-items:center;font-weight:700;font-size:16px;border:1px solid rgba(239,68,68,.3)}
 
-    main{padding:22px 24px;max-width:1400px;width:100%;margin:0 auto}
+    main{padding:24px 28px;max-width:1440px;width:100%;margin:0 auto}
     .page{display:none}.page.active{display:block}
 
     /* ── Hero ── */
-    .hero{background:linear-gradient(110deg,var(--surface) 55%,#fde8e8 100%);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
-    body.dark .hero{background:linear-gradient(110deg,var(--surface) 60%,rgba(239,68,68,.18) 100%)}
-    .hero-metrics{display:flex;gap:30px;flex-wrap:wrap;margin-top:14px}
-    .hero-metrics strong{font-size:24px;display:block}
-    .hero-metrics span{font-size:12px;color:var(--muted)}
+    .hero{background:linear-gradient(135deg,rgba(30,30,65,.8) 0%,rgba(239,68,68,.12) 100%);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:20px;position:relative;overflow:hidden}
+    .hero::before{content:"";position:absolute;top:-50%;right:-20%;width:300px;height:300px;background:radial-gradient(circle,rgba(239,68,68,.15),transparent 70%);pointer-events:none}
+    .hero-metrics{display:flex;gap:36px;flex-wrap:wrap;margin-top:16px}
+    .hero-metrics strong{font-size:26px;display:block}
+    .hero-metrics span{font-size:11px;color:var(--muted)}
 
     /* ── Grids & Cards ── */
-    .section-title{font-size:13px;font-weight:700;margin:18px 0 10px;color:var(--muted);letter-spacing:.02em}
+    .section-title{font-size:12px;font-weight:700;margin:20px 0 12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
     .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
     .grid-2{display:grid;grid-template-columns:2fr 1fr;gap:16px}
     .grid-map{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
-    .quick-card{cursor:pointer;transition:all .15s}
-    .quick-card:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 4px 12px rgba(239,68,68,.1)}
+    .card{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);transition:all .2s}
+    .quick-card{cursor:pointer}
+    .quick-card:hover{border-color:rgba(239,68,68,.4);transform:translateY(-3px);box-shadow:var(--neon),0 8px 32px rgba(0,0,0,.3)}
+
+    /* ── Hub cards ── */
+    .hub-card{position:relative;overflow:hidden;padding:24px;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end}
+    .hub-card::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;opacity:.08;border-radius:var(--radius)}
+    .hub-card .hub-num{position:absolute;top:16px;left:20px;font-size:48px;font-weight:900;opacity:.08;color:var(--red)}
+    .hub-card .hub-icon{position:absolute;top:20px;right:20px;font-size:32px;opacity:.5}
+    .hub-card h3{font-size:18px;margin-bottom:4px;position:relative}
+    .hub-card p{font-size:12px;color:var(--muted);position:relative}
+    .hub-card .hub-sub{font-size:11px;color:var(--red);font-weight:600;letter-spacing:.04em;position:relative;margin-bottom:6px}
 
     /* ── Alert ── */
-    .alert-bar{margin-top:16px;background:var(--red-soft);border:1px solid rgba(239,68,68,.25);color:#b91c1c;padding:12px 16px;border-radius:12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-    body.dark .alert-bar{color:#fca5a5}
+    .alert-bar{margin-top:16px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#fca5a5;padding:14px 18px;border-radius:14px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 
     /* ── Buttons & Inputs ── */
-    .btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:10px;font-size:13px;cursor:pointer;transition:all .12s}
-    .btn:hover{background:var(--surface-soft)}
-    .btn-primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
-    .btn-primary:hover{background:#dc2626}
+    .btn{border:1px solid var(--border);background:var(--glass);color:var(--text);padding:8px 16px;border-radius:12px;font-size:13px;cursor:pointer;transition:all .15s;backdrop-filter:blur(8px)}
+    .btn:hover{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3)}
+    .btn-primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;box-shadow:0 0 16px rgba(239,68,68,.3)}
+    .btn-primary:hover{background:#dc2626;box-shadow:0 0 24px rgba(239,68,68,.5)}
     .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
-    input,select{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 12px;border-radius:10px;font-size:13px;outline:none;transition:border-color .15s}
-    input:focus,select:focus{border-color:var(--red)}
+    input,select{border:1px solid var(--border);background:rgba(20,20,45,.6);color:var(--text);padding:9px 14px;border-radius:12px;font-size:13px;outline:none;transition:border-color .15s;backdrop-filter:blur(8px)}
+    input:focus,select:focus{border-color:var(--red);box-shadow:0 0 12px rgba(239,68,68,.2)}
+    select option{background:#1a1a3e;color:var(--text)}
 
     /* ── Calendar ── */
-    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--border);border-left:1px solid var(--border);border-radius:12px;overflow:hidden}
-    .cal-head{background:var(--surface-soft);padding:8px;font-size:12px;font-weight:600;color:var(--muted);border-right:1px solid var(--border);border-bottom:1px solid var(--border);text-align:center}
-    .cal-cell{min-height:80px;padding:6px;background:var(--surface);border-right:1px solid var(--border);border-bottom:1px solid var(--border);font-size:12px}
-    .cal-cell.today{background:var(--red-soft);outline:2px solid var(--red);outline-offset:-1px}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--border);border-left:1px solid var(--border);border-radius:14px;overflow:hidden}
+    .cal-head{background:rgba(239,68,68,.06);padding:8px;font-size:12px;font-weight:600;color:var(--muted);border-right:1px solid var(--border);border-bottom:1px solid var(--border);text-align:center}
+    .cal-cell{min-height:80px;padding:6px;background:rgba(20,20,45,.4);border-right:1px solid var(--border);border-bottom:1px solid var(--border);font-size:12px}
+    .cal-cell.today{background:rgba(239,68,68,.1);outline:2px solid var(--red);outline-offset:-1px;box-shadow:inset 0 0 16px rgba(239,68,68,.1)}
     .chip{display:inline-block;margin-top:3px;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:600}
     .chip-d{background:var(--red-soft);color:var(--red)}
     .chip-n{background:var(--blue-soft);color:var(--blue)}
@@ -94,22 +102,22 @@
 
     /* ── Table ── */
     table{width:100%;border-collapse:collapse;font-size:13px}
-    th,td{padding:11px 10px;border-bottom:1px solid var(--border);text-align:left}
-    th{color:var(--muted);font-size:12px;background:var(--surface-soft);font-weight:600}
-    .badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left}
+    th{color:var(--muted);font-size:11px;background:rgba(239,68,68,.04);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+    .badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block}
     .b-wait{background:var(--amber-soft);color:var(--amber)}
     .b-ok{background:var(--green-soft);color:var(--green)}
     .b-done{background:var(--blue-soft);color:var(--blue)}
 
     /* ── Map ── */
-    .map-box{height:300px;border-radius:var(--radius);border:1px solid var(--border);background:radial-gradient(circle at 46% 52%,rgba(239,68,68,.18),transparent 28%),radial-gradient(circle at 68% 72%,rgba(37,99,235,.16),transparent 22%),var(--surface-soft);position:relative;padding:14px}
-    .pin{position:absolute;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-    .pin-red{background:var(--red);top:38%;left:32%}.pin-blue{background:var(--blue);top:65%;left:58%}.pin-hosp{background:#111827;top:52%;left:46%}
+    .map-box{height:300px;border-radius:var(--radius);border:1px solid var(--border);background:radial-gradient(circle at 46% 52%,rgba(239,68,68,.12),transparent 28%),radial-gradient(circle at 68% 72%,rgba(96,165,250,.08),transparent 22%),rgba(15,15,35,.8);position:relative;padding:14px}
+    .pin{position:absolute;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+    .pin-red{background:var(--red);top:38%;left:32%;box-shadow:0 0 16px rgba(239,68,68,.5)}.pin-blue{background:#3b82f6;top:65%;left:58%;box-shadow:0 0 16px rgba(59,130,246,.4)}.pin-hosp{background:rgba(255,255,255,.15);backdrop-filter:blur(8px);top:52%;left:46%;border:1px solid rgba(255,255,255,.2)}
 
     /* ── Blood Inventory ── */
     .blood-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-    .drop-num{font-size:26px;font-weight:700;color:var(--red)}
-    .bar{height:7px;border-radius:999px;background:var(--border);overflow:hidden;margin-top:8px}
+    .drop-num{font-size:26px;font-weight:700;color:var(--red);text-shadow:0 0 20px rgba(239,68,68,.3)}
+    .bar{height:7px;border-radius:999px;background:rgba(100,100,160,.2);overflow:hidden;margin-top:8px}
     .bar>i{display:block;height:100%;border-radius:999px}
 
     /* ── Loading ── */
@@ -120,12 +128,13 @@
 
     /* ── Responsive ── */
     @media(max-width:980px){
-      .grid-2,.grid-map{grid-template-columns:1fr}
+      .grid-2,.grid-map,.grid-3{grid-template-columns:1fr}
       body{flex-direction:column}
       aside{width:100%;flex-direction:row;overflow-x:auto;align-items:center;padding:10px;gap:6px}
-      .logo,.nav-label,.sidebar-footer{display:none}
+      .logo,.nav-label,.sidebar-footer,.nav-num{display:none}
       .nav-btn{width:auto;white-space:nowrap;padding:8px 14px}
       main{padding:14px}
+      .hub-card{min-height:120px}
     }
   </style>
 </head>
@@ -133,28 +142,28 @@
   <aside>
     <div class="logo">
       <img src="icon-192.png" alt="BBMS"/>
-      <div><strong>BBMS</strong><small>ระบบบริหารคลังเลือด</small></div>
+      <div><strong>BBMS</strong><small>Blood Bank Management System</small></div>
     </div>
-    <div class="nav-label">แอปพลิเคชัน</div>
-    <button class="nav-btn active" data-page="home">หน้าหลัก</button>
-    <button class="nav-btn" data-page="roster">เวรแพทย์ <span class="nav-count" id="rosterCount">-</span></button>
-    <button class="nav-btn" data-page="supply">เบิกของ BB <span class="nav-count" id="supplyCount">-</span></button>
-    <button class="nav-btn" data-page="outreach">ออกหน่วย <span class="nav-count" id="outreachCount">-</span></button>
-    <button class="nav-btn" data-page="inventory">คลังเลือด <span class="nav-count">Live</span></button>
+    <div class="nav-label">ศูนย์ควบคุม</div>
+    <button class="nav-btn active" data-page="home"><span class="nav-num">00</span> คลังหลัก BBMS</button>
+    <button class="nav-btn" data-page="roster"><span class="nav-num">01</span> เวรแพทย์ <span class="nav-count" id="rosterCount">-</span></button>
+    <button class="nav-btn" data-page="outreach"><span class="nav-num">02</span> ลงชื่อออกหน่วย <span class="nav-count" id="outreachCount">-</span></button>
+    <button class="nav-btn" data-page="supply"><span class="nav-num">03</span> เบิกของ <span class="nav-count" id="supplyCount">-</span></button>
     <div class="sidebar-footer">
       <div class="nav-label">ระบบ</div>
-      <div class="mode-switch">
-        <button id="lightBtn" class="active">สว่าง</button>
-        <button id="darkBtn">มืด</button>
-      </div>
       <small style="color:var(--muted);padding:0 4px">รพ.สุราษฎร์ธานี<br>Blood Bank Management System</small>
     </div>
   </aside>
 
   <div class="content">
+    <div style="background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(20,20,45,.95));padding:10px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:8px">
+      <img src="icon-192.png" alt="" style="width:28px;height:28px;border-radius:8px"/>
+      <span style="font-size:16px;font-weight:700;letter-spacing:1px;color:var(--red)">BBMS</span>
+      <span style="font-size:13px;color:var(--muted);letter-spacing:.5px">(Blood Bank Management System)</span>
+    </div>
     <topbar>
       <div style="display:flex;align-items:center;gap:12px">
-        <strong id="pageTitle">BBMS — ระบบบริหารคลังเลือด</strong>
+        <strong id="pageTitle">BBMS — คลังหลัก</strong>
         <span class="status-dot online" id="connStatus">&#9679; เชื่อมต่อแล้ว</span>
       </div>
       <div class="user-box">
@@ -168,14 +177,14 @@
     </topbar>
 
     <main>
-      <!-- ═══ 1. หน้าหลัก ═══ -->
+      <!-- ═══ 00. คลังหลัก BBMS (Central Portal) ═══ -->
       <section class="page active" id="home">
         <div class="hero">
-          <div>
-            <h1 style="font-size:22px">BBMS — ระบบบริหารคลังเลือด</h1>
-            <div style="color:var(--muted);font-size:14px">Blood Bank Management System &mdash; รพ.สุราษฎร์ธานี</div>
+          <div style="position:relative">
+            <h1 style="font-size:24px;letter-spacing:.5px">BBMS — Blood Bank Management System</h1>
+            <div style="color:var(--muted);font-size:14px;margin-top:4px">ระบบบริหารคลังเลือด &mdash; รพ.สุราษฎร์ธานี</div>
             <div class="hero-metrics">
-              <div><strong>4</strong><span>แอปที่ใช้งาน</span></div>
+              <div><strong>3</strong><span>แอปที่ใช้งาน</span></div>
               <div><strong id="homeViews">-</strong><span>มุมมองเชื่อมต่อ</span></div>
               <div><strong style="color:var(--green)" id="homeStatus">กำลังโหลด</strong><span>สถานะเรียลไทม์</span></div>
             </div>
@@ -183,60 +192,71 @@
         </div>
 
         <div class="section-title">เข้าถึงด่วน / สถานะรวม</div>
-        <div class="grid-4">
-          <div class="card quick-card" data-jump="roster">
-            <strong>ตารางเวรแพทย์</strong>
-            <div style="color:var(--muted);font-size:12px">จัดการเวรแพทย์ประจำเดือน</div>
-            <div style="margin-top:10px;font-size:14px" id="homeRoster">กำลังโหลด...</div>
+        <div class="grid-3">
+          <div class="card quick-card" data-jump="roster" style="border-left:3px solid var(--red)">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+              <div>
+                <small style="color:var(--red);font-weight:700;letter-spacing:.04em">01 | DOCTOR SHIFT</small>
+                <strong style="display:block;font-size:16px;margin-top:4px">เวรแพทย์</strong>
+              </div>
+              <span style="font-size:28px;opacity:.4">&#9201;</span>
+            </div>
+            <div style="margin-top:12px;font-size:14px" id="homeRoster">กำลังโหลด...</div>
           </div>
-          <div class="card quick-card" data-jump="supply">
-            <strong>บันทึกเบิกของ</strong>
-            <div style="color:var(--muted);font-size:12px">เบิกวัสดุ / อุปกรณ์ BB</div>
-            <div style="margin-top:10px;font-size:14px" id="homeSupply">กำลังโหลด...</div>
+          <div class="card quick-card" data-jump="outreach" style="border-left:3px solid var(--blue)">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+              <div>
+                <small style="color:var(--blue);font-weight:700;letter-spacing:.04em">02 | MOBILE DISPATCH</small>
+                <strong style="display:block;font-size:16px;margin-top:4px">ลงชื่อออกหน่วย</strong>
+              </div>
+              <span style="font-size:28px;opacity:.4">&#127760;</span>
+            </div>
+            <div style="margin-top:12px;font-size:14px" id="homeOutreach">กำลังโหลด...</div>
           </div>
-          <div class="card quick-card" data-jump="outreach">
-            <strong>ออกหน่วยเคลื่อนที่</strong>
-            <div style="color:var(--muted);font-size:12px">ลงชื่อพยาบาล / รับบริจาค</div>
-            <div style="margin-top:10px;font-size:14px" id="homeOutreach">กำลังโหลด...</div>
-          </div>
-          <div class="card quick-card" data-jump="inventory">
-            <strong>คลังเลือดกลาง</strong>
-            <div style="color:var(--muted);font-size:12px">สต็อกเลือด / ควบคุมอุณหภูมิ</div>
-            <div style="margin-top:10px;font-size:14px;color:var(--green)" id="homeInventory">กำลังโหลด...</div>
+          <div class="card quick-card" data-jump="supply" style="border-left:3px solid var(--amber)">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+              <div>
+                <small style="color:var(--amber);font-weight:700;letter-spacing:.04em">03 | SUPPLY REQUISITION</small>
+                <strong style="display:block;font-size:16px;margin-top:4px">เบิกของ</strong>
+              </div>
+              <span style="font-size:28px;opacity:.4">&#128230;</span>
+            </div>
+            <div style="margin-top:12px;font-size:14px" id="homeSupply">กำลังโหลด...</div>
           </div>
         </div>
 
         <div class="section-title">ศูนย์กลางแอปพลิเคชัน</div>
-        <div class="grid-4">
-          <div class="card quick-card" data-jump="roster">
-            <small style="color:var(--red);font-weight:700">01 | เวรแพทย์</small>
-            <h3 style="margin:4px 0">จัดตารางเวร</h3>
-            <p style="color:var(--muted);font-size:13px">ตารางเวร &middot; แผนรายเดือน &middot; ขอเปลี่ยนเวร</p>
+        <div class="grid-3">
+          <div class="card hub-card quick-card" data-jump="roster">
+            <div class="hub-num">01</div>
+            <div class="hub-icon">&#9201;</div>
+            <div class="hub-sub">DOCTOR SHIFT / ON-CALL SCHEDULER</div>
+            <h3>เวรแพทย์</h3>
+            <p>ตารางเวร &middot; แผนรายเดือน &middot; ขอเปลี่ยนเวร</p>
           </div>
-          <div class="card quick-card" data-jump="supply">
-            <small style="color:var(--red);font-weight:700">02 | เบิกของ BB</small>
-            <h3 style="margin:4px 0">บันทึกเบิก</h3>
-            <p style="color:var(--muted);font-size:13px">เบิกวัสดุ &middot; สต็อก &middot; ประวัติจัดส่ง</p>
+          <div class="card hub-card quick-card" data-jump="outreach">
+            <div class="hub-num">02</div>
+            <div class="hub-icon">&#127760;</div>
+            <div class="hub-sub">MOBILE DISPATCH / OUTREACH</div>
+            <h3>ลงชื่อออกหน่วย</h3>
+            <p>ลงชื่อเจ้าหน้าที่ &middot; GPS &middot; สถิติบริจาค</p>
           </div>
-          <div class="card quick-card" data-jump="outreach">
-            <small style="color:var(--red);font-weight:700">03 | ออกหน่วย</small>
-            <h3 style="margin:4px 0">หน่วยเคลื่อนที่</h3>
-            <p style="color:var(--muted);font-size:13px">ลงชื่อเจ้าหน้าที่ &middot; GPS &middot; สถิติบริจาค</p>
-          </div>
-          <div class="card quick-card" data-jump="inventory">
-            <small style="color:var(--red);font-weight:700">04 | คลังเลือด</small>
-            <h3 style="margin:4px 0">สต็อกเลือดกลาง</h3>
-            <p style="color:var(--muted);font-size:13px">กรุ๊ปเลือด &middot; Cold Chain &middot; ควบคุมวันหมดอายุ</p>
+          <div class="card hub-card quick-card" data-jump="supply">
+            <div class="hub-num">03</div>
+            <div class="hub-icon">&#128230;</div>
+            <div class="hub-sub">SUPPLY REQUISITION</div>
+            <h3>เบิกของ</h3>
+            <p>เบิกวัสดุ &middot; สต็อก &middot; ประวัติจัดส่ง</p>
           </div>
         </div>
 
         <div class="alert-bar" id="homeAlert" style="display:none">
           <span id="homeAlertText"></span>
-          <button class="btn" data-jump="inventory">ดูคลังเลือด</button>
+          <button class="btn">ดูรายละเอียด</button>
         </div>
       </section>
 
-      <!-- ═══ 2. เวรแพทย์ ═══ -->
+      <!-- ═══ 01. เวรแพทย์ ═══ -->
       <section class="page" id="roster">
         <div class="toolbar">
           <input id="rosterFilter" placeholder="ค้นหาชื่อแพทย์ / เจ้าหน้าที่..."/>
@@ -247,7 +267,7 @@
             <option value="ดึก">เวรดึก</option>
           </select>
           <button class="btn" id="rosterRefresh">&#8635; โหลดใหม่</button>
-          <a class="btn" href="roster/" target="_blank">เปิดแอปเต็ม</a>
+          <a class="btn" href="roster/" target="_blank" style="text-decoration:none">เปิดแอปเต็ม</a>
         </div>
         <div class="grid-4" style="margin-bottom:14px" id="rosterStats">
           <div class="card"><small style="color:var(--muted)">แพทย์เข้าเวร</small><div style="font-size:24px;font-weight:700" id="statDoc">-</div></div>
@@ -279,43 +299,7 @@
         </div>
       </section>
 
-      <!-- ═══ 3. เบิกของ BB ═══ -->
-      <section class="page" id="supply">
-        <div class="grid-4" style="margin-bottom:14px">
-          <div class="card"><small style="color:var(--muted)">รายการเบิกทั้งหมด</small><div style="font-size:24px;font-weight:700" id="supplyTotal">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ถุงเลือดคงคลัง</small><div style="font-size:24px;font-weight:700" id="supplyBags">-</div></div>
-          <div class="card"><small style="color:var(--muted)">น้ำยา / ชุดตรวจ</small><div style="font-size:24px;font-weight:700" id="supplyKits">-</div></div>
-          <div class="card" style="display:flex;align-items:center;justify-content:center">
-            <a class="btn btn-primary" href="supply/" target="_blank" style="width:100%;padding:14px;text-align:center;text-decoration:none;display:block">เปิดแอปเบิกของ</a>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="toolbar">
-              <input id="supplySearch" placeholder="ค้นหารายการ / เลขที่เบิก..." style="flex:1"/>
-              <button class="btn" id="supplyRefresh">&#8635; โหลดใหม่</button>
-            </div>
-            <div id="supplyLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเบิกของ...</div></div>
-            <table style="display:none" id="supplyTable">
-              <thead><tr><th>ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>ผู้เบิก</th><th>วันที่</th><th>สถานะ</th></tr></thead>
-              <tbody id="supplyRows"></tbody>
-            </table>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:14px">
-            <div class="card" style="border-color:rgba(217,119,6,.4)">
-              <strong style="color:var(--amber)">แจ้งเตือนของใกล้หมด</strong>
-              <div id="supplyWarnings" style="margin:8px 0 0;font-size:13px;color:var(--muted)">กำลังตรวจสอบ...</div>
-            </div>
-            <div class="card">
-              <strong>สรุปรายเดือน</strong>
-              <div style="font-size:22px;font-weight:700;margin-top:6px" id="supplyMonthly">-</div>
-              <small style="color:var(--muted)" id="supplyBreakdown">กำลังโหลด...</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ═══ 4. ออกหน่วย ═══ -->
+      <!-- ═══ 02. ลงชื่อออกหน่วย ═══ -->
       <section class="page" id="outreach">
         <div class="grid-4" style="margin-bottom:14px">
           <div class="card"><small style="color:var(--muted)">หน่วยออกบริการวันนี้</small><div style="font-size:24px;font-weight:700" id="outUnit">-</div></div>
@@ -352,49 +336,37 @@
         </div>
       </section>
 
-      <!-- ═══ 5. คลังเลือด ═══ -->
-      <section class="page" id="inventory">
-        <div class="alert-bar" style="margin-top:0;margin-bottom:14px" id="invAlert">
-          <span id="invAlertText"><strong>ตรวจสอบ:</strong> กำลังตรวจสอบสต็อกเลือด...</span>
-          <button class="btn" onclick="alert('ส่งแจ้งเตือนขอเลือดเรียบร้อยแล้ว')">ขอเลือดด่วน</button>
-        </div>
+      <!-- ═══ 03. เบิกของ ═══ -->
+      <section class="page" id="supply">
         <div class="grid-4" style="margin-bottom:14px">
-          <div class="card"><small style="color:var(--muted)">สำรองเลือดรวม</small><div style="font-size:24px;font-weight:700" id="invTotal">-</div></div>
-          <div class="card"><small style="color:var(--muted)">รับเข้าวันนี้</small><div style="font-size:24px;font-weight:700" id="invIn">-</div></div>
-          <div class="card"><small style="color:var(--muted)">จ่ายออกวันนี้</small><div style="font-size:24px;font-weight:700" id="invOut">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ใกล้หมดอายุ</small><div style="font-size:24px;font-weight:700;color:var(--red)" id="invExpire">-</div></div>
+          <div class="card"><small style="color:var(--muted)">รายการเบิกทั้งหมด</small><div style="font-size:24px;font-weight:700" id="supplyTotal">-</div></div>
+          <div class="card"><small style="color:var(--muted)">ถุงเลือดคงคลัง</small><div style="font-size:24px;font-weight:700" id="supplyBags">-</div></div>
+          <div class="card"><small style="color:var(--muted)">น้ำยา / ชุดตรวจ</small><div style="font-size:24px;font-weight:700" id="supplyKits">-</div></div>
+          <div class="card" style="display:flex;align-items:center;justify-content:center">
+            <a class="btn btn-primary" href="supply/" target="_blank" style="width:100%;padding:14px;text-align:center;text-decoration:none;display:block">เปิดแอปเบิกของ</a>
+          </div>
         </div>
         <div class="grid-2">
           <div class="card">
-            <strong style="display:block;margin-bottom:12px">ระดับสต็อกเลือดตามกรุ๊ป</strong>
-            <div class="blood-grid" id="bloodGrid">
-              <div class="load-msg" style="grid-column:span 2"><div class="spinner"></div><div>กำลังโหลดข้อมูลสต็อก...</div></div>
+            <div class="toolbar">
+              <input id="supplySearch" placeholder="ค้นหารายการ / เลขที่เบิก..." style="flex:1"/>
+              <button class="btn" id="supplyRefresh">&#8635; โหลดใหม่</button>
             </div>
+            <div id="supplyLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเบิกของ...</div></div>
+            <table style="display:none" id="supplyTable">
+              <thead><tr><th>ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>ผู้เบิก</th><th>วันที่</th><th>สถานะ</th></tr></thead>
+              <tbody id="supplyRows"></tbody>
+            </table>
           </div>
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="card">
-              <strong>สถานะ Cold Chain</strong>
-              <div class="card" style="background:var(--surface-soft);margin-top:10px">
-                <small style="color:var(--muted)">ตู้เย็น #1 (PRBC 2-6&deg;C)</small>
-                <div style="font-size:20px;font-weight:700;color:var(--green)">3.8&deg;C (ปกติ)</div>
-              </div>
-              <div class="card" style="background:var(--surface-soft);margin-top:8px">
-                <small style="color:var(--muted)">ตู้แช่แข็ง #2 (FFP -30&deg;C)</small>
-                <div style="font-size:20px;font-weight:700;color:var(--blue)">-28.5&deg;C (ปกติ)</div>
-              </div>
-            </div>
-            <div class="card" style="background:var(--red-soft);border-color:rgba(239,68,68,.25)">
-              <strong style="color:var(--red)">ควบคุมวันหมดอายุ</strong>
-              <div style="font-size:13px;margin-top:4px" id="expiryInfo">กำลังตรวจสอบ...</div>
-              <button class="btn btn-primary" style="margin-top:8px" onclick="alert('เปิดระบบจัดการวันหมดอายุ')">จัดการ</button>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card" style="border-color:rgba(251,191,36,.3)">
+              <strong style="color:var(--amber)">แจ้งเตือนของใกล้หมด</strong>
+              <div id="supplyWarnings" style="margin:8px 0 0;font-size:13px;color:var(--muted)">กำลังตรวจสอบ...</div>
             </div>
             <div class="card">
-              <strong>ดำเนินการด่วน</strong>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-                <button class="btn">ตรวจนับสต็อก</button>
-                <button class="btn">รับเลือดเข้า</button>
-                <button class="btn">จ่ายเลือดออก</button>
-              </div>
+              <strong>สรุปรายเดือน</strong>
+              <div style="font-size:22px;font-weight:700;margin-top:6px" id="supplyMonthly">-</div>
+              <small style="color:var(--muted)" id="supplyBreakdown">กำลังโหลด...</small>
             </div>
           </div>
         </div>
@@ -487,11 +459,10 @@
 
   /* ─── Navigation ─── */
   var titles = {
-    home: "BBMS — ระบบบริหารคลังเลือด",
-    roster: "จัดการเวรแพทย์",
-    supply: "เบิกของ BB Supply",
-    outreach: "ออกหน่วยเคลื่อนที่",
-    inventory: "คลังเลือดกลาง"
+    home: "BBMS — คลังหลัก",
+    roster: "01 | เวรแพทย์ — Doctor Shift",
+    supply: "03 | เบิกของ — Supply Requisition",
+    outreach: "02 | ลงชื่อออกหน่วย — Mobile Dispatch"
   };
   var navBtns = document.querySelectorAll(".nav-btn[data-page]");
   var pages = document.querySelectorAll(".page");
@@ -507,13 +478,6 @@
       showPage(el.dataset.jump);
     });
   });
-
-  /* ─── Theme ─── */
-  var lightBtn = document.getElementById("lightBtn");
-  var darkBtn = document.getElementById("darkBtn");
-  lightBtn.onclick = function() { document.body.classList.remove("dark"); lightBtn.classList.add("active"); darkBtn.classList.remove("active"); localStorage.setItem("bbms-theme","light"); };
-  darkBtn.onclick = function() { document.body.classList.add("dark"); darkBtn.classList.add("active"); lightBtn.classList.remove("active"); localStorage.setItem("bbms-theme","dark"); };
-  if (localStorage.getItem("bbms-theme") === "dark") darkBtn.onclick();
 
   /* ─── Clock ─── */
   function updateClock() {
@@ -916,47 +880,10 @@
 
   document.getElementById("outreachRefresh").addEventListener("click", loadOutreach);
 
-  /* ════════════════════════════════════════════
-     INVENTORY — คลังเลือด (placeholder + ดึงจากชีต)
-  ════════════════════════════════════════════ */
-  function loadInventory() {
-    var groups = [
-      { name: "กรุ๊ป O", pct: 41, units: 1420, pos: 1380, neg: 40, negStatus: "วิกฤต", color: "var(--green)", negColor: "var(--red)" },
-      { name: "กรุ๊ป A", pct: 24, units: 820, pos: 795, neg: 25, negStatus: "ต่ำ", color: "var(--amber)", negColor: "var(--amber)" },
-      { name: "กรุ๊ป B", pct: 28, units: 980, pos: 950, neg: 30, negStatus: "ปลอดภัย", color: "var(--green)", negColor: "var(--muted)" },
-      { name: "กรุ๊ป AB", pct: 7, units: 230, pos: 222, neg: 8, negStatus: "สำรองต่ำ", color: "var(--red)", negColor: "var(--muted)" }
-    ];
-    var total = groups.reduce(function(s, g) { return s + g.units; }, 0);
-    document.getElementById("invTotal").textContent = total.toLocaleString() + " ยูนิต";
-    document.getElementById("invIn").textContent = "142 ยูนิต";
-    document.getElementById("invOut").textContent = "68 ยูนิต";
-    document.getElementById("invExpire").textContent = "12 ยูนิต";
-    document.getElementById("expiryInfo").textContent = "12 ยูนิตจะหมดอายุภายใน 3 วัน";
-    document.getElementById("invAlertText").innerHTML = '<strong>ด่วน:</strong> กรุ๊ป O Rh- และ A Rh+ สต็อกต่ำกว่า 15%';
-
-    document.getElementById("bloodGrid").innerHTML = groups.map(function(g) {
-      return '<div class="card" style="background:var(--surface-soft)">' +
-        '<strong>' + g.name + '</strong> <small style="color:var(--muted)">(Rh+ / Rh-)</small>' +
-        '<div class="drop-num">' + g.units.toLocaleString() + ' u <small style="font-size:13px;color:var(--muted)">(' + g.pct + '%)</small></div>' +
-        '<small style="color:' + g.negColor + '">Rh+: ' + g.pos.toLocaleString() + ' &middot; Rh-: ' + g.neg + ' (' + g.negStatus + ')</small>' +
-        '<div class="bar"><i style="width:' + Math.round(g.pct * 2.4) + '%;background:' + g.color + '"></i></div></div>';
-    }).join("");
-
-    document.getElementById("homeInventory").innerHTML = "สต็อกรวม: <strong>" + total.toLocaleString() + "</strong> ยูนิต";
-
-    var lowGroups = groups.filter(function(g) { return g.neg < 30; });
-    if (lowGroups.length > 0) {
-      document.getElementById("homeAlert").style.display = "";
-      document.getElementById("homeAlertText").innerHTML = '<strong>ด่วน:</strong> ' + lowGroups.map(function(g) { return g.name + ' Rh- (' + g.neg + ' ยูนิต)'; }).join(" &middot; ") + ' — สต็อกต่ำ';
-    }
-    trackConn(true);
-  }
-
   /* ─── INIT ─── */
   loadRoster();
   loadSupply();
   loadOutreach();
-  loadInventory();
 
   setInterval(function() { loadRoster(); loadSupply(); loadOutreach(); }, 5 * 60 * 1000);
 
