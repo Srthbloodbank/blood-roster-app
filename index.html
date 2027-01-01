@@ -895,7 +895,8 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
  </div>
  <div id="adminBody" style="display:none">
   <div class="adm-tabs" id="admTabs">
-   <button class="adm-tab active" data-at="docs">แพทย์</button>
+   <button class="adm-tab active" data-at="plan">ลงแผน</button>
+   <button class="adm-tab" data-at="docs">แพทย์</button>
    <button class="adm-tab" data-at="places">สถานที่</button>
    <button class="adm-tab" data-at="coords">ผู้ประสานงาน</button>
    <button class="adm-tab" data-at="settings">ตั้งค่า</button>
@@ -2431,6 +2432,7 @@ function renderSnackVerify(){
 
 /* ===== ADMIN: DB OPERATIONS ===== */
 function rosterOp(o){return fetch(ROSTER_POST_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ops:[o]})}).catch(function(){})}
+function rosterPostOps(ops){return fetch(ROSTER_POST_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ops:ops})}).catch(function(){})}
 function rosterCfgSave(msg){
   var docs=liveDocs||SEED_DOCS,places=livePlaces||[],coords=liveCoords||SEED_COORDS;
   if(typeof places==='object'&&!Array.isArray(places)){var a=[];Object.keys(places).forEach(function(k){a.push({n:+k,name:places[k]})});places=a}
@@ -2556,7 +2558,7 @@ function copyLineMonth(){
 }
 
 /* ===== ADMIN: MANAGEMENT UI ===== */
-var admTab='docs',admCF='';
+var admTab='plan',admCF='',admPlanText=null,admPlanMsg='';
 document.getElementById('adminToggle').onclick=function(){
   var b=document.getElementById('adminBody');
   var show=b.style.display==='none';
@@ -2577,11 +2579,64 @@ function getPlacesArr(){
 }
 function renderAdmin(){
   var el=document.getElementById('admContent');
-  if(admTab==='docs')el.innerHTML=renderAdmDocs();
+  if(admTab==='plan')el.innerHTML=renderAdmPlan();
+  else if(admTab==='docs')el.innerHTML=renderAdmDocs();
   else if(admTab==='places')el.innerHTML=renderAdmPlaces();
   else if(admTab==='coords')el.innerHTML=renderAdmCoords();
   else if(admTab==='settings')el.innerHTML=renderAdmSettings();
   bindAdminEvents();
+}
+function admPlanSer(){
+  var evs=liveEvents||SEED_EVENTS,ym=planYM();
+  return evs.filter(function(e){return e.date&&e.date.slice(0,7)===ym}).sort(function(a,b){return a.date<b.date?-1:1}).map(function(e){
+    var d=Number(e.date.slice(8,10)),n=e.n||'-',cs=(e.codes||[]).join(' ');
+    return d+' '+n+(cs?' '+cs:'')+(e.tent?' ?':'');
+  }).join('\n');
+}
+function planYM(){var g=planYear-543;return g+'-'+pad(planMonth+1)}
+function renderAdmPlan(){
+  if(admPlanText===null)admPlanText=admPlanSer();
+  var ym=planYM(),h='';
+  h+='<div class="plan-mbar" style="margin-bottom:12px"><button class="btn sm" id="admPlanPrev">&lt;</button><b id="admPlanMonthLabel">'+M[planMonth]+' '+planYear+'</b><button class="btn sm" id="admPlanNext">&gt;</button></div>';
+  h+='<h4 style="margin:0 0 4px;font-size:15px">1. ลงแผนเดือนนี้ (พิมพ์เร็ว)</h4>';
+  h+='<p style="font-size:12px;color:var(--mute);margin:0 0 10px;line-height:1.5">หนึ่งบรรทัดต่อหนึ่งวัน: <b>วันที่ ลำดับหน่วย รหัสแพทย์</b> เช่น <code style="background:var(--card2);padding:2px 6px;border-radius:4px">6 1 D01</code><br>ถ้ายังไม่กำหนดให้ใส่ <code style="background:var(--card2);padding:2px 6px;border-radius:4px">–</code> เช่น <code style="background:var(--card2);padding:2px 6px;border-radius:4px">5 –</code> · เติม <code style="background:var(--card2);padding:2px 6px;border-radius:4px">?</code> ท้ายบรรทัดถ้าเป็น<b>แผนสำรอง/ยังไม่แน่ใจ</b><br>การบันทึกจะแทนที่แผนทั้งเดือนนี้ และหมอทุกคนจะเห็นทันที</p>';
+  h+='<textarea id="admPlanInput" spellcheck="false" style="width:100%;min-height:200px;font-family:monospace,\'IBM Plex Sans Thai\';font-size:15px;line-height:1.6;border:1px solid var(--line);border-radius:var(--r2);padding:12px;background:var(--card);color:var(--fg);resize:vertical;box-sizing:border-box">'+esc(admPlanText)+'</textarea>';
+  h+='<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">';
+  h+='<button class="btn pri sm" id="admApplyPlan" style="flex:1;min-width:120px;padding:12px;font-size:15px;font-weight:700">บันทึกแผนเดือนนี้</button>';
+  h+='<button class="btn sm" id="admResetPlan" style="padding:12px">คืนค่าเดิม</button>';
+  h+='<button class="btn sm" id="admClearMonth" style="padding:12px;border:1px solid var(--red);color:var(--red);background:transparent">'+(admCF==='cm'?'ยืนยันล้างทั้งเดือน':'ล้างแผนเดือนนี้')+'</button>';
+  h+='</div>';
+  if(admPlanMsg)h+='<div style="margin-top:10px;padding:12px;border-radius:var(--r2);font-size:13px;line-height:1.6;white-space:pre-line;'+(admPlanMsg.charAt(0)==='⚠'?'background:var(--redBg);color:var(--red)':'background:var(--tealBg);color:var(--teal)')+'">'+esc(admPlanMsg)+'</div>';
+  h+='<div style="margin-top:20px;border-top:1px solid var(--line);padding-top:14px">';
+  h+='<h4 style="margin:0 0 8px;font-size:15px">ผลที่ได้ และยืนยันข้อมูลออกหน่วย</h4>';
+  h+='<p style="font-size:12px;color:var(--mute);margin:0 0 10px">กดปุ่มท้ายแถวเพื่อยืนยันการเดินทาง ประเภทหน่วย และจำนวนรถ</p>';
+  var evs=(liveEvents||SEED_EVENTS).filter(function(e){return e.date&&e.date.slice(0,7)===ym}).sort(function(a,b){return a.date<b.date?-1:1});
+  if(evs.length){
+    h+='<div style="overflow-x:auto"><table class="rtbl" style="min-width:auto;width:100%"><thead><tr><th>วัน</th><th>สถานที่</th><th>แพทย์</th><th style="width:60px">ยืนยัน</th></tr></thead><tbody>';
+    evs.forEach(function(e){
+      var dd=Number(e.date.slice(8,10)),dow=new Date(e.date+'T00:00:00').getDay();
+      var docs=liveDocs||SEED_DOCS,dnames=(e.codes||[]).map(function(c){var d=docs.filter(function(x){return x.code===c})[0];return d?d.name:c}).join(', ');
+      var pn=e.place||placeName(e.n)||'หน่วย '+(e.n||'—');
+      var confirmed=e.travel&&e.travel.mode;
+      h+='<tr><td style="text-align:center;font-weight:700">'+W[dow].substring(0,2)+' '+dd+'</td>';
+      h+='<td style="font-weight:600;font-size:13px">'+esc(pn)+'</td>';
+      h+='<td style="font-size:12px">'+esc(dnames||'—')+'</td>';
+      h+='<td style="text-align:center"><button class="btn sm" data-trv="'+e.date+'" style="font-size:11px;padding:4px 8px;'+(confirmed?'background:var(--tealBg);color:var(--teal)':'border:1px solid var(--line);color:var(--mute)')+'">'+(confirmed?'✓':'ยืนยัน')+'</button></td></tr>';
+    });
+    h+='</tbody></table></div>';
+  }else{
+    h+='<div style="text-align:center;padding:16px;color:var(--mute)">ยังไม่มีแผนเดือนนี้</div>';
+  }
+  h+='</div>';
+  h+='<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">';
+  h+='<h4 style="margin:0 0 8px;font-size:15px">📷 ถ่ายรูปแผนเวร → AI ประมวลผล</h4>';
+  h+='<p style="font-size:12px;color:var(--mute);margin:0 0 10px">ถ่ายรูปตารางเวรจากกระดาษหรือหน้าจอ AI จะอ่านข้อมูลแล้วสร้างแผนให้อัตโนมัติ</p>';
+  h+='<div id="admPhotoPreview" style="margin-bottom:10px"></div>';
+  h+='<div style="display:flex;gap:8px">';
+  h+='<label class="btn sm" style="flex:1;border:2px dashed var(--red);color:var(--red);text-align:center;cursor:pointer;padding:14px">📷 ถ่ายรูป<input type="file" accept="image/*" capture="environment" id="admPlanCapture" style="display:none"></label>';
+  h+='<label class="btn sm" style="flex:1;border:2px dashed var(--red);color:var(--red);text-align:center;cursor:pointer;padding:14px">🖼️ เลือกรูป<input type="file" accept="image/*" id="admPlanPick" style="display:none"></label>';
+  h+='</div></div>';
+  return h;
 }
 function renderAdmDocs(){
   var docs=liveDocs||SEED_DOCS,h='';
@@ -2653,6 +2708,71 @@ function renderAdmSettings(){
 }
 function bindAdminEvents(){
   var el=document.getElementById('admContent');
+  var admPlanPrev=document.getElementById('admPlanPrev');
+  if(admPlanPrev)admPlanPrev.onclick=function(){planMonth--;if(planMonth<0){planMonth=11;planYear--}admPlanText=null;admPlanMsg='';renderAdmin()};
+  var admPlanNext=document.getElementById('admPlanNext');
+  if(admPlanNext)admPlanNext.onclick=function(){planMonth++;if(planMonth>11){planMonth=0;planYear++}admPlanText=null;admPlanMsg='';renderAdmin()};
+  var admApply=document.getElementById('admApplyPlan');
+  if(admApply)admApply.onclick=function(){
+    var ta=document.getElementById('admPlanInput');if(ta)admPlanText=ta.value;
+    var ym=planYM(),p=ym.split('-'),dim=new Date(+p[0],+p[1],0).getDate(),out={},w=[],docs=liveDocs||SEED_DOCS;
+    admPlanText.split('\n').forEach(function(line){
+      line=line.trim();if(!line)return;
+      var tent=/[??]\s*$/.test(line);line=line.replace(/[??]\s*$/,'').trim();
+      var t=line.split(/[\s,]+/),day=+t[0];
+      if(!(day>=1&&day<=dim)){w.push('ข้ามบรรทัด "'+line+'" (วันที่ไม่ถูกต้อง)');return}
+      var n=0,st=1;
+      if(/^\d+$/.test(t[1]||'')){n=+t[1];st=2}else if(t[1]==='-'||t[1]==='–')st=2;
+      var cs=[];t.slice(st).forEach(function(c){c=c.toUpperCase().replace(/^D0*/,'D');if(c&&c!=='-'&&cs.indexOf(c)<0)cs.push(c)});
+      if(n&&!placeName(n))w.push('วันที่ '+day+': ไม่พบหน่วยลำดับ '+n);
+      cs.forEach(function(c){if(!docs.some(function(d){return d.code===c}))w.push('วันที่ '+day+': ไม่พบรหัส '+c)});
+      var d=ym+'-'+pad(day);
+      out[d]={date:d,n:n,codes:cs,orig:cs,tent:tent,travel:{mode:'',phone:''},time:'8.30 น.',type:'',vans:''};
+    });
+    var evs=liveEvents||SEED_EVENTS;
+    evs.filter(function(e){return e.date&&e.date.slice(0,7)===ym}).forEach(function(e){
+      if(out[e.date]){out[e.date].travel=e.travel||out[e.date].travel;out[e.date].time=e.time||out[e.date].time;out[e.date].type=e.type||'';out[e.date].vans=e.vans||''}
+    });
+    var ops=[];
+    Object.keys(out).forEach(function(d){ops.push({t:'ev',id:d,d:out[d]})});
+    evs.filter(function(e){return e.date&&e.date.slice(0,7)===ym&&!out[e.date]}).forEach(function(e){ops.push({t:'del',id:e.date})});
+    liveEvents=evs.filter(function(e){return!e.date||e.date.slice(0,7)!==ym}).concat(Object.keys(out).map(function(d){return out[d]}));
+    try{localStorage.setItem('bbHospDash',JSON.stringify({docs:liveDocs,places:livePlaces,events:liveEvents,coords:liveCoords,reserve:liveReserve,note:liveNote}))}catch(e){}
+    rosterPostOps(ops);
+    admPlanMsg=(w.length?'⚠ ':'✓ ')+'บันทึก '+Object.keys(out).length+' วัน'+(w.length?'\n'+w.join('\n'):'');
+    refreshAll();renderAdmin();
+    setTimeout(function(){fetchHospital()},3000);
+  };
+  var admReset=document.getElementById('admResetPlan');
+  if(admReset)admReset.onclick=function(){admPlanText=null;admPlanMsg='';renderAdmin()};
+  var admClear=document.getElementById('admClearMonth');
+  if(admClear)admClear.onclick=function(){
+    if(admCF!=='cm'){admCF='cm';renderAdmin();return}
+    admCF='';
+    var ym=planYM(),evs=liveEvents||SEED_EVENTS;
+    var ops=[];
+    evs.filter(function(e){return e.date&&e.date.slice(0,7)===ym}).forEach(function(e){ops.push({t:'del',id:e.date})});
+    liveEvents=evs.filter(function(e){return!e.date||e.date.slice(0,7)!==ym});
+    try{localStorage.setItem('bbHospDash',JSON.stringify({docs:liveDocs,places:livePlaces,events:liveEvents,coords:liveCoords,reserve:liveReserve,note:liveNote}))}catch(e){}
+    rosterPostOps(ops);
+    admPlanText=null;admPlanMsg='';
+    toast('ล้างแผนเดือน '+M[planMonth]+' '+planYear+' แล้ว');
+    refreshAll();renderAdmin();
+    setTimeout(function(){fetchHospital()},3000);
+  };
+  var admPlanCapture=document.getElementById('admPlanCapture');
+  var admPlanPick=document.getElementById('admPlanPick');
+  function handlePlanImg(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      var prev=document.getElementById('admPhotoPreview');
+      if(prev)prev.innerHTML='<img src="'+ev.target.result+'" style="max-width:100%;border-radius:12px;border:1px solid var(--line);margin-bottom:8px"><div style="font-size:13px;color:var(--teal);font-weight:700">รูปที่ถ่ายไว้ — พิมพ์ข้อมูลจากรูปลงช่องด้านบนแล้วกดบันทึก</div>';
+    };
+    reader.readAsDataURL(f);
+  }
+  if(admPlanCapture)admPlanCapture.onchange=handlePlanImg;
+  if(admPlanPick)admPlanPick.onchange=handlePlanImg;
   el.querySelectorAll('.adm-del').forEach(function(b){
     b.onclick=function(){
       var key=this.getAttribute('data-del');
