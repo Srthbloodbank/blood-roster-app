@@ -10,13 +10,13 @@
 :root{
   --bg:#e0f2f1;--surface:#fff;--text:#1a1a2e;--muted:#64748b;
   --border:#e0e0e0;--header-from:#0d9488;--header-to:#06b6d4;
-  --card:#fff;--card-hover:#f8fffe;--shadow:0 2px 12px rgba(0,0,0,.08);
+  --card:#fff;--shadow:0 2px 12px rgba(0,0,0,.08);
   --radius:16px;--table-header:#0d9488;--table-alt:#f0fdfa;
   --table-weekend:#fef3c7;--highlight:#fbbf24;
 }
 body.dark{
   --bg:#0f172a;--surface:#1e293b;--text:#f1f5f9;--muted:#94a3b8;
-  --border:#334155;--card:#1e293b;--card-hover:#263548;
+  --border:#334155;--card:#1e293b;
   --shadow:0 2px 12px rgba(0,0,0,.3);--table-alt:#1e293b;
   --table-weekend:#292524;--highlight:#f59e0b;
 }
@@ -38,17 +38,11 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .header-actions button{
   background:rgba(255,255,255,.2);border:none;color:#fff;width:36px;height:36px;
   border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;
-  transition:background .2s;
 }
 .header-actions button:hover{background:rgba(255,255,255,.35)}
 
-.mascot{
-  position:absolute;right:16px;bottom:20px;width:80px;height:80px;z-index:1;
-  animation:float 3s ease-in-out infinite;
-}
+.mascot{position:absolute;right:16px;bottom:20px;width:80px;height:80px;z-index:1;animation:float 3s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-
-.mascot-svg{width:80px;height:80px}
 
 .container{max-width:900px;margin:-30px auto 0;padding:0 16px 30px;position:relative;z-index:2}
 
@@ -73,18 +67,14 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
   cursor:pointer;transition:transform .2s;min-height:160px;display:flex;flex-direction:column;justify-content:flex-end;
 }
 .room-card:hover{transform:translateY(-3px)}
-
 .room-card.opd{background:linear-gradient(135deg,#8b5cf6,#a78bfa)}
 .room-card.donor{background:linear-gradient(135deg,#0d9488,#2dd4bf)}
 .room-card.xmatch{background:linear-gradient(135deg,#f43f5e,#fb7185)}
-
 .room-badge{
   position:absolute;top:12px;left:12px;background:rgba(0,0,0,.25);
   padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;
 }
-.room-icon{
-  position:absolute;top:10px;right:10px;width:64px;height:64px;opacity:.6;
-}
+.room-icon{position:absolute;top:10px;right:10px;width:64px;height:64px;opacity:.6}
 .room-card h3{font-size:16px;font-weight:700;margin-bottom:4px}
 .room-card p{font-size:12px;opacity:.8}
 
@@ -92,7 +82,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .schedule-controls button{
   background:var(--card);border:1px solid var(--border);width:36px;height:36px;
   border-radius:50%;cursor:pointer;font-size:18px;color:var(--text);
-  display:flex;align-items:center;justify-content:center;transition:background .2s;
+  display:flex;align-items:center;justify-content:center;
 }
 .schedule-controls button:hover{background:var(--header-from);color:#fff;border-color:var(--header-from)}
 .month-label{font-size:18px;font-weight:700;color:var(--header-from);min-width:160px;text-align:center}
@@ -101,9 +91,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
   display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);
   border-radius:var(--radius);padding:10px 14px;margin-bottom:8px;
 }
-.search-bar input{
-  flex:1;border:none;outline:none;background:transparent;font-size:14px;color:var(--text);
-}
+.search-bar input{flex:1;border:none;outline:none;background:transparent;font-size:14px;color:var(--text)}
 .search-hint{font-size:12px;color:var(--muted);margin-bottom:12px}
 
 .table-wrap{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow);background:var(--card)}
@@ -112,16 +100,12 @@ thead th{
   background:var(--table-header);color:#fff;padding:10px 6px;
   font-size:11px;font-weight:600;position:sticky;top:0;z-index:1;white-space:nowrap;
 }
-tbody td{
-  padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top;
-  font-size:11px;line-height:1.4;
-}
+tbody td{padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top;font-size:11px;line-height:1.4}
 tbody tr:nth-child(even){background:var(--table-alt)}
 tbody tr.weekend{background:var(--table-weekend)}
 tbody tr.today{outline:2px solid var(--highlight);outline-offset:-2px}
 tbody tr.today td:first-child{font-weight:700;color:var(--header-from)}
 td.name-cell{min-width:60px}
-td.name-cell .nick{color:var(--header-from);font-weight:600;font-size:10px}
 td.day-cell{white-space:nowrap;font-weight:600;min-width:50px}
 .search-match{background:#fef08a;border-radius:2px;padding:0 2px}
 body.dark .search-match{background:#854d0e;color:#fef08a}
@@ -135,14 +119,6 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
 
 .page{display:none}
 .page.active{display:block}
-
-.staff-list-section{margin-top:16px}
-.staff-list-section h3{font-size:14px;margin-bottom:8px;color:var(--header-from)}
-.staff-chips{display:flex;flex-wrap:wrap;gap:6px}
-.staff-chip{
-  background:var(--card);border:1px solid var(--border);border-radius:20px;
-  padding:5px 12px;font-size:12px;white-space:nowrap;
-}
 
 @media(max-width:600px){
   .header h1{font-size:16px}
@@ -162,23 +138,19 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
     </div>
     <div class="header-actions">
       <button onclick="toggleTheme()" id="themeBtn" title="เปลี่ยนธีม">&#9728;</button>
-      <button onclick="window.location.reload()" title="โหลดใหม่">&#8635;</button>
+      <button onclick="location.reload()" title="โหลดใหม่">&#8635;</button>
     </div>
   </div>
   <div class="mascot">
-    <svg class="mascot-svg" viewBox="0 0 100 100">
-      <defs>
-        <radialGradient id="bg" cx="50%" cy="40%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="100%" stop-color="#e53e3e"/></radialGradient>
-      </defs>
+    <svg width="80" height="80" viewBox="0 0 100 100">
+      <defs><radialGradient id="bg" cx="50%" cy="40%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="100%" stop-color="#e53e3e"/></radialGradient></defs>
       <ellipse cx="50" cy="55" rx="32" ry="30" fill="url(#bg)"/>
-      <path d="M50 15 C50 15,44 5,38 15 C32 25,42 30,50 40 C58 30,68 25,62 15 C56 5,50 15,50 15Z" fill="#e53e3e"/>
-      <circle cx="40" cy="50" r="4" fill="#fff"/>
-      <circle cx="60" cy="50" r="4" fill="#fff"/>
-      <circle cx="41" cy="49" r="2" fill="#333"/>
-      <circle cx="61" cy="49" r="2" fill="#333"/>
+      <path d="M50 15C50 15,44 5,38 15C32 25,42 30,50 40C58 30,68 25,62 15C56 5,50 15,50 15Z" fill="#e53e3e"/>
+      <circle cx="40" cy="50" r="4" fill="#fff"/><circle cx="60" cy="50" r="4" fill="#fff"/>
+      <circle cx="41" cy="49" r="2" fill="#333"/><circle cx="61" cy="49" r="2" fill="#333"/>
       <ellipse cx="40" cy="58" rx="6" ry="3" fill="#ff9999" opacity=".5"/>
       <ellipse cx="60" cy="58" rx="6" ry="3" fill="#ff9999" opacity=".5"/>
-      <path d="M45 60 Q50 65 55 60" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M45 60Q50 65 55 60" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/>
       <circle cx="72" cy="36" r="9" fill="#fff" stroke="#e53e3e" stroke-width="1.5"/>
       <rect x="69.5" y="30" width="5" height="12" rx="1" fill="#e53e3e"/>
       <rect x="66" y="33.5" width="12" height="5" rx="1" fill="#e53e3e"/>
@@ -187,9 +159,7 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
 </div>
 
 <div class="container">
-  <div class="message-bar" id="messageBar">
-    น้องหยด: กำลังโหลดข้อมูล... &#128591;
-  </div>
+  <div class="message-bar" id="messageBar">น้องหยด: กำลังโหลดข้อมูล... &#128591;</div>
 
   <div class="tabs">
     <button class="tab active" onclick="showPage('signup')" id="tabSignup">&#128203; ลงเวร</button>
@@ -203,30 +173,22 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
         <div class="room-badge" id="opdBadge">กำลังโหลด...</div>
         <svg class="room-icon" viewBox="0 0 64 64"><circle cx="32" cy="28" r="16" fill="rgba(255,255,255,.3)"/><rect x="24" y="44" width="16" height="8" rx="4" fill="rgba(255,255,255,.3)"/><circle cx="32" cy="28" r="8" fill="rgba(255,255,255,.5)"/><rect x="30" y="36" width="4" height="12" rx="2" fill="rgba(255,255,255,.4)"/></svg>
         <h3>เวรเช้าเจาะเลือด OPD</h3>
-        <p>แตะเพื่อดูตาราง &#8250;</p>
+        <p>แตะเพื่อลงเวร &#8250;</p>
       </div>
       <div class="room-card donor" onclick="showPage('schedule')">
         <div class="room-badge" id="donorBadge">กำลังโหลด...</div>
-        <svg class="room-icon" viewBox="0 0 64 64"><path d="M32 10 C32 10,24 0,18 12 C10 28,24 36,32 48 C40 36,54 28,46 12 C40 0,32 10,32 10Z" fill="rgba(255,255,255,.4)"/></svg>
+        <svg class="room-icon" viewBox="0 0 64 64"><path d="M32 10C32 10,24 0,18 12C10 28,24 36,32 48C40 36,54 28,46 12C40 0,32 10,32 10Z" fill="rgba(255,255,255,.4)"/></svg>
         <h3>ห้อง Donor</h3>
-        <p>แตะเพื่อดูตาราง &#8250;</p>
+        <p>แตะเพื่อลงเวร &#8250;</p>
       </div>
       <div class="room-card xmatch" onclick="showPage('schedule')">
         <div class="room-badge" id="xmatchBadge">กำลังโหลด...</div>
-        <svg class="room-icon" viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="24" rx="4" fill="rgba(255,255,255,.3)"/><rect x="22" y="26" width="8" height="3" rx="1" fill="rgba(255,255,255,.5)"/><rect x="22" y="32" width="14" height="3" rx="1" fill="rgba(255,255,255,.5)"/><rect x="22" y="38" width="10" height="3" rx="1" fill="rgba(255,255,255,.5)"/><circle cx="48" cy="22" r="9" fill="rgba(255,255,255,.3)"/><rect x="45.5" y="16" width="5" height="12" rx="1" fill="rgba(255,255,255,.5)"/><rect x="42" y="19.5" width="12" height="5" rx="1" fill="rgba(255,255,255,.5)"/></svg>
+        <svg class="room-icon" viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="24" rx="4" fill="rgba(255,255,255,.3)"/><rect x="22" y="26" width="8" height="3" rx="1" fill="rgba(255,255,255,.5)"/><rect x="22" y="32" width="14" height="3" rx="1" fill="rgba(255,255,255,.5)"/><circle cx="48" cy="22" r="9" fill="rgba(255,255,255,.3)"/><rect x="45.5" y="16" width="5" height="12" rx="1" fill="rgba(255,255,255,.5)"/><rect x="42" y="19.5" width="12" height="5" rx="1" fill="rgba(255,255,255,.5)"/></svg>
         <h3>ห้องจ่ายเลือด / x-match</h3>
-        <p>แตะเพื่อดูตาราง &#8250;</p>
+        <p>แตะเพื่อลงเวร &#8250;</p>
       </div>
     </div>
-
-    <div id="todayDetail">
-      <div class="loading"><div class="spinner"></div><div style="font-size:13px;color:var(--muted)">กำลังโหลดข้อมูลเวรวันนี้...</div></div>
-    </div>
-
-    <div class="staff-list-section" id="staffListSection" style="display:none">
-      <h3>&#128101; รายชื่อเจ้าหน้าที่</h3>
-      <div class="staff-chips" id="staffChips"></div>
-    </div>
+    <div style="text-align:center;font-size:13px;color:var(--header-from);margin-top:4px">แตะส่วนงานที่ต้องการลงเวร</div>
   </div>
 
   <!-- ตารางเวร Page -->
@@ -238,7 +200,7 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
     </div>
     <div class="search-bar">
       <span>&#128269;</span>
-      <input type="text" id="searchInput" placeholder="พิมพ์ชื่อ เพื่อดูเวรของคุณในเดือนนี้" oninput="filterSchedule()"/>
+      <input type="text" id="searchInput" placeholder="พิมพ์ชื่อ เพื่อดูเวรของคุณในเดือนนี้" oninput="renderSchedule()"/>
     </div>
     <div class="search-hint">แตะช่องที่มีชื่อ เพื่อแลกเวรหรือลบรายการ</div>
     <div class="table-wrap">
@@ -255,151 +217,186 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
 </div>
 
 <script>
-var SHEET_ID = '1kdDjVhxe9eheuTTEd87hXEcODFujkIZr0UZPLUHL8J0';
-var STAFF_API = 'https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec';
+var SHEET_ID='1kdDjVhxe9eheuTTEd87hXEcODFujkIZr0UZPLUHL8J0';
+var allEntries=[];
+var nickMap={};
+var currentYear,currentMonth;
 
-var scheduleData = [];
-var staffList = [];
-var currentYear, currentMonth;
-
-var thaiMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
+var thaiMonths=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
   'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-var thaiDays = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
-var thaiDaysShort = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+var thaiDays=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+var thaiDaysShort=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 
-function toBE(y){ return y + 543; }
-
-function $(id){ return document.getElementById(id); }
-function setText(id,v){ var e=$(id); if(e) e.textContent=v; }
-function setHtml(id,v){ var e=$(id); if(e) e.innerHTML=v; }
-
-function initDate(){
-  var now = new Date();
-  currentYear = now.getFullYear();
-  currentMonth = now.getMonth();
-  var dayName = thaiDays[now.getDay()];
-  var d = now.getDate();
-  var m = thaiMonths[now.getMonth()];
-  var y = toBE(now.getFullYear());
-  setText('headerDate', 'วัน'+dayName+'ที่ '+d+' '+m+' '+y);
-  setText('yearFooter', y);
-}
-
-function toggleTheme(){
-  document.body.classList.toggle('dark');
-  var isDark = document.body.classList.contains('dark');
-  $('themeBtn').innerHTML = isDark ? '&#9790;' : '&#9728;';
-  localStorage.setItem('staffDark', isDark ? '1' : '0');
-}
-
-function showPage(page){
-  $('pageSignup').classList.toggle('active', page === 'signup');
-  $('pageSchedule').classList.toggle('active', page === 'schedule');
-  $('tabSignup').classList.toggle('active', page === 'signup');
-  $('tabSchedule').classList.toggle('active', page === 'schedule');
-}
+function toBE(y){return y+543;}
+function $(id){return document.getElementById(id);}
 
 function gvizUrl(tab){
   return 'https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(tab);
 }
 
 function parseCSV(text){
-  var rows = [];
-  var row = [];
-  var field = '';
-  var inQ = false;
+  var rows=[],row=[],field='',inQ=false;
   for(var i=0;i<text.length;i++){
-    var c = text[i];
+    var c=text[i];
     if(inQ){
-      if(c==='"'){
-        if(i+1<text.length && text[i+1]==='"'){ field+='"'; i++; }
-        else inQ=false;
-      } else field+=c;
+      if(c==='"'){if(i+1<text.length&&text[i+1]==='"'){field+='"';i++;}else inQ=false;}
+      else field+=c;
     } else {
-      if(c==='"') inQ=true;
+      if(c==='"')inQ=true;
       else if(c===','){row.push(field);field='';}
       else if(c==='\n'){row.push(field);rows.push(row);row=[];field='';}
-      else if(c!=='\r') field+=c;
+      else if(c!=='\r')field+=c;
     }
   }
-  if(field||row.length) {row.push(field);rows.push(row);}
+  if(field||row.length){row.push(field);rows.push(row);}
   return rows;
 }
 
-function loadStaffList(){
-  fetch(gvizUrl('รายชื่อ'))
+function initDate(){
+  var now=new Date();
+  currentYear=now.getFullYear();
+  currentMonth=now.getMonth();
+  var dn=thaiDays[now.getDay()];
+  $('headerDate').textContent='วัน'+dn+'ที่ '+now.getDate()+' '+thaiMonths[now.getMonth()]+' '+toBE(now.getFullYear());
+  $('yearFooter').textContent=toBE(now.getFullYear());
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  var d=document.body.classList.contains('dark');
+  $('themeBtn').innerHTML=d?'&#9790;':'&#9728;';
+  localStorage.setItem('staffDark',d?'1':'0');
+}
+
+function showPage(p){
+  $('pageSignup').classList.toggle('active',p==='signup');
+  $('pageSchedule').classList.toggle('active',p==='schedule');
+  $('tabSignup').classList.toggle('active',p==='signup');
+  $('tabSchedule').classList.toggle('active',p==='schedule');
+  if(p==='schedule') renderSchedule();
+}
+
+function loadNicknames(){
+  fetch(gvizUrl('ชื่อเล่น'))
     .then(function(r){return r.text();})
     .then(function(csv){
-      var rows = parseCSV(csv);
-      staffList = [];
+      var rows=parseCSV(csv);
       for(var i=1;i<rows.length;i++){
-        if(rows[i][0] && rows[i][0].trim()){
-          staffList.push({name:rows[i][0].trim(), nick:rows[i][1]?rows[i][1].trim():''});
-        }
+        if(rows[i][0]&&rows[i][1]) nickMap[rows[i][0].trim()]=rows[i][1].trim();
       }
-      renderStaffChips();
     })
-    .catch(function(){});
+    .catch(function(){
+      fetch(gvizUrl('รายชื่อ'))
+        .then(function(r){return r.text();})
+        .then(function(csv){
+          var rows=parseCSV(csv);
+          for(var i=1;i<rows.length;i++){
+            if(rows[i][0]&&rows[i][1]) nickMap[rows[i][0].trim()]=rows[i][1].trim();
+          }
+        }).catch(function(){});
+    });
 }
 
-function renderStaffChips(){
-  if(!staffList.length) return;
-  var html='';
-  staffList.forEach(function(s){
-    var label = s.nick ? s.nick : s.name.replace(/^(นาย|นาง|น\.ส\.|นางสาว)/,'').trim().split(' ')[0];
-    html+='<span class="staff-chip">'+label+'</span>';
-  });
-  setHtml('staffChips', html);
-  $('staffListSection').style.display='block';
-}
-
-function loadSchedule(){
-  fetch(gvizUrl('ตารางเวร'))
+function loadSignups(){
+  fetch(gvizUrl('ลงเวร'))
     .then(function(r){return r.text();})
     .then(function(csv){
-      var rows = parseCSV(csv);
-      if(rows.length<2) return;
-      scheduleData = [];
-      for(var i=1;i<rows.length;i++){
-        var r = rows[i];
-        if(!r[1] || !r[1].trim() || isNaN(parseInt(r[1]))) continue;
-        scheduleData.push({
-          dayName: r[0]||'',
-          date: parseInt(r[1]),
-          xmatch: [r[2],r[3],r[4],r[5],r[6]].filter(function(v){return v&&v.trim();}),
-          opdHistory: r[7]?r[7].trim():'',
-          opdBag: r[8]?r[8].trim():'',
-          opdSelect: r[9]?r[9].trim():'',
-          opdSpin: r[10]?r[10].trim():'',
-          opdDraw: r[11]?r[11].trim():'',
-          pmShift: [r[12],r[13]].filter(function(v){return v&&v.trim();}),
-          nightShift: [r[14],r[15]].filter(function(v){return v&&v.trim();}),
-          extra: r[16]?r[16].trim():''
+      var rows=parseCSV(csv);
+      allEntries=[];
+      for(var i=0;i<rows.length;i++){
+        var r=rows[i];
+        if(!r[0]||r[0].indexOf('-')<0) continue;
+        var parts=r[0].split('-');
+        if(parts.length<3) continue;
+        allEntries.push({
+          date:r[0].trim(),
+          year:parseInt(parts[0]),
+          month:parseInt(parts[1])-1,
+          day:parseInt(parts[2]),
+          room:r[1]?r[1].trim():'',
+          shift:r[2]?r[2].trim():'',
+          name:r[3]?r[3].trim():''
         });
       }
-      renderScheduleTable();
       updateTodayCards();
+      renderSchedule();
     })
-    .catch(function(err){
-      setHtml('scheduleTable','<div style="padding:20px;text-align:center;color:var(--muted)">ไม่สามารถโหลดข้อมูลได้ กรุณาลองใหม่</div>');
+    .catch(function(){
+      $('messageBar').innerHTML='น้องหยด: ไม่สามารถโหลดข้อมูลได้ กรุณาลองใหม่ &#128591;';
+      $('scheduleTable').innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">ไม่สามารถโหลดข้อมูลได้</div>';
     });
 }
 
 function getShortName(fullName){
   if(!fullName) return '';
-  var n = fullName.replace(/^(นาย|นาง|น\.ส\.|นางสาว)\s*/,'').trim();
-  var match = staffList.find(function(s){ return fullName.indexOf(s.name)>=0 || s.name.indexOf(fullName)>=0 || (s.nick && fullName.indexOf(s.nick)>=0); });
-  if(match && match.nick) return match.nick;
-  var parts = n.split(' ');
-  return parts[0];
+  if(nickMap[fullName]) return nickMap[fullName];
+  for(var key in nickMap){
+    if(fullName.indexOf(key)>=0||key.indexOf(fullName)>=0) return nickMap[key];
+  }
+  return fullName.replace(/^(นาย|นาง|น\.ส\.|นางสาว)\s*/,'').trim().split(' ')[0];
 }
 
-function renderScheduleTable(){
-  var now = new Date();
-  var today = now.getDate();
-  var isCurrentMonth = (now.getFullYear()===currentYear && now.getMonth()===currentMonth);
+function escH(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
-  setText('monthLabel', thaiMonths[currentMonth]+' '+toBE(currentYear));
+function roomCategory(room){
+  if(room==='ห้องจ่ายเลือด') return 'xmatch';
+  if(room==='Donor') return 'donor';
+  return 'opd';
+}
+
+function updateTodayCards(){
+  var now=new Date();
+  var y=now.getFullYear(), m=now.getMonth(), d=now.getDate();
+  var todayStr=y+'-'+(m<9?'0':'')+(m+1)+'-'+(d<10?'0':'')+d;
+
+  var opd=0,donor=0,xmatch=0;
+  allEntries.forEach(function(e){
+    if(e.date!==todayStr) return;
+    var cat=roomCategory(e.room);
+    if(cat==='opd') opd++;
+    else if(cat==='donor') donor++;
+    else xmatch++;
+  });
+
+  $('opdBadge').textContent=opd?'วันนี้ '+opd+' คน':'วันนี้ยังไม่มีใคร';
+  $('donorBadge').textContent=donor?'วันนี้ '+donor+' คน':'วันนี้ยังไม่มีใคร';
+  $('xmatchBadge').textContent=xmatch?'วันนี้ '+xmatch+' คน':'วันนี้ยังไม่มีใคร';
+
+  var total=opd+donor+xmatch;
+  if(total>0){
+    $('messageBar').innerHTML='น้องหยด: วันนี้มีเจ้าหน้าที่ลงเวร '+total+' คน สู้ๆ นะ &#128170;';
+  } else {
+    $('messageBar').innerHTML='น้องหยด: เจาะเลือดยังไม่มีคนลงนะ ช่วยลงหน่อยน้า &#128591;';
+  }
+}
+
+function renderSchedule(){
+  var search=($('searchInput')?$('searchInput').value:'').trim().toLowerCase();
+  $('monthLabel').textContent=thaiMonths[currentMonth]+' '+toBE(currentYear);
+
+  var daysInMonth=new Date(currentYear,currentMonth+1,0).getDate();
+  var now=new Date();
+  var isCurrentMonth=(now.getFullYear()===currentYear&&now.getMonth()===currentMonth);
+
+  var monthEntries=allEntries.filter(function(e){return e.year===currentYear&&e.month===currentMonth;});
+
+  var byDay={};
+  monthEntries.forEach(function(e){
+    if(!byDay[e.day]) byDay[e.day]={opd:[],donor:[],xmatch_am:[],xmatch_pm:[],xmatch_night:[],spin:[]};
+    var d=byDay[e.day];
+    var cat=roomCategory(e.room);
+    if(cat==='opd'){
+      d.opd.push(e.name);
+    } else if(cat==='donor'){
+      d.donor.push(e.name);
+    } else {
+      if(e.shift==='เช้า') d.xmatch_am.push(e.name);
+      else if(e.shift==='บ่าย') d.xmatch_pm.push(e.name);
+      else if(e.shift==='ดึก') d.xmatch_night.push(e.name);
+      else d.xmatch_am.push(e.name);
+    }
+    if(e.shift.indexOf('ปั่น')>=0) d.spin.push(e.name);
+  });
 
   var html='<table><thead><tr>';
   html+='<th>วัน</th>';
@@ -407,121 +404,55 @@ function renderScheduleTable(){
   html+='<th>X-match<br>เช้า</th>';
   html+='<th>เวรเช้า<br>Donor</th>';
   html+='<th>เวรปั่น</th>';
-  html+='<th>เวรบ่าย</th>';
-  html+='<th>เวรดึก</th>';
+  html+='<th>X-match<br>บ่าย</th>';
+  html+='<th>x-match<br>ดึก</th>';
   html+='</tr></thead><tbody>';
 
-  var searchVal = $('searchInput') ? $('searchInput').value.trim().toLowerCase() : '';
-
-  scheduleData.forEach(function(row){
-    var dayShort = row.dayName.substring(0,2)+'.';
-    var isWeekend = row.dayName==='เสาร์'||row.dayName==='อาทิตย์';
-    var isToday = isCurrentMonth && row.date===today;
-    var cls = '';
+  for(var day=1;day<=daysInMonth;day++){
+    var dt=new Date(currentYear,currentMonth,day);
+    var dow=dt.getDay();
+    var isWeekend=(dow===0||dow===6);
+    var isToday=isCurrentMonth&&day===now.getDate();
+    var cls='';
     if(isToday) cls+=' today';
     if(isWeekend) cls+=' weekend';
 
-    var opdPeople = [row.opdHistory, row.opdBag, row.opdSelect, row.opdDraw].filter(function(v){return v;});
-    var donorPeople = [row.opdHistory].filter(function(v){return v;});
-    var spinPeople = row.opdSpin ? [row.opdSpin] : [];
+    var d=byDay[day]||{opd:[],donor:[],xmatch_am:[],xmatch_pm:[],xmatch_night:[],spin:[]};
 
     html+='<tr class="'+cls+'">';
-    html+='<td class="day-cell">'+row.date+' '+dayShort+'</td>';
-    html+='<td class="name-cell">'+formatNames(opdPeople, searchVal)+'</td>';
-    html+='<td class="name-cell">'+formatNames(row.xmatch, searchVal)+'</td>';
-    html+='<td class="name-cell">'+formatNames(donorPeople, searchVal)+'</td>';
-    html+='<td class="name-cell">'+formatNames(spinPeople, searchVal)+'</td>';
-    html+='<td class="name-cell">'+formatNames(row.pmShift, searchVal)+'</td>';
-    html+='<td class="name-cell">'+formatNames(row.nightShift, searchVal)+'</td>';
+    html+='<td class="day-cell">'+day+' '+thaiDaysShort[dow]+'</td>';
+    html+='<td class="name-cell">'+fmtNames(d.opd,search)+'</td>';
+    html+='<td class="name-cell">'+fmtNames(d.xmatch_am,search)+'</td>';
+    html+='<td class="name-cell">'+fmtNames(d.donor,search)+'</td>';
+    html+='<td class="name-cell">'+fmtNames(d.spin,search)+'</td>';
+    html+='<td class="name-cell">'+fmtNames(d.xmatch_pm,search)+'</td>';
+    html+='<td class="name-cell">'+fmtNames(d.xmatch_night,search)+'</td>';
     html+='</tr>';
-  });
+  }
 
   html+='</tbody></table>';
-  setHtml('scheduleTable', html);
+  $('scheduleTable').innerHTML=html;
 }
 
-function formatNames(arr, search){
+function fmtNames(arr,search){
   if(!arr.length) return '<span style="color:var(--muted)">-</span>';
-  return arr.map(function(name){
-    var short = getShortName(name);
-    var display = short || name;
-    if(search && display.toLowerCase().indexOf(search)>=0){
-      return '<span class="search-match">'+escHtml(display)+'</span>';
+  var unique=[];
+  arr.forEach(function(n){if(unique.indexOf(n)<0)unique.push(n);});
+  return unique.map(function(name){
+    var short=getShortName(name);
+    var display=short||name;
+    if(search&&(display.toLowerCase().indexOf(search)>=0||name.toLowerCase().indexOf(search)>=0)){
+      return '<span class="search-match">'+escH(display)+'</span>';
     }
-    if(search && name.toLowerCase().indexOf(search)>=0){
-      return '<span class="search-match">'+escHtml(display)+'</span>';
-    }
-    return escHtml(display);
+    return escH(display);
   }).join('<br>');
 }
 
-function escHtml(s){
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-function filterSchedule(){
-  renderScheduleTable();
-}
-
-function updateTodayCards(){
-  var now = new Date();
-  var today = now.getDate();
-  var todayRow = scheduleData.find(function(r){return r.date===today;});
-
-  if(!todayRow){
-    setText('opdBadge','วันนี้ยังไม่มีข้อมูล');
-    setText('donorBadge','วันนี้ยังไม่มีข้อมูล');
-    setText('xmatchBadge','วันนี้ยังไม่มีข้อมูล');
-    setHtml('todayDetail','<div style="text-align:center;padding:20px;color:var(--muted)">ไม่พบข้อมูลเวรวันนี้</div>');
-    setHtml('messageBar','น้องหยด: ยังไม่มีข้อมูลเวรวันนี้ &#128591;');
-    return;
-  }
-
-  var opdPeople = [todayRow.opdHistory, todayRow.opdBag, todayRow.opdSelect, todayRow.opdDraw].filter(function(v){return v;});
-  var xmatchPeople = todayRow.xmatch;
-  var donorPeople = [todayRow.opdHistory].filter(function(v){return v;});
-
-  setText('opdBadge', opdPeople.length ? 'วันนี้ '+opdPeople.length+' คน' : 'วันนี้ยังไม่มีใคร');
-  setText('donorBadge', donorPeople.length ? 'วันนี้ '+donorPeople.length+' คน' : 'วันนี้ยังไม่มีใคร');
-  setText('xmatchBadge', xmatchPeople.length ? 'วันนี้ '+xmatchPeople.length+' คน' : 'วันนี้ยังไม่มีใคร');
-
-  var allToday = [];
-  if(opdPeople.length) allToday.push({section:'เจาะเลือด OPD', people:opdPeople});
-  if(xmatchPeople.length) allToday.push({section:'X-match / จ่ายเลือด', people:xmatchPeople});
-  if(todayRow.pmShift.length) allToday.push({section:'เวรบ่าย', people:todayRow.pmShift});
-  if(todayRow.nightShift.length) allToday.push({section:'เวรดึก', people:todayRow.nightShift});
-
-  if(!allToday.length){
-    setHtml('messageBar','น้องหยด: วันนี้ยังไม่มีคนลงเวรเลย ช่วยลงหน่อยนะ &#128591;');
-    setHtml('todayDetail','<div style="text-align:center;padding:20px;color:var(--muted)">วันนี้ยังไม่มีคนลงเวร</div>');
-    return;
-  }
-
-  var totalPeople = 0;
-  allToday.forEach(function(s){totalPeople+=s.people.length;});
-  setHtml('messageBar','น้องหยด: วันนี้มีเจ้าหน้าที่ลงเวร '+totalPeople+' คน สู้ๆ นะ &#128170;');
-
-  var detail = '<div style="display:grid;gap:8px">';
-  allToday.forEach(function(section){
-    detail+='<div style="background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)">';
-    detail+='<div style="font-size:12px;font-weight:700;color:var(--header-from);margin-bottom:6px">'+escHtml(section.section)+'</div>';
-    detail+='<div style="display:flex;flex-wrap:wrap;gap:6px">';
-    section.people.forEach(function(p){
-      var short = getShortName(p);
-      detail+='<span class="staff-chip" title="'+escHtml(p)+'">'+(short||escHtml(p))+'</span>';
-    });
-    detail+='</div></div>';
-  });
-  detail+='</div>';
-  setHtml('todayDetail', detail);
-}
-
 function changeMonth(delta){
-  currentMonth += delta;
-  if(currentMonth > 11){ currentMonth=0; currentYear++; }
-  if(currentMonth < 0){ currentMonth=11; currentYear--; }
-  setText('monthLabel', thaiMonths[currentMonth]+' '+toBE(currentYear));
-  renderScheduleTable();
+  currentMonth+=delta;
+  if(currentMonth>11){currentMonth=0;currentYear++;}
+  if(currentMonth<0){currentMonth=11;currentYear--;}
+  renderSchedule();
 }
 
 function init(){
@@ -530,11 +461,10 @@ function init(){
     $('themeBtn').innerHTML='&#9790;';
   }
   initDate();
-  loadStaffList();
-  loadSchedule();
-  setInterval(function(){ loadSchedule(); }, 300000);
+  loadNicknames();
+  loadSignups();
+  setInterval(loadSignups,300000);
 }
-
 init();
 </script>
 </body>
