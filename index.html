@@ -200,27 +200,54 @@
           </div>
         </div>
 
+        <div class="section-title">ตารางเวรแพทย์วันนี้ (สำหรับแอดมิน)</div>
+        <div class="grid-2">
+          <div class="card" id="homeCalCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <strong id="homeCalTitle">กำลังโหลด...</strong>
+              <button class="btn" onclick="showPage('roster')">ดูเพิ่มเติม &raquo;</button>
+            </div>
+            <div class="cal-grid" id="homeCalGrid"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <strong>เจ้าหน้าที่เข้าเวรวันนี้</strong>
+              <div id="homeDutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:250px;overflow-y:auto">
+                <div class="load-msg"><div class="spinner"></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <strong>ออกหน่วยวันนี้</strong>
+              <div id="homeOutreachSummary" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
+            </div>
+          </div>
+        </div>
+
         <div class="section-title">ศูนย์กลางแอปพลิเคชัน</div>
         <div class="grid-4">
           <div class="card quick-card" data-jump="roster">
             <small style="color:var(--red);font-weight:700">01 | เวรแพทย์</small>
             <h3 style="margin:4px 0">จัดตารางเวร</h3>
             <p style="color:var(--muted);font-size:13px">ตารางเวร &middot; แผนรายเดือน &middot; ขอเปลี่ยนเวร</p>
+            <a class="btn" href="roster/" target="_blank" style="margin-top:8px;display:inline-block;text-decoration:none;font-size:12px">เปิดแอปเต็ม</a>
           </div>
           <div class="card quick-card" data-jump="supply">
             <small style="color:var(--red);font-weight:700">02 | เบิกของ BB</small>
-            <h3 style="margin:4px 0">บันทึกเบิก</h3>
-            <p style="color:var(--muted);font-size:13px">เบิกวัสดุ &middot; สต็อก &middot; ประวัติจัดส่ง</p>
+            <h3 style="margin:4px 0">บันทึกออกหน่วย</h3>
+            <p style="color:var(--muted);font-size:13px">สถานที่ &middot; ผู้บริจาค &middot; เสบียง</p>
+            <a class="btn" href="supply/" target="_blank" style="margin-top:8px;display:inline-block;text-decoration:none;font-size:12px">เปิดแอปเต็ม</a>
           </div>
           <div class="card quick-card" data-jump="outreach">
             <small style="color:var(--red);font-weight:700">03 | ออกหน่วย</small>
             <h3 style="margin:4px 0">หน่วยเคลื่อนที่</h3>
             <p style="color:var(--muted);font-size:13px">ลงชื่อเจ้าหน้าที่ &middot; GPS &middot; สถิติบริจาค</p>
+            <a class="btn" href="outreach/" target="_blank" style="margin-top:8px;display:inline-block;text-decoration:none;font-size:12px">เปิดแอปเต็ม</a>
           </div>
           <div class="card quick-card" data-jump="staffroster">
             <small style="color:var(--red);font-weight:700">04 | เวรเจ้าหน้าที่</small>
             <h3 style="margin:4px 0">ตารางเวร จนท.</h3>
             <p style="color:var(--muted);font-size:13px">เวรเช้า &middot; บ่าย &middot; ดึก &middot; แลกเวร</p>
+            <a class="btn" href="https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec" target="_blank" style="margin-top:8px;display:inline-block;text-decoration:none;font-size:12px">เปิดแอปเต็ม</a>
           </div>
         </div>
 
@@ -272,9 +299,9 @@
       <!-- ═══ 3. เบิกของ BB ═══ -->
       <section class="page" id="supply">
         <div class="grid-4" style="margin-bottom:14px">
-          <div class="card"><small style="color:var(--muted)">รายการเบิกทั้งหมด</small><div style="font-size:24px;font-weight:700" id="supplyTotal">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ถุงเลือดคงคลัง</small><div style="font-size:24px;font-weight:700" id="supplyBags">-</div></div>
-          <div class="card"><small style="color:var(--muted)">น้ำยา / ชุดตรวจ</small><div style="font-size:24px;font-weight:700" id="supplyKits">-</div></div>
+          <div class="card"><small style="color:var(--muted)">จำนวนครั้งออกหน่วย</small><div style="font-size:24px;font-weight:700" id="supplyTotal">-</div></div>
+          <div class="card"><small style="color:var(--muted)">ผู้บริจาครวม</small><div style="font-size:24px;font-weight:700" id="supplyDonors">-</div></div>
+          <div class="card"><small style="color:var(--muted)">น้ำดื่ม / ขนม / ข้าว</small><div style="font-size:14px;font-weight:700" id="supplyItems">-</div></div>
           <div class="card" style="display:flex;align-items:center;justify-content:center">
             <a class="btn btn-primary" href="supply/" target="_blank" style="width:100%;padding:14px;text-align:center;text-decoration:none;display:block">เปิดแอปเบิกของ</a>
           </div>
@@ -282,24 +309,24 @@
         <div class="grid-2">
           <div class="card">
             <div class="toolbar">
-              <input id="supplySearch" placeholder="ค้นหารายการ / เลขที่เบิก..." style="flex:1"/>
+              <input id="supplySearch" placeholder="ค้นหาสถานที่ / วันที่..." style="flex:1"/>
               <button class="btn" id="supplyRefresh">&#8635; โหลดใหม่</button>
             </div>
             <div id="supplyLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเบิกของ...</div></div>
             <table style="display:none" id="supplyTable">
-              <thead><tr><th>ลำดับ</th><th>รายการ</th><th>จำนวน</th><th>ผู้เบิก</th><th>วันที่</th><th>สถานะ</th></tr></thead>
+              <thead><tr><th>ลำดับ</th><th>วันที่</th><th>สถานที่</th><th>ผู้บริจาค</th><th>น้ำ</th><th>ขนม</th><th>ข้าว</th><th>หมายเหตุ</th></tr></thead>
               <tbody id="supplyRows"></tbody>
             </table>
           </div>
           <div style="display:flex;flex-direction:column;gap:14px">
-            <div class="card" style="border-color:rgba(217,119,6,.4)">
-              <strong style="color:var(--amber)">แจ้งเตือนของใกล้หมด</strong>
-              <div id="supplyWarnings" style="margin:8px 0 0;font-size:13px;color:var(--muted)">กำลังตรวจสอบ...</div>
-            </div>
             <div class="card">
               <strong>สรุปรายเดือน</strong>
               <div style="font-size:22px;font-weight:700;margin-top:6px" id="supplyMonthly">-</div>
               <small style="color:var(--muted)" id="supplyBreakdown">กำลังโหลด...</small>
+            </div>
+            <div class="card">
+              <strong>สถิติเสบียง</strong>
+              <div id="supplyStats" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
             </div>
           </div>
         </div>
@@ -492,6 +519,7 @@
     pages.forEach(function(p) { p.classList.toggle("active", p.id === id); });
     document.getElementById("pageTitle").textContent = titles[id] || "BBMS";
   }
+  window.showPage = showPage;
   navBtns.forEach(function(b) { b.addEventListener("click", function() { showPage(b.dataset.page); }); });
   document.querySelectorAll("[data-jump]").forEach(function(el) {
     el.addEventListener("click", function(e) {
@@ -706,6 +734,91 @@
       }
     }
     document.getElementById("homeRoster").innerHTML = "เจ้าหน้าที่เข้าเวร: <strong>" + count + "</strong> คน";
+    renderHomeCalendar();
+    renderHomeDutyList();
+  }
+
+  function renderHomeCalendar() {
+    var now = new Date();
+    var thaiYear = now.getFullYear() + 543;
+    var monthTH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+    document.getElementById("homeCalTitle").textContent = "ตารางเวร " + monthTH[now.getMonth()] + " " + thaiYear;
+
+    var year = now.getFullYear(), month = now.getMonth();
+    var firstDay = new Date(year, month, 1).getDay();
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var today = now.getDate();
+    var daysTH = ["อา","จ","อ","พ","พฤ","ศ","ส"];
+
+    var html = daysTH.map(function(d) { return '<div class="cal-head">' + d + '</div>'; }).join("");
+    for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell"></div>';
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var cls = d === today ? "cal-cell today" : "cal-cell";
+      var chips = "";
+      if (rosterData && rosterData.length > 0) {
+        if (Array.isArray(rosterData[0])) {
+          for (var r = 0; r < rosterData.length; r++) {
+            var row = rosterData[r];
+            if (row && row[d]) {
+              var val = String(row[d]).trim();
+              if (val) {
+                var cc = val.indexOf("ดึก") >= 0 || val.indexOf("N") >= 0 ? "chip-n" : (val.indexOf("บ่าย") >= 0 ? "chip-c" : "chip-d");
+                chips += '<div><span class="chip ' + cc + '">' + val.substring(0, 4) + '</span></div>';
+              }
+            }
+          }
+        } else {
+          var keys = Object.keys(rosterData[0]);
+          rosterData.forEach(function(row) {
+            var dayKey = keys.find(function(k) { return k === String(d) || k === "วันที่ " + d; });
+            var val = dayKey ? (row[dayKey] || "").trim() : "";
+            if (val) {
+              var cc = val.indexOf("ดึก") >= 0 || val.indexOf("N") >= 0 ? "chip-n" : (val.indexOf("บ่าย") >= 0 ? "chip-c" : "chip-d");
+              chips += '<div><span class="chip ' + cc + '">' + val.substring(0, 4) + '</span></div>';
+            }
+          });
+        }
+      }
+      html += '<div class="' + cls + '"><strong>' + d + '</strong>' + chips + '</div>';
+    }
+    document.getElementById("homeCalGrid").innerHTML = html;
+  }
+
+  function renderHomeDutyList() {
+    var now = new Date();
+    var today = now.getDate();
+    var duties = [];
+    if (rosterData && rosterData.length > 0) {
+      if (Array.isArray(rosterData[0])) {
+        for (var r = 0; r < rosterData.length; r++) {
+          var row = rosterData[r];
+          if (row && row[today]) {
+            var val = String(row[today]).trim();
+            if (val) duties.push({ name: rosterNicks[r] || rosterRoles[r] || ("เจ้าหน้าที่ " + (r+1)), shift: val });
+          }
+        }
+      } else {
+        var keys = Object.keys(rosterData[0]);
+        rosterData.forEach(function(row) {
+          var dayKey = keys.find(function(k) { return k === String(today) || k === "วันที่ " + today; });
+          var val = dayKey ? (row[dayKey] || "").trim() : "";
+          if (val) duties.push({ name: row[keys[0]] || "?", shift: val });
+        });
+      }
+    }
+    var el = document.getElementById("homeDutyList");
+    if (duties.length === 0) {
+      el.innerHTML = '<div style="color:var(--muted)">ไม่มีข้อมูลเวรวันนี้</div>';
+      return;
+    }
+    el.innerHTML = duties.map(function(d) {
+      var badge = "b-ok";
+      if (d.shift.indexOf("บ่าย") >= 0) badge = "b-wait";
+      else if (d.shift.indexOf("ดึก") >= 0) badge = "b-done";
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid var(--border);border-radius:8px">' +
+        '<span>' + d.name + '</span><span class="badge ' + badge + '">' + d.shift + '</span></div>';
+    }).join("");
   }
 
   document.getElementById("rosterFilter").addEventListener("input", function() {
@@ -731,7 +844,7 @@
     document.getElementById("supplyLoading").style.display = "";
     document.getElementById("supplyTable").style.display = "none";
 
-    fetchCSV(SUPPLY_SHEET, "บันทึก")
+    fetchCSV(SUPPLY_SHEET, "records_app")
       .then(function(rows) {
         supplyData = rows;
         renderSupply();
@@ -754,44 +867,49 @@
   function renderSupply() {
     document.getElementById("supplyLoading").style.display = "none";
     document.getElementById("supplyTable").style.display = "";
-    document.getElementById("supplyTotal").textContent = supplyData.length + " รายการ";
+    document.getElementById("supplyTotal").textContent = supplyData.length + " ครั้ง";
     document.getElementById("supplyCount").textContent = supplyData.length;
-    document.getElementById("homeSupply").innerHTML = "รายการเบิก: <strong>" + supplyData.length + "</strong> รายการ";
-    document.getElementById("supplyMonthly").textContent = supplyData.length + " รายการ";
-    document.getElementById("supplyBreakdown").textContent = "ข้อมูลจาก Google Sheets (อัตโนมัติ)";
+    document.getElementById("homeSupply").innerHTML = "บันทึกออกหน่วย: <strong>" + supplyData.length + "</strong> ครั้ง";
+
+    var totalDonors = 0, totalWater = 0, totalSnack = 0, totalRice = 0;
+    supplyData.forEach(function(row) {
+      totalDonors += parseInt(row.donors || row["donors"] || 0) || 0;
+      totalWater += parseInt(row.water || row["water"] || 0) || 0;
+      totalSnack += parseInt(row.snack || row["snack"] || 0) || 0;
+      totalRice += parseInt(row.rice || row["rice"] || 0) || 0;
+    });
+
+    document.getElementById("supplyDonors").textContent = totalDonors + " คน";
+    document.getElementById("supplyItems").textContent = totalWater + " / " + totalSnack + " / " + totalRice;
+    document.getElementById("supplyMonthly").textContent = supplyData.length + " ครั้ง";
+    document.getElementById("supplyBreakdown").textContent = "ผู้บริจาครวม " + totalDonors + " คน";
+
+    document.getElementById("supplyStats").innerHTML =
+      '<div style="display:flex;flex-direction:column;gap:6px">' +
+      '<div style="display:flex;justify-content:space-between"><span>น้ำดื่ม</span><strong>' + totalWater + ' ขวด</strong></div>' +
+      '<div style="display:flex;justify-content:space-between"><span>ขนม</span><strong>' + totalSnack + ' ชิ้น</strong></div>' +
+      '<div style="display:flex;justify-content:space-between"><span>ข้าวกล่อง</span><strong>' + totalRice + ' กล่อง</strong></div>' +
+      '</div>';
 
     var q = (document.getElementById("supplySearch").value || "").trim().toLowerCase();
-    var keys = supplyData.length > 0 ? Object.keys(supplyData[0]) : [];
     var filtered = supplyData.filter(function(row) {
       if (!q) return true;
-      return keys.some(function(k) { return String(row[k]).toLowerCase().indexOf(q) >= 0; });
+      return (row.date || "").toLowerCase().indexOf(q) >= 0 ||
+             (row.place || "").toLowerCase().indexOf(q) >= 0 ||
+             (row.note || "").toLowerCase().indexOf(q) >= 0;
     });
 
     var tbody = document.getElementById("supplyRows");
     tbody.innerHTML = filtered.slice(0, 50).map(function(row, i) {
-      var vals = keys.map(function(k) { return row[k] || ""; });
-      return '<tr><td>' + (i + 1) + '</td>' + vals.slice(0, 5).map(function(v) {
-        var badge = "";
-        var vl = v.toLowerCase();
-        if (vl.indexOf("รอ") >= 0 || vl === "pending") badge = ' b-wait';
-        else if (vl.indexOf("อนุมัติ") >= 0 || vl === "approved") badge = ' b-ok';
-        else if (vl.indexOf("เสร็จ") >= 0 || vl === "delivered" || vl === "done") badge = ' b-done';
-        return '<td>' + (badge ? '<span class="badge' + badge + '">' + v + '</span>' : v) + '</td>';
-      }).join("") + '</tr>';
+      return '<tr><td>' + (i + 1) + '</td>' +
+        '<td>' + (row.date || "-") + '</td>' +
+        '<td>' + (row.place || "-") + '</td>' +
+        '<td><strong>' + (row.donors || "-") + '</strong></td>' +
+        '<td>' + (row.water || "-") + '</td>' +
+        '<td>' + (row.snack || "-") + '</td>' +
+        '<td>' + (row.rice || "-") + '</td>' +
+        '<td>' + (row.note || "-") + '</td></tr>';
     }).join("");
-
-    var warnings = [];
-    supplyData.forEach(function(row) {
-      keys.forEach(function(k) {
-        var v = String(row[k]).toLowerCase();
-        if (v.indexOf("ใกล้หมด") >= 0 || v.indexOf("เหลือน้อย") >= 0 || v.indexOf("low") >= 0) {
-          warnings.push(row[keys[0]] || row[keys[1]] || "รายการไม่ระบุ");
-        }
-      });
-    });
-    document.getElementById("supplyWarnings").innerHTML = warnings.length > 0
-      ? '<ul style="padding-left:18px;margin:0">' + warnings.slice(0, 5).map(function(w) { return '<li>' + w + '</li>'; }).join("") + '</ul>'
-      : '<div style="color:var(--green)">ไม่มีรายการใกล้หมด</div>';
   }
 
   document.getElementById("supplySearch").addEventListener("input", function() { if (supplyData.length) renderSupply(); });
@@ -884,6 +1002,11 @@
         '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">' +
           roles.map(function(r) { return '<span class="badge b-done">' + r + '</span>'; }).join("") +
         '</div></div>';
+      document.getElementById("homeOutreachSummary").innerHTML =
+        '<div style="color:var(--green);font-weight:600">' + today + '</div>' +
+        '<div>เจ้าหน้าที่ ' + staffRows.length + ' คน</div>';
+    } else {
+      document.getElementById("homeOutreachSummary").textContent = "ไม่มีออกหน่วยวันนี้";
     }
 
     var tbody = document.getElementById("outreachRows");
