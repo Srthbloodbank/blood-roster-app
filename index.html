@@ -319,35 +319,56 @@
 
       <!-- ═══ 3. เบิกของ BB ═══ -->
       <section class="page" id="supply">
+        <div class="toolbar">
+          <button class="btn" id="supplyRefresh" onclick="loadSupply(); var sf=document.getElementById('supplyFrame'); if(sf&&supplyViewApp) sf.src=sf.src">&#8635; โหลดใหม่</button>
+          <button class="btn" onclick="toggleSupplyView()">สลับมุมมอง</button>
+          <a class="btn" href="supply/" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
+        </div>
         <div class="grid-4" style="margin-bottom:14px">
           <div class="card"><small style="color:var(--muted)">จำนวนครั้งออกหน่วย</small><div style="font-size:24px;font-weight:700" id="supplyTotal">-</div></div>
           <div class="card"><small style="color:var(--muted)">ผู้บริจาครวม</small><div style="font-size:24px;font-weight:700" id="supplyDonors">-</div></div>
           <div class="card"><small style="color:var(--muted)">น้ำดื่ม / ขนม / ข้าว</small><div style="font-size:14px;font-weight:700" id="supplyItems">-</div></div>
-          <div class="card" style="display:flex;align-items:center;justify-content:center">
-            <a class="btn btn-primary" href="supply/" target="_blank" style="width:100%;padding:14px;text-align:center;text-decoration:none;display:block">เปิดแอปเบิกของ</a>
-          </div>
+          <div class="card"><small style="color:var(--muted)">ข้อมูลอัปเดต</small><div style="font-size:14px;font-weight:600;color:var(--green)" id="supplyStatus">-</div></div>
         </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="toolbar">
-              <input id="supplySearch" placeholder="ค้นหาสถานที่ / วันที่..." style="flex:1"/>
-              <button class="btn" id="supplyRefresh">&#8635; โหลดใหม่</button>
-            </div>
-            <div id="supplyLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเบิกของ...</div></div>
-            <table style="display:none" id="supplyTable">
-              <thead><tr><th>ลำดับ</th><th>วันที่</th><th>สถานที่</th><th>ผู้บริจาค</th><th>น้ำ</th><th>ขนม</th><th>ข้าว</th><th>หมายเหตุ</th></tr></thead>
-              <tbody id="supplyRows"></tbody>
-            </table>
+
+        <!-- มุมมองแอปเต็ม (iframe) -->
+        <div id="supplyAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
+          <div id="supplyFrameLoading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;background:var(--card)">
+            <div class="spinner"></div>
+            <div style="font-size:14px;color:var(--muted)">กำลังโหลดแอปเบิกของ...</div>
+            <a class="btn btn-primary" href="supply/" target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">
+              เปิดแอปเบิกของ &#8599;
+            </a>
           </div>
-          <div style="display:flex;flex-direction:column;gap:14px">
+          <iframe id="supplyFrame" src="supply/"
+            style="width:100%;height:85vh;min-height:750px;border:none;border-radius:14px"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+            allow="clipboard-write" onload="document.getElementById('supplyFrameLoading').style.display='none'"></iframe>
+        </div>
+
+        <!-- มุมมองสรุป (ซ่อนเริ่มต้น) -->
+        <div id="supplySummaryView" style="display:none">
+          <div class="grid-2">
             <div class="card">
-              <strong>สรุปรายเดือน</strong>
-              <div style="font-size:22px;font-weight:700;margin-top:6px" id="supplyMonthly">-</div>
-              <small style="color:var(--muted)" id="supplyBreakdown">กำลังโหลด...</small>
+              <div class="toolbar">
+                <input id="supplySearch" placeholder="ค้นหาสถานที่ / วันที่..." style="flex:1"/>
+              </div>
+              <div id="supplyLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเบิกของ...</div></div>
+              <table style="display:none" id="supplyTable">
+                <thead><tr><th>ลำดับ</th><th>วันที่</th><th>สถานที่</th><th>ผู้บริจาค</th><th>น้ำ</th><th>ขนม</th><th>ข้าว</th><th>หมายเหตุ</th></tr></thead>
+                <tbody id="supplyRows"></tbody>
+              </table>
             </div>
-            <div class="card">
-              <strong>สถิติเสบียง</strong>
-              <div id="supplyStats" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="card">
+                <strong>สรุปรายเดือน</strong>
+                <div style="font-size:22px;font-weight:700;margin-top:6px" id="supplyMonthly">-</div>
+                <small style="color:var(--muted)" id="supplyBreakdown">กำลังโหลด...</small>
+              </div>
+              <div class="card">
+                <strong>สถิติเสบียง</strong>
+                <div id="supplyStats" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
+              </div>
             </div>
           </div>
         </div>
@@ -415,15 +436,9 @@
       <!-- ═══ 5. เวรเจ้าหน้าที่ ═══ -->
       <section class="page" id="staffroster">
         <div class="toolbar">
-          <input id="staffFilter" placeholder="ค้นหาชื่อเจ้าหน้าที่..."/>
-          <select id="staffShiftFilter">
-            <option value="">ทุกเวร</option>
-            <option value="เช้า">เวรเช้า</option>
-            <option value="บ่าย">เวรบ่าย</option>
-            <option value="ดึก">เวรดึก</option>
-          </select>
-          <button class="btn" id="staffRefresh">&#8635; โหลดใหม่</button>
-          <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec" target="_blank" style="text-decoration:none">เปิดแอปเต็ม</a>
+          <button class="btn" id="staffRefresh" onclick="loadStaffRoster(); var stf=document.getElementById('staffFrame'); if(stf&&staffViewApp) stf.src=stf.src">&#8635; โหลดใหม่</button>
+          <button class="btn" onclick="toggleStaffView()">สลับมุมมอง</button>
+          <a class="btn" href="https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
         </div>
         <div class="grid-4" style="margin-bottom:14px">
           <div class="card"><small style="color:var(--muted)">เจ้าหน้าที่ทั้งหมด</small><div style="font-size:24px;font-weight:700" id="staffTotal">-</div></div>
@@ -432,40 +447,68 @@
           <div class="card"><small style="color:var(--muted)">ข้อมูลอัปเดต</small><div style="font-size:14px;font-weight:600;color:var(--green)" id="staffUpdated">-</div></div>
         </div>
 
-        <div class="card" style="margin-bottom:14px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-            <div>
-              <strong id="staffCalTitle" style="font-size:18px">กำลังโหลด...</strong>
-              <span class="badge b-done" style="margin-left:8px">รายเดือน</span>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center">
-              <span style="font-size:11px;color:var(--muted)">
-                <span class="chip chip-d" style="font-size:10px">&#9632;</span> เช้า x-match
-                <span class="chip chip-c" style="font-size:10px;margin-left:4px">&#9632;</span> ห้องเจาะ
-                <span class="badge b-wait" style="font-size:10px;margin-left:4px">&#9632;</span> บ่าย
-                <span class="badge b-done" style="font-size:10px;margin-left:4px">&#9632;</span> ดึก
-              </span>
-            </div>
+        <!-- มุมมองแอปเต็ม (iframe) -->
+        <div id="staffAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
+          <div id="staffFrameLoading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;background:var(--card)">
+            <div class="spinner"></div>
+            <div style="font-size:14px;color:var(--muted)">กำลังโหลดแอปเวรเจ้าหน้าที่...</div>
+            <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec"
+              target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">
+              เปิดแอปเวรเจ้าหน้าที่ &#8599;
+            </a>
           </div>
-          <div id="staffLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเวรเจ้าหน้าที่...</div></div>
-          <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-            <table style="display:none;min-width:900px" id="staffTable">
-              <thead id="staffHead"></thead>
-              <tbody id="staffRows"></tbody>
-            </table>
-          </div>
+          <iframe id="staffFrame" src="https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec"
+            style="width:100%;height:85vh;min-height:750px;border:none;border-radius:14px"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+            allow="clipboard-write" onload="document.getElementById('staffFrameLoading').style.display='none'"></iframe>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-          <div class="card">
-            <strong style="font-size:16px">เจ้าหน้าที่เข้าเวรวันนี้</strong>
-            <div id="staffDutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:14px">
-              <div class="load-msg"><div class="spinner"></div></div>
+        <!-- มุมมองสรุป (ซ่อนเริ่มต้น) -->
+        <div id="staffSummaryView" style="display:none">
+          <div class="card" style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+              <div>
+                <strong id="staffCalTitle" style="font-size:18px">กำลังโหลด...</strong>
+                <span class="badge b-done" style="margin-left:8px">รายเดือน</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="staffFilter" placeholder="ค้นหาชื่อเจ้าหน้าที่..." style="padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px"/>
+                <select id="staffShiftFilter" style="padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px">
+                  <option value="">ทุกเวร</option>
+                  <option value="เช้า">เวรเช้า</option>
+                  <option value="บ่าย">เวรบ่าย</option>
+                  <option value="ดึก">เวรดึก</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="font-size:11px;color:var(--muted)">
+                  <span class="chip chip-d" style="font-size:10px">&#9632;</span> เช้า x-match
+                  <span class="chip chip-c" style="font-size:10px;margin-left:4px">&#9632;</span> ห้องเจาะ
+                  <span class="badge b-wait" style="font-size:10px;margin-left:4px">&#9632;</span> บ่าย
+                  <span class="badge b-done" style="font-size:10px;margin-left:4px">&#9632;</span> ดึก
+                </span>
+              </div>
+            </div>
+            <div id="staffLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเวรเจ้าหน้าที่...</div></div>
+            <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+              <table style="display:none;min-width:900px" id="staffTable">
+                <thead id="staffHead"></thead>
+                <tbody id="staffRows"></tbody>
+              </table>
             </div>
           </div>
-          <div class="card">
-            <strong style="font-size:16px">รายชื่อเจ้าหน้าที่ทั้งหมด</strong>
-            <div id="staffNameList" style="margin-top:8px;font-size:14px;color:var(--muted)">กำลังโหลด...</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="card">
+              <strong style="font-size:16px">เจ้าหน้าที่เข้าเวรวันนี้</strong>
+              <div id="staffDutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+                <div class="load-msg"><div class="spinner"></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <strong style="font-size:16px">รายชื่อเจ้าหน้าที่ทั้งหมด</strong>
+              <div id="staffNameList" style="margin-top:8px;font-size:14px;color:var(--muted)">กำลังโหลด...</div>
+            </div>
           </div>
         </div>
       </section>
@@ -592,6 +635,22 @@
     document.getElementById("outreachSummaryView").style.display = outreachViewApp ? "none" : "";
   }
   window.toggleOutreachView = toggleOutreachView;
+
+  var supplyViewApp = true;
+  function toggleSupplyView() {
+    supplyViewApp = !supplyViewApp;
+    document.getElementById("supplyAppView").style.display = supplyViewApp ? "" : "none";
+    document.getElementById("supplySummaryView").style.display = supplyViewApp ? "none" : "";
+  }
+  window.toggleSupplyView = toggleSupplyView;
+
+  var staffViewApp = true;
+  function toggleStaffView() {
+    staffViewApp = !staffViewApp;
+    document.getElementById("staffAppView").style.display = staffViewApp ? "" : "none";
+    document.getElementById("staffSummaryView").style.display = staffViewApp ? "none" : "";
+  }
+  window.toggleStaffView = toggleStaffView;
   navBtns.forEach(function(b) { b.addEventListener("click", function() { showPage(b.dataset.page); }); });
   document.querySelectorAll("[data-jump]").forEach(function(el) {
     el.addEventListener("click", function(e) {
@@ -923,7 +982,8 @@
       '<div style="display:flex;justify-content:space-between"><span>ข้าวกล่อง</span><strong>' + totalRice + ' กล่อง</strong></div>' +
       '</div>';
 
-    var q = (document.getElementById("supplySearch").value || "").trim().toLowerCase();
+    var ssEl = document.getElementById("supplySearch");
+    var q = ssEl ? ssEl.value.trim().toLowerCase() : "";
     var filtered = supplyData.filter(function(row) {
       if (!q) return true;
       return (row.date || "").toLowerCase().indexOf(q) >= 0 ||
@@ -944,8 +1004,8 @@
     }).join("");
   }
 
-  document.getElementById("supplySearch").addEventListener("input", function() { if (supplyData.length) renderSupply(); });
-  document.getElementById("supplyRefresh").addEventListener("click", loadSupply);
+  var supplySearchEl = document.getElementById("supplySearch");
+  if (supplySearchEl) supplySearchEl.addEventListener("input", function() { if (supplyData.length) renderSupply(); });
 
   /* ════════════════════════════════════════════
      OUTREACH — ดึงข้อมูลออกหน่วย
@@ -1152,8 +1212,10 @@
 
     if (staffData.length === 0) return;
 
-    var filterText = (document.getElementById("staffFilter").value || "").trim().toLowerCase();
-    var shiftFilter = document.getElementById("staffShiftFilter").value;
+    var sfEl = document.getElementById("staffFilter");
+    var filterText = sfEl ? sfEl.value.trim().toLowerCase() : "";
+    var ssfEl = document.getElementById("staffShiftFilter");
+    var shiftFilter = ssfEl ? ssfEl.value : "";
     var now = new Date();
     var today = now.getDate();
 
@@ -1231,9 +1293,10 @@
     }
   }
 
-  document.getElementById("staffFilter").addEventListener("input", function() { if (staffData.length) renderStaffRoster(); });
-  document.getElementById("staffShiftFilter").addEventListener("change", function() { if (staffData.length) renderStaffRoster(); });
-  document.getElementById("staffRefresh").addEventListener("click", loadStaffRoster);
+  var staffFilterEl = document.getElementById("staffFilter");
+  if (staffFilterEl) staffFilterEl.addEventListener("input", function() { if (staffData.length) renderStaffRoster(); });
+  var staffShiftFilterEl = document.getElementById("staffShiftFilter");
+  if (staffShiftFilterEl) staffShiftFilterEl.addEventListener("change", function() { if (staffData.length) renderStaffRoster(); });
 
   /* ─── INIT ─── */
   loadRoster();
