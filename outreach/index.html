@@ -3,11 +3,11 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ลงชื่อออกหน่วย</title>
-<link rel="manifest" href="truck.json">
-<link rel="icon" type="image/png" href="truck-48.png">
+<link rel="manifest" href="compass.json">
+<link rel="icon" type="image/png" href="compass-48.png">
 <meta name="apple-mobile-web-app-title" content="ออกหน่วย">
-<link rel="apple-touch-icon" sizes="180x180" href="truck-180.png">
-<meta name="theme-color" content="#E11D48">
+<link rel="apple-touch-icon" sizes="180x180" href="compass-180.png">
+<meta name="theme-color" content="#EAEDF2">
 
 <base target="_top">
 <meta charset="utf-8">
@@ -604,6 +604,45 @@ body.solo{padding-bottom:24px;padding-top:0}
   .card,.row{box-shadow:none;border:1px solid #ccc}
   .stat,.bar i,.av{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+/* ===== ธีมเข็มทิศ: ขาว เงิน แดงแก้ว ===== */
+:root{
+  --bg:#EEF1F5;--card:#FFFFFF;--ink:#2C323B;--muted:#5C6572;--line:#D8DEE6;
+  --red:#B4383F;--red-dk:#8C262D;--red-soft:#F9E4E4;
+  --sun:#C9D1DB;--sun-soft:#E9EDF2;--sun-dk:#434C59;
+  --mint:#2C8570;--mint-soft:#DDF1EB;--mint-dk:#1A5A4B;
+  --sky-soft:#E3EAF3;--sky-dk:#37557E;
+  --shadow:0 10px 28px rgba(60,72,90,.13),inset 0 1px 0 rgba(255,255,255,.9);--edge:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171B21;--card:#222831;--ink:#EEF1F5;--muted:#AEB7C3;--line:#394250;
+  --red:#C24A51;--red-dk:#F2A9AC;--red-soft:#472227;--sun:#8D98A7;--sun-soft:#303845;--sun-dk:#D3DAE3;
+  --mint-soft:#16392F;--mint-dk:#8ADCC5;--sky-soft:#24303F;--sky-dk:#A9C3E6;--shadow:0 10px 28px rgba(0,0,0,.35);--edge:#323A46}}
+:root[data-theme="dark"]{
+  --bg:#171B21;--card:#222831;--ink:#EEF1F5;--muted:#AEB7C3;--line:#394250;
+  --red:#C24A51;--red-dk:#F2A9AC;--red-soft:#472227;--sun:#8D98A7;--sun-soft:#303845;--sun-dk:#D3DAE3;
+  --mint-soft:#16392F;--mint-dk:#8ADCC5;--sky-soft:#24303F;--sky-dk:#A9C3E6;--shadow:0 10px 28px rgba(0,0,0,.35);--edge:#323A46}
+@media screen{
+.hero{background:#EAEDF2;color:#2C323B;border-bottom:1px solid #fff;box-shadow:0 10px 30px rgba(60,72,90,.14)}
+.hero::before{background:none;border:2px solid rgba(180,56,63,.16);box-shadow:0 0 0 26px rgba(180,56,63,.05),0 0 0 54px rgba(180,56,63,.035)}
+.hero::after{background:rgba(255,255,255,.75)}
+.hero h1{color:#8C262D}
+.hero .wrap>.floaty:nth-of-type(-n+2){display:none}
+.hero .org{color:#4B5461;opacity:1}
+.hero .today,.sync{background:#fff;color:#434C59;box-shadow:0 2px 8px rgba(60,72,90,.12)}
+.mascot{width:118px;height:112px}
+.mascot img{display:block;width:118px;height:112px;border-radius:26px}
+.road::after{background:repeating-linear-gradient(90deg,rgba(140,38,45,.42) 0 18px,transparent 18px 34px)}
+.truck svg{filter:drop-shadow(0 3px 4px rgba(60,72,90,.28))}
+.card,.monthbar{border:1px solid var(--edge)}
+.btn{background:linear-gradient(180deg,#C4484F,#A52F36);box-shadow:0 10px 22px rgba(140,38,45,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.sun{background:linear-gradient(180deg,#F4F6F9,#C9D1DB);color:#2C323B;box-shadow:0 8px 18px rgba(60,72,90,.2),inset 0 1px 0 #fff}
+.btn.ghost{background:transparent;box-shadow:none}
+.dpill[aria-pressed="true"]{box-shadow:0 8px 18px rgba(140,38,45,.3)}
+.st1{background:linear-gradient(160deg,#C4484F,#97292F)}
+.st2{background:linear-gradient(160deg,#F2F4F7,#C3CCD7);color:#2C323B}
+.fneed button,.fneed span{border-color:var(--red);background:var(--red-soft);color:var(--red-dk)}
+.fneed .on{background:var(--red);color:#fff}
+@media (max-width:360px){.mascot,.mascot img{width:92px;height:87px}}
+}
 </style>
 <!-- จบไฟล์ Style -->
 
@@ -618,22 +657,12 @@ body.solo{padding-bottom:24px;padding-top:0}
 
 <header class="hero">
   <div class="wrap">
-    <svg class="floaty" style="left:58%;top:14px;width:22px;animation-delay:-1s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#FFB020"/></svg>
-    <svg class="floaty" style="right:16%;top:62px;width:16px;animation-delay:-3s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" fill="#FFFFFF"/></svg>
-    <svg class="floaty" style="right:6%;top:24px;width:26px;animation-delay:-2s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#FFC2D0"/></svg>
+    <svg class="floaty" style="left:58%;top:14px;width:22px;animation-delay:-1s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#C9686D"/></svg>
+    <svg class="floaty" style="right:16%;top:62px;width:16px;animation-delay:-3s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#A9B3C0"/></svg>
+    <svg class="floaty" style="right:6%;top:24px;width:26px;animation-delay:-2s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#C9686D"/></svg>
     <div class="mbox">
-    <button class="mascot" id="mascot" aria-label="น้องหยดเลือด แตะเพื่อทักทาย">
-    <svg viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
-      <path class="m-arm" d="M60 46c6-2 9-8 9-13" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <circle class="m-arm" cx="69" cy="31" r="4.5" fill="#FFFFFF" style="animation-delay:0s"/>
-      <path d="M20 50c-6 1-9 5-9 9" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path d="M40 6C40 6 18 31 18 47a22 22 0 0 0 44 0C62 31 40 6 40 6z" fill="#FFFFFF"/>
-      <path d="M40 12C40 12 23 33 23 47a17 17 0 0 0 34 0C57 33 40 12 40 12z" fill="#FF8FA7"/>
-      <ellipse cx="33" cy="33" rx="3" ry="6" fill="#FFFFFF" opacity=".55" transform="rotate(25 33 33)"/>
-      <g class="m-eyes"><circle cx="33" cy="45" r="3" fill="#2A1A1F"/><circle cx="47" cy="45" r="3" fill="#2A1A1F"/><circle cx="34" cy="44" r="1" fill="#fff"/><circle cx="48" cy="44" r="1" fill="#fff"/></g>
-      <circle cx="28" cy="51" r="3" fill="#FFB020" opacity=".75"/><circle cx="52" cy="51" r="3" fill="#FFB020" opacity=".75"/>
-      <path d="M35 52c2.5 3.2 7.5 3.2 10 0" stroke="#2A1A1F" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    </svg>
+    <button class="mascot" id="mascot" aria-label="เข็มทิศและรถออกหน่วย แตะเพื่อทักทาย">
+    <img src="compass.jpg" width="118" height="112" alt="">
     </button>
     </div>
     <div>
@@ -649,16 +678,16 @@ body.solo{padding-bottom:24px;padding-top:0}
       <circle class="puff" cx="6" cy="48" r="4" fill="#FFFFFF" opacity=".7"/>
       <circle class="puff" cx="4" cy="44" r="3" fill="#FFFFFF" opacity=".6" style="animation-delay:.5s"/>
       <rect x="10" y="8" width="74" height="40" rx="8" fill="#FFFFFF"/>
-      <rect x="10" y="34" width="74" height="6" fill="#FFB020"/>
+      <rect x="10" y="34" width="74" height="6" fill="#B4383F"/>
       <path d="M84 20h16c5 0 8 3 10 8l4 9v9a2 2 0 0 1-2 2H84z" fill="#FFFFFF"/>
-      <path d="M88 24h11c3 0 5 2 6 5l2 5H88z" fill="#BDE3FF"/>
+      <path d="M88 24h11c3 0 5 2 6 5l2 5H88z" fill="#CDD8E4"/>
       <circle cx="95" cy="30" r="1.8" fill="#2A1A1F"/><circle cx="101" cy="30" r="1.8" fill="#2A1A1F"/>
       <path d="M96 33c1.2 1 3 1 4.2 0" stroke="#2A1A1F" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-      <circle cx="113" cy="40" r="2.2" fill="#FFB020"/>
-      <path d="M30 14c0 0-7 8-7 12.5a7 7 0 0 0 14 0C37 22 30 14 30 14z" fill="#E11D48"/>
+      <circle cx="113" cy="40" r="2.2" fill="#B4383F"/>
+      <path d="M30 14c0 0-7 8-7 12.5a7 7 0 0 0 14 0C37 22 30 14 30 14z" fill="#B4383F"/>
       <path d="M28 25.5h4M30 23.5v4" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
-      <text x="42" y="25" font-family="Mitr,sans-serif" font-size="8.5" fill="#E11D48">ธนาคาร</text>
-      <text x="42" y="32" font-family="Mitr,sans-serif" font-size="8.5" fill="#E11D48">เลือด</text>
+      <text x="42" y="25" font-family="Mitr,sans-serif" font-size="8.5" fill="#B4383F">ธนาคาร</text>
+      <text x="42" y="32" font-family="Mitr,sans-serif" font-size="8.5" fill="#B4383F">เลือด</text>
       <g class="wheel"><circle cx="28" cy="50" r="8" fill="#2A1A1F"/><circle cx="28" cy="50" r="3.5" fill="#D9D9D9"/><path d="M28 43.5v3M28 53.5v3" stroke="#D9D9D9" stroke-width="1.6"/></g>
       <g class="wheel"><circle cx="96" cy="50" r="8" fill="#2A1A1F"/><circle cx="96" cy="50" r="3.5" fill="#D9D9D9"/><path d="M96 43.5v3M96 53.5v3" stroke="#D9D9D9" stroke-width="1.6"/></g>
     </svg>
@@ -670,7 +699,7 @@ body.solo{padding-bottom:24px;padding-top:0}
 
 <!-- หน้าแรก -->
 <section id="pg-home">
-  <div id="home-loading" class="card loading"><svg class="loaddrop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" fill="#E11D48"/><circle cx="10" cy="14" r="1.2" fill="#fff"/><circle cx="14" cy="14" r="1.2" fill="#fff"/></svg>กำลังโหลดแผนออกหน่วย<span class="dots"></span></div>
+  <div id="home-loading" class="card loading"><svg class="loaddrop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" fill="#B4383F"/><circle cx="10" cy="14" r="1.2" fill="#fff"/><circle cx="14" cy="14" r="1.2" fill="#fff"/></svg>กำลังโหลดแผนออกหน่วย<span class="dots"></span></div>
   <div id="home" class="card stack hidden">
     <div>
       <span class="lbl">เลือกวันออกหน่วย <span class="muted" style="font-family:Anuphan">· ปัดซ้ายเพื่อลงย้อนหลัง</span></span>
@@ -826,7 +855,7 @@ body.solo{padding-bottom:24px;padding-top:0}
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20270101-1';
+const BUILD = '20270101-2';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -1085,9 +1114,9 @@ const av = n => `<span class="av">${esc(firstName(n).charAt(0))}</span>`;
 const tag = n => `<span class="tag ${colorOf(n)}">${av(n)}${esc(firstName(n))}</span>`;
 const run = (fn, ...args) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...args));
 
-const LOADING = '<div class="card loading"><svg class="loaddrop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" fill="#E11D48"/><circle cx="10" cy="14" r="1.2" fill="#fff"/><circle cx="14" cy="14" r="1.2" fill="#fff"/></svg>กำลังโหลด<span class="dots"></span></div>';
+const LOADING = '<div class="card loading"><svg class="loaddrop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" fill="#B4383F"/><circle cx="10" cy="14" r="1.2" fill="#fff"/><circle cx="14" cy="14" r="1.2" fill="#fff"/></svg>กำลังโหลด<span class="dots"></span></div>';
 const SLEEPY = t => `<span class="sleepy"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 6S8 21 8 31a14 14 0 0 0 28 0C36 21 22 6 22 6z" fill="#FFC2D0"/><path d="M15 31c1.5 1.2 3.5 1.2 5 0M24 31c1.5 1.2 3.5 1.2 5 0" stroke="#2A1A1F" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="22" cy="37" r="1.6" fill="#2A1A1F"/><text class="zz" x="34" y="14" font-size="10" fill="#6B5B61" font-family="Mitr">z</text><text class="zz" x="39" y="8" font-size="8" fill="#6B5B61" font-family="Mitr" style="animation-delay:.8s">z</text></svg>${t}</span>`;
-const BUDDY = '<svg class="buddy" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 52S8 39 8 23a11 11 0 0 1 22-5 11 11 0 0 1 22 5c0 16-22 29-22 29z" fill="#E11D48"/><circle cx="23" cy="27" r="2.6" fill="#fff"/><circle cx="37" cy="27" r="2.6" fill="#fff"/><circle cx="23.5" cy="27.5" r="1.4" fill="#2A1A1F"/><circle cx="37.5" cy="27.5" r="1.4" fill="#2A1A1F"/><path d="M26 34c2 2 6 2 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="18" cy="32" r="2.4" fill="#FFB020" opacity=".8"/><circle cx="42" cy="32" r="2.4" fill="#FFB020" opacity=".8"/></svg>';
+const BUDDY = '<svg class="buddy" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 52S8 39 8 23a11 11 0 0 1 22-5 11 11 0 0 1 22 5c0 16-22 29-22 29z" fill="#B4383F"/><circle cx="23" cy="27" r="2.6" fill="#fff"/><circle cx="37" cy="27" r="2.6" fill="#fff"/><circle cx="23.5" cy="27.5" r="1.4" fill="#2A1A1F"/><circle cx="37.5" cy="27.5" r="1.4" fill="#2A1A1F"/><path d="M26 34c2 2 6 2 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="18" cy="32" r="2.4" fill="#FFB020" opacity=".8"/><circle cx="42" cy="32" r="2.4" fill="#FFB020" opacity=".8"/></svg>';
 const CHEERS = ['สู้ๆ นะทุกคน!','เลือด 1 ถุง ช่วยได้หลายชีวิต','วันนี้ไปหน่วยไหนเอ่ย?','อย่าลืมดื่มน้ำเยอะๆ นะ','ลงชื่อด้วยน้า~','เก่งมากเลย!','ขอบคุณที่มาช่วยกันนะ'];
 function say(msg, ms) {
   const b = $('#bubble'); b.textContent = msg; b.classList.add('show');
@@ -1096,7 +1125,7 @@ function say(msg, ms) {
 function hop() { const m = $('#mascot'); m.classList.remove('jump'); void m.offsetWidth; m.classList.add('jump'); }
 function burst(x, y) {
   const box = document.createElement('div'); box.className = 'confetti';
-  const cols = ['#E11D48', '#FFB020', '#0FA37F', '#3B7BEA', '#FF8FA7'];
+  const cols = ['#B4383F', '#C9D1DB', '#2C8570', '#8C262D', '#E3A3A6'];
   for (let i = 0; i < 22; i++) {
     const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 110;
     const el = document.createElement('i');
