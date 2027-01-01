@@ -200,26 +200,32 @@
           </div>
         </div>
 
-        <div class="section-title">ตารางเวรแพทย์วันนี้ (สำหรับแอดมิน)</div>
-        <div class="grid-2">
-          <div class="card" id="homeCalCard">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <strong id="homeCalTitle">กำลังโหลด...</strong>
-              <button class="btn" onclick="showPage('roster')">ดูเพิ่มเติม &raquo;</button>
+        <div class="section-title">สรุปข้อมูลวันนี้ (สำหรับแอดมิน)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong>เวรแพทย์วันนี้</strong>
+              <button class="btn" onclick="showPage('roster')" style="font-size:11px;padding:4px 10px">ดูตาราง &raquo;</button>
             </div>
-            <div class="cal-grid" id="homeCalGrid"></div>
+            <div id="homeDutyList" style="display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:280px;overflow-y:auto">
+              <div class="load-msg"><div class="spinner"></div></div>
+            </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:14px">
-            <div class="card">
-              <strong>เจ้าหน้าที่เข้าเวรวันนี้</strong>
-              <div id="homeDutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:250px;overflow-y:auto">
-                <div class="load-msg"><div class="spinner"></div></div>
-              </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong>เวรเจ้าหน้าที่วันนี้</strong>
+              <button class="btn" onclick="showPage('staffroster')" style="font-size:11px;padding:4px 10px">ดูตาราง &raquo;</button>
             </div>
-            <div class="card">
+            <div id="homeStaffDutyList" style="display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:280px;overflow-y:auto">
+              <div class="load-msg"><div class="spinner"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
               <strong>ออกหน่วยวันนี้</strong>
-              <div id="homeOutreachSummary" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
+              <button class="btn" onclick="showPage('outreach')" style="font-size:11px;padding:4px 10px">ดูตาราง &raquo;</button>
             </div>
+            <div id="homeOutreachSummary" style="margin-top:4px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
           </div>
         </div>
 
@@ -385,32 +391,44 @@
         <div class="grid-4" style="margin-bottom:14px">
           <div class="card"><small style="color:var(--muted)">เจ้าหน้าที่ทั้งหมด</small><div style="font-size:24px;font-weight:700" id="staffTotal">-</div></div>
           <div class="card"><small style="color:var(--muted)">เข้าเวรวันนี้</small><div style="font-size:24px;font-weight:700" id="staffToday">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ลงเวรล่าสุด</small><div style="font-size:24px;font-weight:700" id="staffRecent">-</div></div>
+          <div class="card"><small style="color:var(--muted)">ข้อมูลทั้งหมด</small><div style="font-size:24px;font-weight:700" id="staffRecent">-</div></div>
           <div class="card"><small style="color:var(--muted)">ข้อมูลอัปเดต</small><div style="font-size:14px;font-weight:600;color:var(--green)" id="staffUpdated">-</div></div>
         </div>
-        <div class="grid-2">
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <strong id="staffCalTitle">กำลังโหลด...</strong>
-              <span class="badge b-done">รายเดือน</span>
+
+        <div class="card" style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <div>
+              <strong id="staffCalTitle" style="font-size:18px">กำลังโหลด...</strong>
+              <span class="badge b-done" style="margin-left:8px">รายเดือน</span>
             </div>
-            <div id="staffLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเวรเจ้าหน้าที่...</div></div>
-            <table style="display:none" id="staffTable">
+            <div style="display:flex;gap:8px;align-items:center">
+              <span style="font-size:11px;color:var(--muted)">
+                <span class="chip chip-d" style="font-size:10px">&#9632;</span> เช้า x-match
+                <span class="chip chip-c" style="font-size:10px;margin-left:4px">&#9632;</span> ห้องเจาะ
+                <span class="badge b-wait" style="font-size:10px;margin-left:4px">&#9632;</span> บ่าย
+                <span class="badge b-done" style="font-size:10px;margin-left:4px">&#9632;</span> ดึก
+              </span>
+            </div>
+          </div>
+          <div id="staffLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเวรเจ้าหน้าที่...</div></div>
+          <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+            <table style="display:none;min-width:900px" id="staffTable">
               <thead id="staffHead"></thead>
               <tbody id="staffRows"></tbody>
             </table>
           </div>
-          <div style="display:flex;flex-direction:column;gap:14px">
-            <div class="card">
-              <strong>เจ้าหน้าที่เข้าเวรวันนี้</strong>
-              <div id="staffDutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:13px">
-                <div class="load-msg"><div class="spinner"></div></div>
-              </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="card">
+            <strong style="font-size:16px">เจ้าหน้าที่เข้าเวรวันนี้</strong>
+            <div id="staffDutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+              <div class="load-msg"><div class="spinner"></div></div>
             </div>
-            <div class="card">
-              <strong>รายชื่อเจ้าหน้าที่</strong>
-              <div id="staffNameList" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
-            </div>
+          </div>
+          <div class="card">
+            <strong style="font-size:16px">รายชื่อเจ้าหน้าที่ทั้งหมด</strong>
+            <div id="staffNameList" style="margin-top:8px;font-size:14px;color:var(--muted)">กำลังโหลด...</div>
           </div>
         </div>
       </section>
@@ -734,55 +752,7 @@
       }
     }
     document.getElementById("homeRoster").innerHTML = "เจ้าหน้าที่เข้าเวร: <strong>" + count + "</strong> คน";
-    renderHomeCalendar();
     renderHomeDutyList();
-  }
-
-  function renderHomeCalendar() {
-    var now = new Date();
-    var thaiYear = now.getFullYear() + 543;
-    var monthTH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
-    document.getElementById("homeCalTitle").textContent = "ตารางเวร " + monthTH[now.getMonth()] + " " + thaiYear;
-
-    var year = now.getFullYear(), month = now.getMonth();
-    var firstDay = new Date(year, month, 1).getDay();
-    var daysInMonth = new Date(year, month + 1, 0).getDate();
-    var today = now.getDate();
-    var daysTH = ["อา","จ","อ","พ","พฤ","ศ","ส"];
-
-    var html = daysTH.map(function(d) { return '<div class="cal-head">' + d + '</div>'; }).join("");
-    for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell"></div>';
-
-    for (var d = 1; d <= daysInMonth; d++) {
-      var cls = d === today ? "cal-cell today" : "cal-cell";
-      var chips = "";
-      if (rosterData && rosterData.length > 0) {
-        if (Array.isArray(rosterData[0])) {
-          for (var r = 0; r < rosterData.length; r++) {
-            var row = rosterData[r];
-            if (row && row[d]) {
-              var val = String(row[d]).trim();
-              if (val) {
-                var cc = val.indexOf("ดึก") >= 0 || val.indexOf("N") >= 0 ? "chip-n" : (val.indexOf("บ่าย") >= 0 ? "chip-c" : "chip-d");
-                chips += '<div><span class="chip ' + cc + '">' + val.substring(0, 4) + '</span></div>';
-              }
-            }
-          }
-        } else {
-          var keys = Object.keys(rosterData[0]);
-          rosterData.forEach(function(row) {
-            var dayKey = keys.find(function(k) { return k === String(d) || k === "วันที่ " + d; });
-            var val = dayKey ? (row[dayKey] || "").trim() : "";
-            if (val) {
-              var cc = val.indexOf("ดึก") >= 0 || val.indexOf("N") >= 0 ? "chip-n" : (val.indexOf("บ่าย") >= 0 ? "chip-c" : "chip-d");
-              chips += '<div><span class="chip ' + cc + '">' + val.substring(0, 4) + '</span></div>';
-            }
-          });
-        }
-      }
-      html += '<div class="' + cls + '"><strong>' + d + '</strong>' + chips + '</div>';
-    }
-    document.getElementById("homeCalGrid").innerHTML = html;
   }
 
   function renderHomeDutyList() {
@@ -1174,8 +1144,7 @@
     document.getElementById("staffToday").textContent = todayDuties.length + " คน";
     document.getElementById("staffRecent").textContent = staffData.length + " วัน";
 
-    var dutyEl = document.getElementById("staffDutyList");
-    dutyEl.innerHTML = todayDuties.length === 0
+    var dutyHtml = todayDuties.length === 0
       ? '<div style="color:var(--muted)">ไม่มีข้อมูลเวรวันนี้</div>'
       : todayDuties.map(function(d) {
           var badge = "b-ok";
@@ -1185,6 +1154,9 @@
             '<div><strong>' + d.name + '</strong></div>' +
             '<span class="badge ' + badge + '">' + d.shift + '</span></div>';
         }).join("");
+    document.getElementById("staffDutyList").innerHTML = dutyHtml;
+    var homeStaffEl = document.getElementById("homeStaffDutyList");
+    if (homeStaffEl) homeStaffEl.innerHTML = dutyHtml;
 
     var nameEl = document.getElementById("staffNameList");
     if (staffNames.length > 0) {
