@@ -1500,8 +1500,38 @@ function fetchHospital(){
     refreshAll();
   }).catch(function(e){
     console.warn('fetchHospital gviz:',e.message);
-    if(!apiHospOk)setApiStatus('apiHosp','seed');
+    fetchHospitalJSONP();
   });
+}
+function fetchHospitalJSONP(){
+  var cb='_hospCb'+Date.now();
+  window[cb]=function(d){
+    delete window[cb];var s=document.getElementById('hospJsonp');if(s)s.remove();
+    if(d&&d.plan&&d.units){
+      var planMap=d.plan,units=d.units;
+      if(!livePlaces||!livePlaces.length){
+        livePlaces=[];var idx=1;
+        units.forEach(function(u){livePlaces.push({n:idx++,name:u})});
+      }
+      if(!liveEvents||!liveEvents.length){
+        liveEvents=[];
+        Object.keys(planMap).sort().forEach(function(dt){
+          var pName=planMap[dt],pn=0;
+          if(livePlaces)livePlaces.forEach(function(p){if(p.name===pName)pn=p.n});
+          liveEvents.push({id:dt,date:dt,n:pn||1,time:'8.30 น.',codes:[],orig:null,travel:{mode:'',phone:''},tent:false,type:'',vans:''});
+        });
+      }
+      try{localStorage.setItem('bbHospDash',JSON.stringify({docs:liveDocs,places:livePlaces,events:liveEvents,coords:liveCoords,reserve:liveReserve,note:liveNote}))}catch(e){}
+      apiHospOk=true;setApiStatus('apiHosp',true);
+      refreshAll();
+    } else {
+      if(!apiHospOk)setApiStatus('apiHosp','seed');
+    }
+  };
+  var s=document.createElement('script');s.id='hospJsonp';s.src=SUPPLY_API+'?callback='+cb;
+  s.onerror=function(){delete window[cb];s.remove();if(!apiHospOk)setApiStatus('apiHosp','seed')};
+  document.head.appendChild(s);
+  setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('hospJsonp');if(el)el.remove();if(!apiHospOk)setApiStatus('apiHosp','seed')}},12000);
 }
 
 
@@ -1626,6 +1656,7 @@ function fetchOutreach(){
     var events=r.slice(1).filter(function(x){return g(x,0)}).map(function(x){return{date:g(x,0),n:parseInt(g(x,1),10)||0}});
     if(events.length){apiOcOk=true;setApiStatus('apiOc',true);renderOutreach()}
   }).catch(function(){
+    if(supplyData&&supplyData.length){apiOcOk=true;setApiStatus('apiOc',true);renderOutreach();return}
     if(!apiOcOk)setApiStatus('apiOc','seed');renderOutreach();
   });
 }
