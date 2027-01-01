@@ -2,458 +2,231 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<title>BBMS — Blood Bank Management System</title>
+<title>ระบบงานธนาคารเลือด · รพ.สุราษฎร์ธานี</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="description" content="ศูนย์รวมระบบงานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี — เวรแพทย์ออกหน่วย, BB Supply, ลงชื่อออกหน่วย">
+<meta name="theme-color" content="#e11d48">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ธนาคารเลือด">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700;800&display=swap">
 <style>
 :root{
-  --bg:#faf9f7;--white:#fff;
-  --ink:#1a1a2e;--ink2:#374151;--mute:#6b7280;--mute2:#9ca3af;
-  --line:#e5e7eb;--line2:#f3f4f6;
-  --red:#dc2626;--redSoft:#fef2f2;
-  --accent:#8b1a1a;--accent2:#b91c1c;
-  --teal:#059669;--tealSoft:#ecfdf5;
-  --blue:#2563eb;--blueSoft:#eff6ff;
-  --amber:#d97706;--amberSoft:#fffbeb;
-  --card:#fff;--cardH:#fafafa;
-  --sh:0 1px 3px rgba(0,0,0,.04);
-  --sh2:0 8px 30px rgba(0,0,0,.07);
-  --sh3:0 20px 60px rgba(0,0,0,.1);
-  --r:16px;--r2:20px;--r3:28px;
+  --bg:#fff5f5;
+  --bg2:#ffe4e1;
+  --card:#fff;
+  --ink:#1b1b2e;
+  --ink2:#44445a;
+  --mute:#74748a;
+  --line:#ffe0de;
+  --red:#e11d48;
+  --red2:#be123c;
+  --pink:#ec4899;
+  --orange:#fb923c;
+  --yellow:#fbbf24;
+  --green:#22c55e;
+  --teal:#14b8a6;
+  --blue:#3b82f6;
+  --violet:#8b5cf6;
+  --sh1:0 4px 12px rgba(225,29,72,.08);
+  --sh2:0 10px 40px rgba(225,29,72,.15);
+  --sh3:0 20px 60px rgba(225,29,72,.2);
+  --r:18px;
+  --r2:26px;
 }
-[data-theme="dark"]{
-  --bg:#0c0c10;--white:#16161e;
-  --ink:#f1f1f4;--ink2:#d1d5db;--mute:#9ca3af;--mute2:#6b7280;
-  --line:#27272f;--line2:#1c1c24;
-  --card:#16161e;--cardH:#1e1e28;
-  --redSoft:#1e1214;--tealSoft:#121e18;--blueSoft:#12161e;--amberSoft:#1e1a12;
-  --sh:0 1px 3px rgba(0,0,0,.3);--sh2:0 8px 30px rgba(0,0,0,.4);--sh3:0 20px 60px rgba(0,0,0,.5);
-  color-scheme:dark;
-}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0c0c10;--white:#16161e;
-  --ink:#f1f1f4;--ink2:#d1d5db;--mute:#9ca3af;--mute2:#6b7280;
-  --line:#27272f;--line2:#1c1c24;
-  --card:#16161e;--cardH:#1e1e28;
-  --redSoft:#1e1214;--tealSoft:#121e18;--blueSoft:#12161e;--amberSoft:#1e1a12;
-  --sh:0 1px 3px rgba(0,0,0,.3);--sh2:0 8px 30px rgba(0,0,0,.4);--sh3:0 20px 60px rgba(0,0,0,.5);
-  color-scheme:dark;
-}}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font:15px/1.7 'Inter','IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden}
+body{font-family:'IBM Plex Sans Thai','Prompt',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg) 0%,#fff 400px);min-height:100vh;line-height:1.6;font-size:16px}
 
-/* ANIMATIONS */
-@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-@keyframes slideR{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
-@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes blob{0%,100%{border-radius:60% 40% 30% 70%/60% 30% 70% 40%}50%{border-radius:30% 60% 70% 40%/50% 60% 30% 60%}}
-.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .7s cubic-bezier(.4,0,.2,1)}
-.reveal.vis{opacity:1;transform:none}
-.reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.2s}.reveal-d3{transition-delay:.3s}.reveal-d4{transition-delay:.4s}
+/* === HERO === */
+.hero{position:relative;padding:28px 20px 16px;text-align:center;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:0}
+.hero::before{width:260px;height:260px;background:radial-gradient(circle,#fecdd3,transparent);top:-80px;left:-80px}
+.hero::after{width:300px;height:300px;background:radial-gradient(circle,#fed7aa,transparent);top:-40px;right:-100px}
+.hero>*{position:relative;z-index:1}
+.brand{display:inline-flex;align-items:center;gap:10px;background:#fff;padding:8px 16px;border-radius:999px;box-shadow:var(--sh1);margin-bottom:18px;font-weight:600;font-size:13px;color:var(--red)}
+.brand .drop{width:20px;height:24px;background:var(--red);clip-path:path('M10 0 C10 0 0 12 0 18 A10 10 0 0 0 20 18 C20 12 10 0 10 0');animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.15)}60%{transform:scale(.95)}}
+h1.title{font-family:'Prompt',sans-serif;font-size:clamp(28px,7vw,40px);font-weight:800;line-height:1.15;color:var(--ink);letter-spacing:-.5px;margin-bottom:8px}
+h1.title em{font-style:normal;background:linear-gradient(120deg,var(--red),var(--pink) 60%,var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{color:var(--mute);font-size:15px;max-width:480px;margin:0 auto 20px}
 
-/* NAV */
-.nav{position:sticky;top:0;z-index:100;background:rgba(250,249,247,.8);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-bottom:1px solid var(--line);transition:box-shadow .3s}
-.nav.scrolled{box-shadow:var(--sh2)}
-[data-theme="dark"] .nav{background:rgba(12,12,16,.8)}
-.nav-in{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 20px}
-.nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);transition:transform .2s}
-.nav-brand:hover{transform:scale(1.02)}
-.nav-brand .logo{font-size:24px;animation:float 3s ease-in-out infinite}
-.nav-brand b{font-family:'Playfair Display',serif;font-size:20px;letter-spacing:-.5px}
-.nav-r{display:flex;align-items:center;gap:8px}
-.nav-r a{font-size:13px;font-weight:500;color:var(--mute);text-decoration:none;padding:6px 14px;border-radius:8px;transition:all .2s}
-.nav-r a:hover{color:var(--ink);background:var(--line2)}
-.tbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s}
-.tbtn:hover{background:var(--line2);color:var(--ink);transform:rotate(20deg)}
+/* === TODAY CARD === */
+.today{display:flex;align-items:center;gap:12px;background:#fff;padding:14px 18px;border-radius:var(--r);box-shadow:var(--sh1);max-width:360px;margin:0 auto 32px;border:1px solid var(--line)}
+.today .d-big{font-family:'Prompt',sans-serif;font-size:36px;font-weight:800;color:var(--red);line-height:1;min-width:48px;text-align:center}
+.today .d-text{flex:1;text-align:left;font-size:14px;color:var(--ink2)}
+.today .d-text b{display:block;color:var(--ink);font-size:15px;font-weight:700;margin-bottom:2px}
 
-/* HERO */
-.hero{padding:80px 20px 100px;text-align:center;position:relative;overflow:hidden;background:linear-gradient(160deg,var(--redSoft) 0%,var(--bg) 40%,var(--amberSoft) 100%)}
-.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.3;pointer-events:none;animation:blob 12s ease-in-out infinite}
-.blob-1{width:400px;height:400px;background:#ef4444;top:-100px;right:-100px;animation-delay:0s}
-.blob-2{width:300px;height:300px;background:#f59e0b;bottom:-80px;left:-60px;animation-delay:4s}
-.blob-3{width:250px;height:250px;background:#8b5cf6;top:40%;left:60%;animation-delay:8s;opacity:.15}
-.hero-in{max-width:640px;margin:0 auto;position:relative;z-index:1}
-.hero-chip{
-  display:inline-flex;align-items:center;gap:6px;
-  font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;
-  color:var(--accent);background:var(--redSoft);
-  padding:6px 16px;border-radius:20px;border:1px solid rgba(139,26,26,.1);
-  margin-bottom:20px;animation:fadeUp .8s both;
-}
-.hero-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
-.hero h1{
-  font-family:'Playfair Display',serif;font-size:clamp(34px,8vw,56px);
-  font-weight:700;line-height:1.1;letter-spacing:-1.5px;
-  animation:fadeUp .8s .15s both;
-}
-.hero h1 em{font-style:italic;background:linear-gradient(135deg,var(--red),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero p{font-size:15px;color:var(--mute);max-width:460px;margin:20px auto 32px;line-height:1.8;animation:fadeUp .8s .3s both}
-.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fadeUp .8s .45s both}
-.btn-p{
-  display:inline-flex;align-items:center;gap:8px;
-  font-size:14px;font-weight:600;color:#fff;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  border:none;border-radius:24px;padding:14px 32px;cursor:pointer;
-  transition:all .3s cubic-bezier(.4,0,.2,1);text-decoration:none;
-  box-shadow:0 4px 15px rgba(139,26,26,.25);position:relative;overflow:hidden;
-}
-.btn-p::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:opacity .3s}
-.btn-p:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 8px 25px rgba(139,26,26,.35)}
-.btn-p:hover::after{opacity:1}
-.btn-p:active{transform:translateY(0) scale(.98)}
-.btn-s{
-  display:inline-flex;align-items:center;gap:8px;
-  font-size:14px;font-weight:500;color:var(--ink);
-  background:var(--card);border:1px solid var(--line);border-radius:24px;
-  padding:14px 28px;cursor:pointer;transition:all .3s;text-decoration:none;
-}
-.btn-s:hover{border-color:var(--mute2);box-shadow:var(--sh2);transform:translateY(-2px)}
+/* === APPS GRID === */
+.apps{padding:0 16px 20px;display:grid;grid-template-columns:1fr;gap:18px;max-width:1100px;margin:0 auto}
+@media(min-width:760px){.apps{grid-template-columns:repeat(3,1fr);gap:24px;padding:0 32px 32px}}
+.acard{position:relative;background:var(--card);border-radius:var(--r2);padding:22px;text-decoration:none;color:inherit;box-shadow:var(--sh1);overflow:hidden;transition:transform .2s,box-shadow .2s;display:block}
+.acard:active{transform:scale(.98)}
+.acard:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+.acard::before{content:"";position:absolute;top:0;left:0;right:0;height:100px;background:linear-gradient(135deg,var(--c1),var(--c2));opacity:.16;z-index:0;border-radius:var(--r2) var(--r2) 0 0}
+.acard>*{position:relative;z-index:1}
+.acard .head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.acard .icon{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 8px 20px -4px var(--c1)}
+.acard h2{font-family:'Prompt',sans-serif;font-size:20px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:4px}
+.acard .sub{font-size:13px;color:var(--mute)}
+.acard .btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:14px}
+.acard .b{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);padding:10px 12px;border-radius:14px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;transition:all .15s}
+.acard .b:hover{border-color:var(--c1);background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff}
+.acard .b .e{font-size:18px;line-height:1}
+.acard .go{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:var(--c2);font-weight:700;font-size:14px;text-decoration:none}
+.acard .go:hover{gap:10px}
+.acard .status{position:absolute;top:18px;right:18px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green);font-weight:600;background:#dcfce7;padding:4px 10px;border-radius:999px;z-index:2}
+.acard .status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 
-/* STATS */
-.stats{
-  display:flex;max-width:540px;margin:-50px auto 0;position:relative;z-index:2;
-  background:var(--card);border-radius:var(--r2);box-shadow:var(--sh3);
-  overflow:hidden;animation:scaleIn .6s .6s both;
-}
-.stat{flex:1;text-align:center;padding:24px 12px;position:relative;transition:background .2s}
-.stat:hover{background:var(--cardH)}
-.stat+.stat::before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:var(--line)}
-.stat .sv{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--accent);transition:transform .3s}
-.stat:hover .sv{transform:scale(1.1)}
-.stat .sl{font-size:11px;color:var(--mute);margin-top:2px;font-weight:500}
+.acard.c-red{--c1:#fda4af;--c2:#e11d48}
+.acard.c-blue{--c1:#93c5fd;--c2:#3b82f6}
+.acard.c-green{--c1:#86efac;--c2:#22c55e}
 
-/* SECTION */
-.sec{padding:80px 20px;max-width:960px;margin:0 auto}
-.sec-l{font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent)}
-.sec-t{font-family:'Playfair Display',serif;font-size:clamp(26px,5vw,40px);font-weight:700;line-height:1.15;letter-spacing:-.5px;margin:8px 0}
-.sec-d{font-size:14px;color:var(--mute);max-width:480px;line-height:1.8;margin-bottom:40px}
+/* === QUICK ACTIONS === */
+.quick{background:linear-gradient(135deg,#fef3c7,#fed7aa);padding:24px 20px;margin:0 16px 30px;border-radius:var(--r2);box-shadow:var(--sh1)}
+@media(min-width:760px){.quick{margin:0 32px 40px;padding:28px 32px}}
+.quick h3{font-family:'Prompt',sans-serif;font-size:18px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.quick .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.quick a{background:#fff;padding:14px;border-radius:14px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;transition:transform .15s,box-shadow .15s;border:1px solid transparent}
+.quick a:hover{transform:translateY(-2px);box-shadow:var(--sh1);border-color:var(--orange)}
+.quick a .e{font-size:22px}
 
-/* APP GRID */
-.apps{display:grid;grid-template-columns:1fr;gap:20px}
-@media(min-width:640px){.apps{grid-template-columns:repeat(3,1fr)}}
+/* === ABOUT === */
+.about{max-width:680px;margin:0 auto;padding:30px 20px 20px;text-align:center}
+.about h3{font-family:'Prompt',sans-serif;font-size:22px;margin-bottom:10px;color:var(--ink)}
+.about p{color:var(--ink2);font-size:14.5px;margin-bottom:20px}
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:20px}
+.feat{background:#fff;padding:16px 14px;border-radius:14px;box-shadow:var(--sh1);text-align:center;border:1px solid var(--line)}
+.feat .fe{font-size:28px;margin-bottom:6px;display:block}
+.feat b{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.feat span{font-size:11.5px;color:var(--mute)}
 
-.acard{
-  background:var(--card);border:1px solid var(--line);border-radius:var(--r2);
-  overflow:hidden;cursor:pointer;position:relative;
-  transition:all .4s cubic-bezier(.4,0,.2,1);
-}
-.acard:hover{transform:translateY(-8px);box-shadow:var(--sh3);border-color:transparent}
-.acard .thumb{
-  height:180px;display:flex;align-items:center;justify-content:center;
-  font-size:64px;position:relative;overflow:hidden;
-  transition:all .4s;
-}
-.acard:hover .thumb{height:190px}
-.acard .thumb .emoji{transition:transform .4s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 4px 12px rgba(0,0,0,.1))}
-.acard:hover .thumb .emoji{transform:scale(1.15) rotate(-5deg)}
-.acard .body{padding:20px 20px 18px}
-.acard .body h3{font-size:17px;font-weight:700;margin-bottom:4px;transition:color .2s}
-.acard:hover .body h3{color:var(--accent)}
-.acard .body p{font-size:12px;color:var(--mute);line-height:1.6;margin-bottom:12px}
-.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px}
-.badge.on{background:var(--tealSoft);color:var(--teal)}
-.badge.off{background:var(--redSoft);color:var(--red)}
-.badge .bdot{width:6px;height:6px;border-radius:50%;background:currentColor}
-.acard .go{
-  position:absolute;top:16px;right:16px;
-  width:40px;height:40px;border-radius:50%;
-  background:rgba(255,255,255,.9);border:none;box-shadow:var(--sh2);
-  display:flex;align-items:center;justify-content:center;
-  font-size:18px;cursor:pointer;
-  opacity:0;transform:scale(.8) rotate(-90deg);
-  transition:all .4s cubic-bezier(.4,0,.2,1);color:var(--accent);
-}
-.acard:hover .go{opacity:1;transform:scale(1) rotate(0)}
+/* === FOOTER === */
+footer{text-align:center;padding:30px 20px 24px;color:var(--mute);font-size:13px;margin-top:20px}
+footer .logo{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--red);margin-bottom:6px}
+footer a{color:var(--red);text-decoration:none;font-weight:600}
 
-/* PAGE LIST */
-.plist{
-  background:var(--card);border:1px solid var(--line);border-radius:var(--r2);
-  overflow:hidden;margin-top:20px;
-  max-height:0;opacity:0;transition:max-height .5s cubic-bezier(.4,0,.2,1),opacity .4s,margin .3s;
-  margin-top:0;
-}
-.plist.open{max-height:600px;opacity:1;margin-top:20px}
-.pi{
-  display:flex;align-items:center;gap:14px;
-  padding:18px 22px;border-bottom:1px solid var(--line);
-  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
-}
-.pi:last-child{border-bottom:none}
-.pi::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--cardH),transparent);opacity:0;transition:opacity .3s}
-.pi:hover::before{opacity:1}
-.pi:active{transform:scale(.99)}
-.pi .ic{
-  width:44px;height:44px;border-radius:14px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:22px;flex-shrink:0;transition:transform .3s;
-}
-.pi:hover .ic{transform:scale(1.1) rotate(-5deg)}
-.pi .inf{flex:1;min-width:0;position:relative;z-index:1}
-.pi .inf h4{font-size:15px;font-weight:600;line-height:1.3}
-.pi .inf p{font-size:11px;color:var(--mute);line-height:1.4}
-.pi .arr{color:var(--mute2);font-size:20px;transition:all .3s;position:relative;z-index:1}
-.pi:hover .arr{transform:translateX(6px);color:var(--accent)}
+/* entrance animation */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.acard,.today,.quick,.about>*{animation:fadeUp .5s both}
+.acard:nth-child(1){animation-delay:.1s}
+.acard:nth-child(2){animation-delay:.2s}
+.acard:nth-child(3){animation-delay:.3s}
+.quick{animation-delay:.4s}
 
-/* ABOUT */
-.ab-grid{display:flex;gap:48px;align-items:center;flex-wrap:wrap}
-.ab-vis{flex:1;min-width:260px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ab-box{
-  border-radius:var(--r2);display:flex;align-items:center;justify-content:center;
-  font-size:44px;height:130px;transition:all .4s;cursor:default;
-}
-.ab-box:hover{transform:scale(1.05) rotate(-2deg);box-shadow:var(--sh2)}
-.ab-box:first-child{grid-row:span 2;height:100%}
-.ab-txt{flex:1;min-width:280px}
-.ab-txt h3{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;line-height:1.15;margin-bottom:14px}
-.ab-txt p{font-size:14px;color:var(--mute);line-height:1.9;margin-bottom:20px}
-.ab-txt .feat{display:flex;gap:16px;flex-wrap:wrap}
-.ab-txt .feat span{
-  display:inline-flex;align-items:center;gap:6px;
-  font-size:12px;font-weight:600;color:var(--ink2);
-  background:var(--card);border:1px solid var(--line);
-  padding:8px 14px;border-radius:12px;transition:all .2s;
-}
-.ab-txt .feat span:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
-
-/* CLOCK */
-.clk{
-  background:linear-gradient(135deg,var(--accent),#4a0e0e);
-  border-radius:var(--r3);padding:40px;color:#fff;
-  text-align:center;margin:48px 0 0;position:relative;overflow:hidden;
-}
-.clk::before,.clk::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
-.clk::before{width:300px;height:300px;top:-100px;right:-80px;animation:blob 10s infinite}
-.clk::after{width:200px;height:200px;bottom:-60px;left:-40px;animation:blob 14s infinite reverse}
-.clk .time{font-family:'Playfair Display',serif;font-size:56px;font-weight:700;letter-spacing:3px;text-shadow:0 2px 20px rgba(0,0,0,.2)}
-.clk .date{font-size:15px;opacity:.8;margin-top:6px}
-
-/* FOOTER */
-.ft{text-align:center;padding:48px 20px;border-top:1px solid var(--line);margin-top:48px}
-.ft b{font-family:'Playfair Display',serif;font-size:18px;display:block;margin-bottom:4px}
-.ft p{font-size:12px;color:var(--mute)}
-
-/* IFRAME */
-.ifr{position:fixed;inset:0;z-index:1000;background:var(--bg);display:none;flex-direction:column}
-.ifr.show{display:flex;animation:fadeIn .25s}
-.ifr-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top,0));background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--sh);flex-shrink:0}
-.ifr-bar .bk{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
-.ifr-bar .bk:hover{background:var(--redSoft);color:var(--red);border-color:var(--red);transform:scale(1.05)}
-.ifr-bar .ttl{flex:1;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ifr-bar .ext{font-size:11px;font-weight:500;padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;transition:all .2s;white-space:nowrap}
-.ifr-bar .ext:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.03)}
-.ifr iframe{flex:1;border:none;width:100%}
-
-/* LOADER */
-.loader{width:24px;height:24px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:rotate .8s linear infinite;display:inline-block;vertical-align:middle}
-
-@media(max-width:600px){
-  .nav-r a:not(.tbtn){display:none}
-  .ab-grid{flex-direction:column}
-  .stats{margin-left:16px;margin-right:16px;border-radius:var(--r)}
-  .stat .sv{font-size:24px}
-  .hero{padding:50px 20px 80px}
-  .clk .time{font-size:40px}
+/* dark mode */
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1a0f14;--bg2:#2a1a20;--card:#25161f;--ink:#fff4f5;--ink2:#d4b8be;--mute:#9a7a84;--line:#3a1f2a}
+  body{background:linear-gradient(180deg,var(--bg) 0%,#0c0608 400px)}
+  .brand,.today,.acard,.feat{background:var(--card);border-color:var(--line)}
+  .acard .b{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .quick a{background:var(--card);color:var(--ink)}
+  h1.title{color:var(--ink)}
+  .today .d-text b{color:var(--ink)}
+  .about h3{color:var(--ink)}
 }
 </style>
 </head>
 <body>
 
-<nav class="nav" id="nav">
- <div class="nav-in">
-  <a href="#" class="nav-brand"><span class="logo">🩸</span><b>BBMS</b></a>
-  <div class="nav-r">
-   <a href="#apps">แอปทั้งหมด</a>
-   <a href="#about">เกี่ยวกับ</a>
-   <button class="tbtn" id="themeBtn">🌙</button>
-  </div>
+<div class="hero">
+ <div class="brand"><span class="drop"></span> BLOOD BANK SURAT</div>
+ <h1 class="title">ระบบงาน<em>ธนาคารเลือด</em></h1>
+ <p class="subtitle">ศูนย์รวมระบบสำหรับงานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี — กดเลือกแอปด้านล่างได้เลย</p>
+ <div class="today">
+  <div class="d-big" id="today-num">—</div>
+  <div class="d-text"><b id="today-day">กำลังโหลด...</b><span id="today-date"></span></div>
  </div>
-</nav>
-
-<section class="hero">
- <div class="blob blob-1"></div>
- <div class="blob blob-2"></div>
- <div class="blob blob-3"></div>
- <div class="hero-in">
-  <div class="hero-chip"><span class="dot"></span> BLOOD BANK MANAGEMENT SYSTEM</div>
-  <h1>ระบบจัดการงาน<br><em>ธนาคารเลือด</em></h1>
-  <p>รวมทุกแอปพลิเคชันสำหรับหัวหน้างานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี เข้าถึงข้อมูลและจัดการทุกอย่างในที่เดียว</p>
-  <div class="hero-btns">
-   <a href="#apps" class="btn-p">เข้าใช้งาน →</a>
-   <button class="btn-s" onclick="document.getElementById('clk').scrollIntoView({behavior:'smooth'})">🕐 เวลาปัจจุบัน</button>
-  </div>
- </div>
-</section>
-
-<div class="stats" id="statsStrip">
- <div class="stat"><div class="sv" id="stEv">3</div><div class="sl">แอปทั้งหมด</div></div>
- <div class="stat"><div class="sv" id="stDoc">10</div><div class="sl">หน้าใช้งาน</div></div>
- <div class="stat"><div class="sv" id="stPl">3</div><div class="sl">Google Sheet</div></div>
- <div class="stat"><div class="sv" id="stNr">∞</div><div class="sl">Real-time</div></div>
 </div>
 
-<section class="sec" id="apps">
- <div class="sec-l reveal">แอปพลิเคชัน</div>
- <div class="sec-t reveal reveal-d1">เลือกแอปที่ต้องการ</div>
- <div class="sec-d reveal reveal-d2">กดที่การ์ดเพื่อเปิดหน้าย่อย เข้าใช้งานแอปจริงได้ทันที ข้อมูลเชื่อมต่อ Google Sheet แบบ real-time</div>
+<div class="apps">
 
- <div class="apps">
-  <div class="acard reveal reveal-d1" data-app="roster">
-   <div class="thumb" style="background:linear-gradient(135deg,#fef2f2,#fecaca)"><span class="emoji">📋</span></div>
-   <div class="body">
-    <h3>เวรแพทย์ออกหน่วย</h3>
-    <p>จัดเวร ลงแผนเดือน ดูตาราง จัดการแพทย์ สถานที่ ผู้ประสาน</p>
-    <div class="badge on" id="bRos"><span class="bdot"></span> เชื่อมต่อแล้ว</div>
-   </div>
-   <button class="go">→</button>
+ <div class="acard c-red">
+  <span class="status">ออนไลน์</span>
+  <div class="head">
+   <div class="icon">🩺</div>
+   <div><h2>เวรแพทย์ออกหน่วย</h2><div class="sub">ตารางเวร ลงแผน จัดการแพทย์</div></div>
   </div>
-  <div class="acard reveal reveal-d2" data-app="supply">
-   <div class="thumb" style="background:linear-gradient(135deg,#eff6ff,#bfdbfe)"><span class="emoji">📦</span></div>
-   <div class="body">
-    <h3>BB Supply เบิกของ</h3>
-    <p>บันทึกเบิก ดูประวัติ สรุปยอด อาหาร วางแผนล่วงหน้า</p>
-    <div class="badge on" id="bSup"><span class="bdot"></span> เชื่อมต่อแล้ว</div>
-   </div>
-   <button class="go">→</button>
+  <div class="btns">
+   <a class="b" href="roster/"><span class="e">📅</span> ตารางเวร</a>
+   <a class="b" href="roster/#admin"><span class="e">⚙️</span> แอดมิน</a>
   </div>
-  <div class="acard reveal reveal-d3" data-app="outreach">
-   <div class="thumb" style="background:linear-gradient(135deg,#ecfdf5,#a7f3d0)"><span class="emoji">🚐</span></div>
-   <div class="body">
-    <h3>ลงชื่อออกหน่วย</h3>
-    <p>ลงชื่อพยาบาล จัดเวรออกหน่วย ดูสรุปข้อมูล</p>
-    <div class="badge on" id="bOut"><span class="bdot"></span> เชื่อมต่อแล้ว</div>
-   </div>
-   <button class="go">→</button>
-  </div>
+  <a class="go" href="roster/">เปิดแอป →</a>
  </div>
 
- <div class="plist" id="pl-roster">
-  <div class="pi" data-href="roster/" data-hash="">
-   <div class="ic" style="background:var(--redSoft);color:var(--red)">📅</div>
-   <div class="inf"><h4>ตารางเวร</h4><p>ดูตารางเวรแพทย์ออกหน่วยเลือดประจำเดือน</p></div>
-   <div class="arr">→</div>
+ <div class="acard c-blue">
+  <span class="status">ออนไลน์</span>
+  <div class="head">
+   <div class="icon">📦</div>
+   <div><h2>BB Supply เบิกของ</h2><div class="sub">บันทึกเบิก ประวัติ อาหาร</div></div>
   </div>
-  <div class="pi" data-href="roster/" data-hash="#admin">
-   <div class="ic" style="background:var(--redSoft);color:var(--red)">⚙️</div>
-   <div class="inf"><h4>แอดมิน</h4><p>ลงแผนเดือน จัดการแพทย์ สถานที่ ผู้ประสาน ตั้งค่า</p></div>
-   <div class="arr">→</div>
+  <div class="btns">
+   <a class="b" href="supply/"><span class="e">📝</span> บันทึก</a>
+   <a class="b" href="supply/#hist"><span class="e">📊</span> ประวัติ</a>
+   <a class="b" href="supply/#food"><span class="e">🍱</span> อาหาร</a>
+   <a class="b" href="supply/#plan"><span class="e">📋</span> แผน</a>
   </div>
+  <a class="go" href="supply/">เปิดแอป →</a>
  </div>
- <div class="plist" id="pl-supply">
-  <div class="pi" data-href="supply/" data-hash=""><div class="ic" style="background:var(--blueSoft);color:var(--blue)">📝</div><div class="inf"><h4>บันทึก</h4><p>บันทึกการเบิกของออกหน่วย</p></div><div class="arr">→</div></div>
-  <div class="pi" data-href="supply/" data-hash="#hist"><div class="ic" style="background:var(--blueSoft);color:var(--blue)">📊</div><div class="inf"><h4>ประวัติ</h4><p>ดูประวัติการเบิกทั้งหมด</p></div><div class="arr">→</div></div>
-  <div class="pi" data-href="supply/" data-hash="#summary"><div class="ic" style="background:var(--blueSoft);color:var(--blue)">📈</div><div class="inf"><h4>สรุป</h4><p>สรุปยอดเบิกทั้งหมด</p></div><div class="arr">→</div></div>
-  <div class="pi" data-href="supply/" data-hash="#food"><div class="ic" style="background:var(--blueSoft);color:var(--blue)">🍱</div><div class="inf"><h4>อาหาร</h4><p>จัดการอาหารออกหน่วย</p></div><div class="arr">→</div></div>
-  <div class="pi" data-href="supply/" data-hash="#plan"><div class="ic" style="background:var(--blueSoft);color:var(--blue)">📋</div><div class="inf"><h4>แผน</h4><p>วางแผนการเบิกล่วงหน้า</p></div><div class="arr">→</div></div>
- </div>
- <div class="plist" id="pl-outreach">
-  <div class="pi" data-href="outreach/" data-hash=""><div class="ic" style="background:var(--tealSoft);color:var(--teal)">✍️</div><div class="inf"><h4>ลงชื่อ</h4><p>ลงชื่อพยาบาลออกหน่วย</p></div><div class="arr">→</div></div>
-  <div class="pi" data-href="outreach/" data-hash="#roster"><div class="ic" style="background:var(--tealSoft);color:var(--teal)">📋</div><div class="inf"><h4>เวร</h4><p>จัดเวรพยาบาลออกหน่วย</p></div><div class="arr">→</div></div>
-  <div class="pi" data-href="outreach/" data-hash="#summary"><div class="ic" style="background:var(--tealSoft);color:var(--teal)">📊</div><div class="inf"><h4>สรุป</h4><p>สรุปข้อมูลออกหน่วย (PIN แอดมิน)</p></div><div class="arr">→</div></div>
- </div>
-</section>
 
-<section class="sec" id="about">
- <div class="ab-grid">
-  <div class="ab-vis reveal">
-   <div class="ab-box" style="background:linear-gradient(135deg,#fef2f2,#fecaca)">🏥</div>
-   <div class="ab-box" style="background:linear-gradient(135deg,#ecfdf5,#a7f3d0)">🩸</div>
-   <div class="ab-box" style="background:linear-gradient(135deg,#eff6ff,#bfdbfe)">📊</div>
+ <div class="acard c-green">
+  <span class="status">ออนไลน์</span>
+  <div class="head">
+   <div class="icon">🚐</div>
+   <div><h2>ลงชื่อออกหน่วย</h2><div class="sub">พยาบาล จัดเวร สรุป</div></div>
   </div>
-  <div class="ab-txt">
-   <div class="sec-l reveal">เกี่ยวกับระบบ</div>
-   <h3 class="reveal reveal-d1">รวมทุกเครื่องมือ<br>ในที่เดียว</h3>
-   <p class="reveal reveal-d2">BBMS รวมแอปที่ใช้ในงานธนาคารเลือดเข้าด้วยกัน ตั้งแต่จัดเวรแพทย์ เบิกของ ไปจนถึงลงชื่อพยาบาลออกหน่วย ข้อมูลเชื่อมต่อ Google Sheet แบบ real-time ทุกอย่างทำงานได้จริง</p>
-   <div class="feat reveal reveal-d3">
-    <span>📋 3 แอป</span>
-    <span>📡 Real-time</span>
-    <span>🌙 Dark Mode</span>
-    <span>📱 Mobile</span>
-   </div>
+  <div class="btns">
+   <a class="b" href="outreach/"><span class="e">✍️</span> ลงชื่อ</a>
+   <a class="b" href="outreach/#roster"><span class="e">📋</span> จัดเวร</a>
+   <a class="b" href="outreach/#summary"><span class="e">📊</span> สรุป</a>
   </div>
+  <a class="go" href="outreach/">เปิดแอป →</a>
  </div>
- <div class="clk reveal" id="clk">
-  <div class="time" id="cT">--:--</div>
-  <div class="date" id="cD">--</div>
- </div>
-</section>
 
-<footer class="ft">
- <b>Blood Bank Management System (BBMS)</b>
- <p>ธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</p>
+</div>
+
+<div class="quick">
+ <h3>⚡ ลัดไปหน้าที่ใช้บ่อย</h3>
+ <div class="row">
+  <a href="roster/"><span class="e">🗓</span> ตารางเวรเดือนนี้</a>
+  <a href="supply/"><span class="e">📝</span> เบิกของวันนี้</a>
+  <a href="outreach/"><span class="e">✅</span> ลงชื่อวันนี้</a>
+  <a href="shirt/"><span class="e">👕</span> ติดตามเสื้อ</a>
+ </div>
+</div>
+
+<div class="about">
+ <h3>💝 ออกแบบเพื่องานในหน่วย</h3>
+ <p>ระบบทุกแอปเชื่อมต่อกับ Google Sheet อัปเดตอัตโนมัติทุก 15 วินาที ใช้งานได้จากทุกอุปกรณ์ โดยเฉพาะมือถือ</p>
+ <div class="features">
+  <div class="feat"><span class="fe">📱</span><b>ใช้งานง่ายบนมือถือ</b><span>ออกแบบเน้นจอเล็ก</span></div>
+  <div class="feat"><span class="fe">⚡</span><b>ข้อมูลสดใหม่</b><span>sync ทุก 15 วินาที</span></div>
+  <div class="feat"><span class="fe">🔒</span><b>ปลอดภัย</b><span>เก็บใน Google</span></div>
+  <div class="feat"><span class="fe">🆓</span><b>ฟรี</b><span>ไม่มีค่าใช้จ่าย</span></div>
+ </div>
+</div>
+
+<footer>
+ <div class="logo">🩸 งานธนาคารเลือด</div>
+ <div>โรงพยาบาลสุราษฎร์ธานี</div>
+ <div style="margin-top:8px;font-size:12px">ออกแบบให้ใช้งานง่าย สวย สะอาด · อัปเดตตลอด</div>
 </footer>
-
-<div class="ifr" id="ifr">
- <div class="ifr-bar">
-  <button class="bk" id="iBack">←</button>
-  <div class="ttl" id="iTtl">—</div>
-  <button class="ext" id="iExt">เปิดเต็มจอ ↗</button>
- </div>
- <iframe id="iFrm" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" allow="camera;microphone"></iframe>
-</div>
 
 <script>
 (function(){
-/* THEME */
-var s=localStorage.getItem('bbTheme'),tb=document.getElementById('themeBtn');
-if(s)document.documentElement.setAttribute('data-theme',s);
-if(s==='dark')tb.textContent='☀️';
-tb.onclick=function(){var c=document.documentElement.getAttribute('data-theme'),n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('bbTheme',n);tb.textContent=n==='dark'?'☀️':'🌙'};
-
-/* NAV SCROLL */
-var nav=document.getElementById('nav');
-window.addEventListener('scroll',function(){nav.classList.toggle('scrolled',window.scrollY>10)},{passive:true});
-
-/* CLOCK */
-var W=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
-var M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-function pad(n){return n<10?'0'+n:''+n}
-function tick(){var d=new Date();document.getElementById('cT').textContent=pad(d.getHours())+':'+pad(d.getMinutes());document.getElementById('cD').textContent='วัน'+W[d.getDay()]+'ที่ '+d.getDate()+' '+M[d.getMonth()]+' '+(d.getFullYear()+543)}
-tick();setInterval(tick,15000);
-
-/* SCROLL REVEAL */
-var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target)}})},{threshold:.15});
-document.querySelectorAll('.reveal').forEach(function(el){obs.observe(el)});
-
-/* APP CARDS */
-var cur=null;
-document.querySelectorAll('.acard').forEach(function(c){
-  c.onclick=function(){
-    var a=this.getAttribute('data-app');
-    document.querySelectorAll('.plist').forEach(function(p){if(p.id!=='pl-'+a)p.classList.remove('open')});
-    var pl=document.getElementById('pl-'+a);
-    if(cur===a){pl.classList.remove('open');cur=null}
-    else{pl.classList.add('open');cur=a;setTimeout(function(){pl.scrollIntoView({behavior:'smooth',block:'nearest'})},100)}
-  };
-});
-
-/* PAGES → IFRAME */
-var ifr=document.getElementById('ifr'),frm=document.getElementById('iFrm'),ttl=document.getElementById('iTtl'),href='';
-document.querySelectorAll('.pi').forEach(function(p){
-  p.onclick=function(e){
-    e.stopPropagation();
-    var h=this.getAttribute('data-href'),hs=this.getAttribute('data-hash')||'';
-    href=h+hs;ttl.textContent=this.querySelector('h4').textContent;
-    frm.src=href;ifr.classList.add('show');document.body.style.overflow='hidden';
-  };
-});
-document.getElementById('iBack').onclick=function(){ifr.classList.remove('show');frm.src='about:blank';document.body.style.overflow=''};
-document.getElementById('iExt').onclick=function(){if(href)window.open(href,'_blank')};
-
-/* STATS — data loads inside each sub-app, hub shows feature count only */
-document.getElementById('stEv').textContent='3';
-document.getElementById('stDoc').textContent='3';
-document.getElementById('stPl').textContent='10';
-document.getElementById('stNr').textContent='5';
+ var days=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
+ var months=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+ var now=new Date();
+ document.getElementById('today-num').textContent=now.getDate();
+ document.getElementById('today-day').textContent='วัน'+days[now.getDay()];
+ document.getElementById('today-date').textContent=months[now.getMonth()]+' '+(now.getFullYear()+543);
 })();
 </script>
+
 </body>
 </html>
