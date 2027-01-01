@@ -421,6 +421,10 @@ body.solo .hero{padding-bottom:26px}
 body.solo{padding-bottom:24px;padding-top:0}
 #roster>.card{margin-bottom:12px}
 .fdone{border:2px solid var(--mint);background:var(--mint-soft)}
+.shcard{margin-bottom:14px}
+.shcard a{display:flex;align-items:center;justify-content:center;text-decoration:none;gap:8px}
+.shcard a.btn{margin-top:12px}
+.shcard .sub{min-height:48px;margin-top:10px;border:2px solid var(--line);border-radius:16px;color:var(--ink);font-size:15px}
 .fsend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .fsend .btn{width:auto;flex:1;min-width:200px}
 .fneed{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -744,6 +748,7 @@ body.solo{padding-bottom:24px;padding-top:0}
       <button class="iconbtn" aria-label="เดือนถัดไป" data-mv="1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <h2 class="printonly" id="printtitle"></h2>
+    <div class="card shcard noprint" id="shcard"></div>
     <div class="stats" id="stats"></div>
     <div class="card hintcard noprint" id="viewhint"><b>แตะปุ่มด้านบนเพื่อดูข้อมูล</b>เลือกดูรายการออกหน่วย สรุปตามหน่วย สรุปแพทย์ หรือสรุปเจ้าหน้าที่ได้ทีละส่วน</div>
     <div class="topprint noprint" id="topprint">
@@ -821,7 +826,7 @@ body.solo{padding-bottom:24px;padding-top:0}
 
 <script>
 // อัปเดตตัวเอง: ถ้ามีเวอร์ชันใหม่บนเว็บ ให้โหลดหน้าใหม่อัตโนมัติ (เพิ่มเลขทั้งที่นี่และ version.json ทุกครั้งที่แก้)
-const BUILD = '20261231-13';
+const BUILD = '20270101-1';
 (function () {
   const check = () => fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
     if (!j.v || j.v === BUILD || new URLSearchParams(location.search).get('v') === j.v) return;
@@ -1284,13 +1289,22 @@ async function loadTable(quiet) {
 }
 
 /* ---------- สรุป ---------- */
+// ใบปริ้นรายเดือนใน Google Sheet: เปิดตรงแท็บของเดือนที่เลือก (ชีตเป็นส่วนตัว ต้องเข้าด้วยอีเมลที่มีสิทธิ์)
+const DOC_SHEET = 'https://docs.google.com/spreadsheets/d/1-SjRv3pUep4LzUEXG2fhUX6R1Q6XOohj7E_dQZo6jGQ/edit';
+const DOC_TABS = { '2026-10': 2070143145, '2026-11': 1062736562, '2026-12': 1330349628, '2027-01': 509669479, '2027-02': 18849508, '2027-03': 191700047, '2027-04': 1751262207, '2027-05': 1553845954, '2027-06': 8650451, '2027-07': 804054158, '2027-08': 2064964445, '2027-09': 449709556 };
+function drawSheetLink() {
+  const g = DOC_TABS[S.ym], to = id => `${DOC_SHEET}?gid=${id}#gid=${id}`;
+  $('#shcard').innerHTML = `<b>ใบรายชื่อออกหน่วย สำหรับปริ้น</b><div class="muted" style="font-size:14px">${g ? 'เปิดตรงเดือน ' + monthLabel() + ' ใน Google Sheet' : 'ยังไม่มีใบของเดือน ' + monthLabel() + ' ในไฟล์'}</div>
+    <a class="btn" target="_blank" rel="noopener" href="${g ? to(g) : DOC_SHEET}">${g ? 'เปิดใบปริ้น ' + monthLabel() : 'เปิดไฟล์ Google Sheet'}</a>
+    <a class="sub" target="_blank" rel="noopener" href="${to(101477862)}">แก้ชื่อหรือตำแหน่งเจ้าหน้าที่</a>`;
+}
 async function loadSummary() {
   if (!S.code) return;
   document.querySelectorAll('.mlabel').forEach(e => e.textContent = monthLabel());
   try {
     const r = await run('apiSummary', S.ym, S.code);
     S.sum = r; if (r.today) S.today = r.today;
-    $('#lock').classList.add('hidden'); $('#sum').classList.remove('hidden'); stamp();
+    $('#lock').classList.add('hidden'); $('#sum').classList.remove('hidden'); stamp(); drawSheetLink();
     const days = new Set(r.trips.map(t => t.date)).size;
     const docs = r.doctors || [];
     const docTotal = docs.reduce((s, p) => s + p.n, 0);
