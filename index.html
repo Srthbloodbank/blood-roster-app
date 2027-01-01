@@ -262,254 +262,74 @@
       <!-- ═══ 2. เวรแพทย์ ═══ -->
       <section class="page" id="roster">
         <div class="toolbar">
-          <button class="btn" id="rosterRefresh">&#8635; โหลดใหม่</button>
-          <button class="btn" id="rosterViewToggle" onclick="toggleRosterView()">สลับมุมมอง: แอปเต็ม / ปฏิทิน</button>
+          <button class="btn" onclick="document.getElementById('rosterFrame').src=document.getElementById('rosterFrame').src">&#8635; โหลดใหม่</button>
           <a class="btn" href="roster/" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
         </div>
-        <div class="grid-4" style="margin-bottom:14px" id="rosterStats">
-          <div class="card"><small style="color:var(--muted)">แพทย์เข้าเวร</small><div style="font-size:24px;font-weight:700" id="statDoc">-</div></div>
-          <div class="card"><small style="color:var(--muted)">พยาบาลเข้าเวร</small><div style="font-size:24px;font-weight:700" id="statNurse">-</div></div>
-          <div class="card"><small style="color:var(--muted)">จุดบริการ</small><div style="font-size:24px;font-weight:700" id="statDept">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ข้อมูลอัปเดต</small><div style="font-size:14px;font-weight:600;color:var(--green)" id="rosterUpdated">-</div></div>
-        </div>
-
-        <!-- มุมมองแอปเต็ม (iframe) — เปลี่ยนหมอ/คอนเฟิร์ม/ส่ง LINE ได้ -->
-        <div id="rosterAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
+        <div class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
           <div id="rosterFrameLoading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;background:var(--card)">
             <div class="spinner"></div>
             <div style="font-size:14px;color:var(--muted)">กำลังโหลดแอปจัดเวรแพทย์...</div>
-            <a class="btn btn-primary" href="roster/"
-              target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">
-              เปิดแอปจัดเวรแพทย์ &#8599;
-            </a>
-            <div style="font-size:12px;color:var(--muted)">เปลี่ยนหมอ / คอนเฟิร์ม / ส่ง LINE ได้ทันที</div>
+            <a class="btn btn-primary" href="roster/" target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">เปิดแอปจัดเวรแพทย์ &#8599;</a>
           </div>
-          <iframe id="rosterFrame" src="roster/"
-            style="width:100%;height:85vh;min-height:750px;border:none;border-radius:14px"
+          <iframe id="rosterFrame" src="roster/" style="width:100%;height:88vh;min-height:800px;border:none;border-radius:14px"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             allow="clipboard-write" onload="document.getElementById('rosterFrameLoading').style.display='none'"></iframe>
-        </div>
-
-        <!-- มุมมองปฏิทิน (ซ่อนเริ่มต้น) -->
-        <div id="rosterCalView" style="display:none">
-          <div class="grid-2">
-            <div class="card">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                <strong id="calTitle">กำลังโหลด...</strong>
-                <span class="badge b-done">รายเดือน</span>
-              </div>
-              <div class="cal-grid" id="calGrid"></div>
-              <div class="load-msg" id="rosterLoading"><div class="spinner"></div><div>กำลังโหลดข้อมูลเวร...</div></div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:14px">
-              <div class="card">
-                <strong>เจ้าหน้าที่เข้าเวรวันนี้</strong>
-                <div id="dutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:13px">
-                  <div class="load-msg"><div class="spinner"></div></div>
-                </div>
-              </div>
-              <div class="card">
-                <strong>รายชื่อหน่วย</strong>
-                <div id="rolesList" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- ═══ 3. เบิกของ BB ═══ -->
       <section class="page" id="supply">
         <div class="toolbar">
-          <button class="btn" id="supplyRefresh" onclick="loadSupply(); var sf=document.getElementById('supplyFrame'); if(sf&&supplyViewApp) sf.src=sf.src">&#8635; โหลดใหม่</button>
-          <button class="btn" onclick="toggleSupplyView()">สลับมุมมอง</button>
+          <button class="btn" onclick="document.getElementById('supplyFrame').src=document.getElementById('supplyFrame').src">&#8635; โหลดใหม่</button>
           <a class="btn" href="supply/" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
         </div>
-        <div class="grid-4" style="margin-bottom:14px">
-          <div class="card"><small style="color:var(--muted)">จำนวนครั้งออกหน่วย</small><div style="font-size:24px;font-weight:700" id="supplyTotal">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ผู้บริจาครวม</small><div style="font-size:24px;font-weight:700" id="supplyDonors">-</div></div>
-          <div class="card"><small style="color:var(--muted)">น้ำดื่ม / ขนม / ข้าว</small><div style="font-size:14px;font-weight:700" id="supplyItems">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ข้อมูลอัปเดต</small><div style="font-size:14px;font-weight:600;color:var(--green)" id="supplyStatus">-</div></div>
-        </div>
-
-        <!-- มุมมองแอปเต็ม (iframe) -->
-        <div id="supplyAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
+        <div class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
           <div id="supplyFrameLoading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;background:var(--card)">
             <div class="spinner"></div>
             <div style="font-size:14px;color:var(--muted)">กำลังโหลดแอปเบิกของ...</div>
-            <a class="btn btn-primary" href="supply/" target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">
-              เปิดแอปเบิกของ &#8599;
-            </a>
+            <a class="btn btn-primary" href="supply/" target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">เปิดแอปเบิกของ &#8599;</a>
           </div>
-          <iframe id="supplyFrame" src="supply/"
-            style="width:100%;height:85vh;min-height:750px;border:none;border-radius:14px"
+          <iframe id="supplyFrame" src="supply/" style="width:100%;height:88vh;min-height:800px;border:none;border-radius:14px"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             allow="clipboard-write" onload="document.getElementById('supplyFrameLoading').style.display='none'"></iframe>
-        </div>
-
-        <!-- มุมมองสรุป (ซ่อนเริ่มต้น) -->
-        <div id="supplySummaryView" style="display:none">
-          <div class="grid-2">
-            <div class="card">
-              <div class="toolbar">
-                <input id="supplySearch" placeholder="ค้นหาสถานที่ / วันที่..." style="flex:1"/>
-              </div>
-              <div id="supplyLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเบิกของ...</div></div>
-              <table style="display:none" id="supplyTable">
-                <thead><tr><th>ลำดับ</th><th>วันที่</th><th>สถานที่</th><th>ผู้บริจาค</th><th>น้ำ</th><th>ขนม</th><th>ข้าว</th><th>หมายเหตุ</th></tr></thead>
-                <tbody id="supplyRows"></tbody>
-              </table>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:14px">
-              <div class="card">
-                <strong>สรุปรายเดือน</strong>
-                <div style="font-size:22px;font-weight:700;margin-top:6px" id="supplyMonthly">-</div>
-                <small style="color:var(--muted)" id="supplyBreakdown">กำลังโหลด...</small>
-              </div>
-              <div class="card">
-                <strong>สถิติเสบียง</strong>
-                <div id="supplyStats" style="margin-top:8px;font-size:13px;color:var(--muted)">กำลังโหลด...</div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- ═══ 4. ออกหน่วย ═══ -->
       <section class="page" id="outreach">
         <div class="toolbar">
-          <button class="btn" id="outreachRefresh" onclick="document.getElementById('outreachFrame').src=document.getElementById('outreachFrame').src">&#8635; โหลดใหม่</button>
-          <button class="btn" onclick="toggleOutreachView()">สลับมุมมอง</button>
+          <button class="btn" onclick="document.getElementById('outreachFrame').src=document.getElementById('outreachFrame').src">&#8635; โหลดใหม่</button>
           <a class="btn" href="outreach/" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
         </div>
-        <div class="grid-4" style="margin-bottom:14px">
-          <div class="card"><small style="color:var(--muted)">หน่วยออกบริการวันนี้</small><div style="font-size:24px;font-weight:700" id="outUnit">-</div></div>
-          <div class="card"><small style="color:var(--muted)">เจ้าหน้าที่ลงชื่อ</small><div style="font-size:24px;font-weight:700" id="outStaff">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ยอดบริจาครวม</small><div style="font-size:24px;font-weight:700" id="outDonate">-</div></div>
-          <div class="card"><small style="color:var(--muted)">สถานะข้อมูล</small><div style="font-size:14px;font-weight:600;color:var(--green)" id="outStatus">-</div></div>
-        </div>
-
-        <!-- มุมมองแอปเต็ม (iframe) — ลงชื่อ/จัดเวร/ส่ง LINE ได้ -->
-        <div id="outreachAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
+        <div class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
           <div id="outreachFrameLoading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;background:var(--card)">
             <div class="spinner"></div>
             <div style="font-size:14px;color:var(--muted)">กำลังโหลดแอปออกหน่วย...</div>
-            <a class="btn btn-primary" href="outreach/" target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">
-              เปิดแอปออกหน่วย &#8599;
-            </a>
-            <div style="font-size:12px;color:var(--muted)">ลงชื่อ / จัดเวร / ส่ง LINE ได้ทันที</div>
+            <a class="btn btn-primary" href="outreach/" target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">เปิดแอปออกหน่วย &#8599;</a>
           </div>
-          <iframe id="outreachFrame" src="outreach/"
-            style="width:100%;height:85vh;min-height:750px;border:none;border-radius:14px"
+          <iframe id="outreachFrame" src="outreach/" style="width:100%;height:88vh;min-height:800px;border:none;border-radius:14px"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             allow="clipboard-write" onload="document.getElementById('outreachFrameLoading').style.display='none'"></iframe>
-        </div>
-
-        <!-- มุมมองสรุป (ซ่อนเริ่มต้น) -->
-        <div id="outreachSummaryView" style="display:none">
-          <div class="grid-map">
-            <div class="card">
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <strong>แผนที่หน่วยเคลื่อนที่</strong>
-              </div>
-              <div class="map-box" style="margin-top:10px">
-                <div class="pin pin-hosp">รพ.สุราษฎร์ธานี</div>
-                <div id="mapPins"></div>
-              </div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:12px">
-              <div id="outreachCards">
-                <div class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลหน่วยออกบริการ...</div></div>
-              </div>
-            </div>
-          </div>
-          <div class="section-title">รายชื่อเจ้าหน้าที่ลงเวรออกหน่วย</div>
-          <div class="card">
-            <table style="display:none" id="outreachTable">
-              <thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>หน่วย</th><th>เวร</th></tr></thead>
-              <tbody id="outreachRows"></tbody>
-            </table>
-            <div class="load-msg" id="outreachLoading"><div class="spinner"></div><div>กำลังโหลด...</div></div>
-          </div>
         </div>
       </section>
 
       <!-- ═══ 5. เวรเจ้าหน้าที่ ═══ -->
       <section class="page" id="staffroster">
         <div class="toolbar">
-          <button class="btn" id="staffRefresh" onclick="loadStaffRoster(); var stf=document.getElementById('staffFrame'); if(stf&&staffViewApp) stf.src=stf.src">&#8635; โหลดใหม่</button>
-          <button class="btn" onclick="toggleStaffView()">สลับมุมมอง</button>
+          <button class="btn" onclick="document.getElementById('staffFrame').src=document.getElementById('staffFrame').src">&#8635; โหลดใหม่</button>
           <a class="btn" href="https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec" target="_blank" style="text-decoration:none">เปิดในแท็บใหม่ &#8599;</a>
         </div>
-        <div class="grid-4" style="margin-bottom:14px">
-          <div class="card"><small style="color:var(--muted)">เจ้าหน้าที่ทั้งหมด</small><div style="font-size:24px;font-weight:700" id="staffTotal">-</div></div>
-          <div class="card"><small style="color:var(--muted)">เข้าเวรวันนี้</small><div style="font-size:24px;font-weight:700" id="staffToday">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ข้อมูลทั้งหมด</small><div style="font-size:24px;font-weight:700" id="staffRecent">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ข้อมูลอัปเดต</small><div style="font-size:14px;font-weight:600;color:var(--green)" id="staffUpdated">-</div></div>
-        </div>
-
-        <!-- มุมมองแอปเต็ม (iframe) -->
-        <div id="staffAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
+        <div class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
           <div id="staffFrameLoading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;background:var(--card)">
             <div class="spinner"></div>
             <div style="font-size:14px;color:var(--muted)">กำลังโหลดแอปเวรเจ้าหน้าที่...</div>
             <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec"
-              target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">
-              เปิดแอปเวรเจ้าหน้าที่ &#8599;
-            </a>
+              target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">เปิดแอปเวรเจ้าหน้าที่ &#8599;</a>
           </div>
           <iframe id="staffFrame" src="https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec"
-            style="width:100%;height:85vh;min-height:750px;border:none;border-radius:14px"
+            style="width:100%;height:88vh;min-height:800px;border:none;border-radius:14px"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             allow="clipboard-write" onload="document.getElementById('staffFrameLoading').style.display='none'"></iframe>
-        </div>
-
-        <!-- มุมมองสรุป (ซ่อนเริ่มต้น) -->
-        <div id="staffSummaryView" style="display:none">
-          <div class="card" style="margin-bottom:14px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-              <div>
-                <strong id="staffCalTitle" style="font-size:18px">กำลังโหลด...</strong>
-                <span class="badge b-done" style="margin-left:8px">รายเดือน</span>
-              </div>
-              <div style="display:flex;gap:8px;align-items:center">
-                <input id="staffFilter" placeholder="ค้นหาชื่อเจ้าหน้าที่..." style="padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px"/>
-                <select id="staffShiftFilter" style="padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px">
-                  <option value="">ทุกเวร</option>
-                  <option value="เช้า">เวรเช้า</option>
-                  <option value="บ่าย">เวรบ่าย</option>
-                  <option value="ดึก">เวรดึก</option>
-                </select>
-              </div>
-              <div style="display:flex;gap:8px;align-items:center">
-                <span style="font-size:11px;color:var(--muted)">
-                  <span class="chip chip-d" style="font-size:10px">&#9632;</span> เช้า x-match
-                  <span class="chip chip-c" style="font-size:10px;margin-left:4px">&#9632;</span> ห้องเจาะ
-                  <span class="badge b-wait" style="font-size:10px;margin-left:4px">&#9632;</span> บ่าย
-                  <span class="badge b-done" style="font-size:10px;margin-left:4px">&#9632;</span> ดึก
-                </span>
-              </div>
-            </div>
-            <div id="staffLoading" class="load-msg"><div class="spinner"></div><div>กำลังโหลดข้อมูลเวรเจ้าหน้าที่...</div></div>
-            <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-              <table style="display:none;min-width:900px" id="staffTable">
-                <thead id="staffHead"></thead>
-                <tbody id="staffRows"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-            <div class="card">
-              <strong style="font-size:16px">เจ้าหน้าที่เข้าเวรวันนี้</strong>
-              <div id="staffDutyList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:14px">
-                <div class="load-msg"><div class="spinner"></div></div>
-              </div>
-            </div>
-            <div class="card">
-              <strong style="font-size:16px">รายชื่อเจ้าหน้าที่ทั้งหมด</strong>
-              <div id="staffNameList" style="margin-top:8px;font-size:14px;color:var(--muted)">กำลังโหลด...</div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -531,6 +351,11 @@
 
   var STAFF_SHEET = "1kdDjVhxe9eheuTTEd87hXEcODFujkIZr0UZPLUHL8J0";
   var STAFF_API = "https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec";
+
+  function $(id) { return document.getElementById(id); }
+  function setText(id, v) { var e = $(id); if (e) e.textContent = v; }
+  function setHtml(id, v) { var e = $(id); if (e) e.innerHTML = v; }
+  function setStyle(id, k, v) { var e = $(id); if (e) e.style[k] = v; }
 
   function gviz(sheetId, tab) {
     return "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(tab);
@@ -619,38 +444,6 @@
   }
   window.showPage = showPage;
 
-  var rosterViewApp = true;
-  function toggleRosterView() {
-    rosterViewApp = !rosterViewApp;
-    document.getElementById("rosterAppView").style.display = rosterViewApp ? "" : "none";
-    document.getElementById("rosterCalView").style.display = rosterViewApp ? "none" : "";
-    document.getElementById("rosterViewToggle").textContent = rosterViewApp ? "สลับมุมมอง: แอปเต็ม / ปฏิทิน" : "สลับมุมมอง: ปฏิทิน / แอปเต็ม";
-  }
-  window.toggleRosterView = toggleRosterView;
-
-  var outreachViewApp = true;
-  function toggleOutreachView() {
-    outreachViewApp = !outreachViewApp;
-    document.getElementById("outreachAppView").style.display = outreachViewApp ? "" : "none";
-    document.getElementById("outreachSummaryView").style.display = outreachViewApp ? "none" : "";
-  }
-  window.toggleOutreachView = toggleOutreachView;
-
-  var supplyViewApp = true;
-  function toggleSupplyView() {
-    supplyViewApp = !supplyViewApp;
-    document.getElementById("supplyAppView").style.display = supplyViewApp ? "" : "none";
-    document.getElementById("supplySummaryView").style.display = supplyViewApp ? "none" : "";
-  }
-  window.toggleSupplyView = toggleSupplyView;
-
-  var staffViewApp = true;
-  function toggleStaffView() {
-    staffViewApp = !staffViewApp;
-    document.getElementById("staffAppView").style.display = staffViewApp ? "" : "none";
-    document.getElementById("staffSummaryView").style.display = staffViewApp ? "none" : "";
-  }
-  window.toggleStaffView = toggleStaffView;
   navBtns.forEach(function(b) { b.addEventListener("click", function() { showPage(b.dataset.page); }); });
   document.querySelectorAll("[data-jump]").forEach(function(el) {
     el.addEventListener("click", function(e) {
@@ -676,201 +469,49 @@
   updateClock(); setInterval(updateClock, 30000);
 
   /* ════════════════════════════════════════════
-     ROSTER — ดึงข้อมูลเวรแพทย์
+     ROSTER — ดึงข้อมูลเวรแพทย์ (home page stats only)
   ════════════════════════════════════════════ */
   var rosterData = null;
   var rosterRoles = [];
   var rosterNicks = [];
 
   function loadRoster() {
-    document.getElementById("rosterLoading").style.display = "";
     var now = new Date();
     var ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
-
     postAPI(ROSTER_API, { fn: "apiRoster", args: [ym] })
       .then(function(res) {
         if (res && res.ok && res.data) {
           rosterData = res.data.rows || [];
           rosterRoles = res.data.roles || [];
           rosterNicks = res.data.nicks || [];
-          renderRoster();
           renderRosterHome();
           trackConn(true);
-          document.getElementById("rosterUpdated").textContent = "เชื่อมต่อสำเร็จ";
-          document.getElementById("rosterCount").textContent = rosterData.length > 0 ? rosterData[0].length - 1 : "0";
+          setText("rosterCount", rosterData.length > 0 ? rosterData[0].length - 1 : "0");
           return;
         }
         throw new Error("API returned not ok");
       })
       .catch(function() {
-        loadRosterCSV();
+        fetchCSV(ROSTER_SHEET, "ตารางเวร")
+          .then(function(rows) {
+            rosterData = rows;
+            renderRosterHome();
+            trackConn(true);
+          })
+          .catch(function() {
+            setText("homeRoster", "ไม่สามารถเชื่อมต่อ");
+            trackConn(false);
+          });
       });
-  }
-
-  function loadRosterCSV() {
-    fetchCSV(ROSTER_SHEET, "ตารางเวร")
-      .then(function(rows) {
-        rosterData = rows;
-        renderRosterFromCSV();
-        renderRosterHome();
-        trackConn(true);
-        document.getElementById("rosterUpdated").textContent = "เชื่อมต่อสำเร็จ (CSV)";
-      })
-      .catch(function() {
-        document.getElementById("rosterLoading").innerHTML = '<div style="color:var(--red)">ไม่สามารถโหลดข้อมูลเวรได้<br><small>กรุณาลองใหม่อีกครั้ง</small></div>';
-        document.getElementById("homeRoster").textContent = "ไม่สามารถเชื่อมต่อ";
-        trackConn(false);
-        document.getElementById("rosterUpdated").textContent = "เชื่อมต่อไม่ได้";
-        document.getElementById("rosterUpdated").style.color = "var(--red)";
-      });
-  }
-
-  function renderRoster() {
-    document.getElementById("rosterLoading").style.display = "none";
-    var now = new Date();
-    var thaiYear = now.getFullYear() + 543;
-    var monthTH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
-    document.getElementById("calTitle").textContent = monthTH[now.getMonth()] + " " + thaiYear;
-
-    if (rosterRoles.length) {
-      document.getElementById("rolesList").innerHTML = rosterRoles.map(function(r,i) {
-        var nick = rosterNicks[i] || "";
-        return '<div style="padding:4px 0;border-bottom:1px solid var(--border)">' + r + (nick ? ' <small style="color:var(--muted)">(' + nick + ')</small>' : '') + '</div>';
-      }).join("");
-      document.getElementById("statDoc").textContent = rosterRoles.filter(function(r) { return r.indexOf("แพทย์") >= 0 || r.indexOf("นพ.") >= 0; }).length || rosterRoles.length;
-      document.getElementById("statNurse").textContent = rosterRoles.filter(function(r) { return r.indexOf("พยาบาล") >= 0 || r.indexOf("RN") >= 0; }).length || "-";
-    }
-
-    renderCalendarFromAPI();
-    renderDutyFromAPI();
-  }
-
-  function renderCalendarFromAPI() {
-    var now = new Date();
-    var year = now.getFullYear(), month = now.getMonth();
-    var firstDay = new Date(year, month, 1).getDay();
-    var daysInMonth = new Date(year, month + 1, 0).getDate();
-    var today = now.getDate();
-    var daysTH = ["อา","จ","อ","พ","พฤ","ศ","ส"];
-    var rFilterEl = document.getElementById("rosterFilter");
-    var filterText = rFilterEl ? rFilterEl.value.trim().toLowerCase() : "";
-
-    var html = daysTH.map(function(d) { return '<div class="cal-head">' + d + '</div>'; }).join("");
-    for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell"></div>';
-
-    for (var d = 1; d <= daysInMonth; d++) {
-      var cls = d === today ? "cal-cell today" : "cal-cell";
-      var chips = "";
-      if (rosterData && rosterData.length > 0 && Array.isArray(rosterData[0])) {
-        for (var r = 0; r < rosterData.length; r++) {
-          var row = rosterData[r];
-          if (row && row[d]) {
-            var val = String(row[d]).trim();
-            if (val && (!filterText || val.toLowerCase().indexOf(filterText) >= 0 || (rosterNicks[r] || "").toLowerCase().indexOf(filterText) >= 0)) {
-              var cc = val.indexOf("ดึก") >= 0 || val.indexOf("N") >= 0 ? "chip-n" : (val.indexOf("บ่าย") >= 0 ? "chip-c" : "chip-d");
-              chips += '<div><span class="chip ' + cc + '" title="' + (rosterNicks[r] || "") + '">' + val.substring(0, 6) + '</span></div>';
-            }
-          }
-        }
-      }
-      html += '<div class="' + cls + '"><strong>' + d + '</strong>' + chips + '</div>';
-    }
-    document.getElementById("calGrid").innerHTML = html;
-  }
-
-  function renderDutyFromAPI() {
-    var now = new Date();
-    var today = now.getDate();
-    var duties = [];
-    if (rosterData && rosterData.length > 0 && Array.isArray(rosterData[0])) {
-      for (var r = 0; r < rosterData.length; r++) {
-        var row = rosterData[r];
-        if (row && row[today]) {
-          var val = String(row[today]).trim();
-          if (val) duties.push({ name: rosterNicks[r] || rosterRoles[r] || ("เจ้าหน้าที่ " + (r+1)), shift: val });
-        }
-      }
-    }
-    var el = document.getElementById("dutyList");
-    if (duties.length === 0) {
-      el.innerHTML = '<div style="color:var(--muted)">ไม่มีข้อมูลเวรวันนี้</div>';
-      return;
-    }
-    el.innerHTML = duties.map(function(d) {
-      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid var(--border);border-radius:10px">' +
-        '<div><strong>' + d.name + '</strong></div>' +
-        '<span class="badge b-ok">' + d.shift + '</span></div>';
-    }).join("");
-  }
-
-  function renderRosterFromCSV() {
-    document.getElementById("rosterLoading").style.display = "none";
-    if (!rosterData || rosterData.length === 0) return;
-    var now = new Date();
-    var thaiYear = now.getFullYear() + 543;
-    var monthTH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
-    document.getElementById("calTitle").textContent = monthTH[now.getMonth()] + " " + thaiYear;
-    document.getElementById("statDoc").textContent = rosterData.length;
-    document.getElementById("statDept").textContent = "4";
-
-    var keys = Object.keys(rosterData[0]);
-    var year = now.getFullYear(), month = now.getMonth();
-    var firstDay = new Date(year, month, 1).getDay();
-    var daysInMonth = new Date(year, month + 1, 0).getDate();
-    var today = now.getDate();
-    var daysTH = ["อา","จ","อ","พ","พฤ","ศ","ส"];
-    var rFilterEl2 = document.getElementById("rosterFilter");
-    var filterText = rFilterEl2 ? rFilterEl2.value.trim().toLowerCase() : "";
-
-    var html = daysTH.map(function(d) { return '<div class="cal-head">' + d + '</div>'; }).join("");
-    for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell"></div>';
-    for (var d = 1; d <= daysInMonth; d++) {
-      var cls = d === today ? "cal-cell today" : "cal-cell";
-      var chips = "";
-      rosterData.forEach(function(row) {
-        var dayKey = keys.find(function(k) { return k === String(d) || k === "วันที่ " + d; });
-        var val = dayKey ? (row[dayKey] || "").trim() : "";
-        var name = row[keys[0]] || "";
-        if (val && (!filterText || val.toLowerCase().indexOf(filterText) >= 0 || name.toLowerCase().indexOf(filterText) >= 0)) {
-          var cc = val.indexOf("ดึก") >= 0 || val.indexOf("N") >= 0 ? "chip-n" : (val.indexOf("บ่าย") >= 0 ? "chip-c" : "chip-d");
-          chips += '<div><span class="chip ' + cc + '" title="' + name + '">' + val.substring(0, 6) + '</span></div>';
-        }
-      });
-      html += '<div class="' + cls + '"><strong>' + d + '</strong>' + chips + '</div>';
-    }
-    document.getElementById("calGrid").innerHTML = html;
-
-    var duties = [];
-    rosterData.forEach(function(row) {
-      var dayKey = keys.find(function(k) { return k === String(today) || k === "วันที่ " + today; });
-      var val = dayKey ? (row[dayKey] || "").trim() : "";
-      if (val) duties.push({ name: row[keys[0]] || "?", shift: val });
-    });
-    var el = document.getElementById("dutyList");
-    el.innerHTML = duties.length === 0 ? '<div style="color:var(--muted)">ไม่มีข้อมูลเวรวันนี้</div>' :
-      duties.map(function(d) {
-        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid var(--border);border-radius:10px">' +
-          '<div><strong>' + d.name + '</strong></div><span class="badge b-ok">' + d.shift + '</span></div>';
-      }).join("");
-
-    document.getElementById("rolesList").innerHTML = rosterData.map(function(row) {
-      return '<div style="padding:4px 0;border-bottom:1px solid var(--border)">' + (row[keys[0]] || "-") + '</div>';
-    }).join("");
   }
 
   function renderRosterHome() {
     var count = 0;
-    if (rosterData) {
-      if (Array.isArray(rosterData) && rosterData.length > 0) {
-        if (Array.isArray(rosterData[0])) count = rosterData.length;
-        else count = rosterData.length;
-      }
+    if (rosterData && Array.isArray(rosterData) && rosterData.length > 0) {
+      count = rosterData.length;
     }
-    document.getElementById("homeRoster").innerHTML = "เจ้าหน้าที่เข้าเวร: <strong>" + count + "</strong> คน";
-    renderHomeDutyList();
-  }
+    setHtml("homeRoster", "เจ้าหน้าที่เข้าเวร: <strong>" + count + "</strong> คน");
 
-  function renderHomeDutyList() {
     var now = new Date();
     var today = now.getDate();
     var duties = [];
@@ -892,11 +533,9 @@
         });
       }
     }
-    var el = document.getElementById("homeDutyList");
-    if (duties.length === 0) {
-      el.innerHTML = '<div style="color:var(--muted)">ไม่มีข้อมูลเวรวันนี้</div>';
-      return;
-    }
+    var el = $("homeDutyList");
+    if (!el) return;
+    if (duties.length === 0) { el.innerHTML = '<div style="color:var(--muted)">ไม่มีข้อมูลเวรวันนี้</div>'; return; }
     el.innerHTML = duties.map(function(d) {
       var badge = "b-ok";
       if (d.shift.indexOf("บ่าย") >= 0) badge = "b-wait";
@@ -906,231 +545,76 @@
     }).join("");
   }
 
-  var rosterFilterEl = document.getElementById("rosterFilter");
-  if (rosterFilterEl) rosterFilterEl.addEventListener("input", function() {
-    if (rosterData) {
-      if (Array.isArray(rosterData[0])) renderCalendarFromAPI();
-      else renderRosterFromCSV();
-    }
-  });
-  var shiftFilterEl = document.getElementById("shiftFilter");
-  if (shiftFilterEl) shiftFilterEl.addEventListener("change", function() {
-    if (rosterData) {
-      if (Array.isArray(rosterData[0])) renderCalendarFromAPI();
-      else renderRosterFromCSV();
-    }
-  });
-  document.getElementById("rosterRefresh").addEventListener("click", function() {
-    loadRoster();
-    var frame = document.getElementById("rosterFrame");
-    if (frame && rosterViewApp) frame.src = frame.src;
-  });
-
   /* ════════════════════════════════════════════
-     SUPPLY — ดึงข้อมูลเบิกของ
+     SUPPLY — ดึงข้อมูลเบิกของ (home page stats only)
   ════════════════════════════════════════════ */
-  var supplyData = [];
-
   function loadSupply() {
-    document.getElementById("supplyLoading").style.display = "";
-    document.getElementById("supplyTable").style.display = "none";
-
     fetchCSV(SUPPLY_SHEET, "records_app")
       .then(function(rows) {
-        supplyData = rows;
-        renderSupply();
+        setText("supplyCount", rows.length);
+        setHtml("homeSupply", "บันทึกออกหน่วย: <strong>" + rows.length + "</strong> ครั้ง");
         trackConn(true);
       })
       .catch(function() {
         postAPI(SUPPLY_API, { fn: "getAll" })
           .then(function(res) {
-            if (res && res.data) { supplyData = res.data; renderSupply(); trackConn(true); }
-            else throw new Error("no data");
+            if (res && res.data) {
+              setText("supplyCount", res.data.length);
+              setHtml("homeSupply", "บันทึกออกหน่วย: <strong>" + res.data.length + "</strong> ครั้ง");
+              trackConn(true);
+            } else throw new Error("no data");
           })
           .catch(function() {
-            document.getElementById("supplyLoading").innerHTML = '<div style="color:var(--red)">ไม่สามารถโหลดข้อมูลเบิกของได้</div>';
-            document.getElementById("homeSupply").textContent = "เชื่อมต่อไม่ได้";
+            setText("homeSupply", "เชื่อมต่อไม่ได้");
             trackConn(false);
           });
       });
   }
 
-  function renderSupply() {
-    document.getElementById("supplyLoading").style.display = "none";
-    document.getElementById("supplyTable").style.display = "";
-    document.getElementById("supplyTotal").textContent = supplyData.length + " ครั้ง";
-    document.getElementById("supplyCount").textContent = supplyData.length;
-    document.getElementById("homeSupply").innerHTML = "บันทึกออกหน่วย: <strong>" + supplyData.length + "</strong> ครั้ง";
-
-    var totalDonors = 0, totalWater = 0, totalSnack = 0, totalRice = 0;
-    supplyData.forEach(function(row) {
-      totalDonors += parseInt(row.donors || row["donors"] || 0) || 0;
-      totalWater += parseInt(row.water || row["water"] || 0) || 0;
-      totalSnack += parseInt(row.snack || row["snack"] || 0) || 0;
-      totalRice += parseInt(row.rice || row["rice"] || 0) || 0;
-    });
-
-    document.getElementById("supplyDonors").textContent = totalDonors + " คน";
-    document.getElementById("supplyItems").textContent = totalWater + " / " + totalSnack + " / " + totalRice;
-    document.getElementById("supplyMonthly").textContent = supplyData.length + " ครั้ง";
-    document.getElementById("supplyBreakdown").textContent = "ผู้บริจาครวม " + totalDonors + " คน";
-
-    document.getElementById("supplyStats").innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:6px">' +
-      '<div style="display:flex;justify-content:space-between"><span>น้ำดื่ม</span><strong>' + totalWater + ' ขวด</strong></div>' +
-      '<div style="display:flex;justify-content:space-between"><span>ขนม</span><strong>' + totalSnack + ' ชิ้น</strong></div>' +
-      '<div style="display:flex;justify-content:space-between"><span>ข้าวกล่อง</span><strong>' + totalRice + ' กล่อง</strong></div>' +
-      '</div>';
-
-    var ssEl = document.getElementById("supplySearch");
-    var q = ssEl ? ssEl.value.trim().toLowerCase() : "";
-    var filtered = supplyData.filter(function(row) {
-      if (!q) return true;
-      return (row.date || "").toLowerCase().indexOf(q) >= 0 ||
-             (row.place || "").toLowerCase().indexOf(q) >= 0 ||
-             (row.note || "").toLowerCase().indexOf(q) >= 0;
-    });
-
-    var tbody = document.getElementById("supplyRows");
-    tbody.innerHTML = filtered.slice(0, 50).map(function(row, i) {
-      return '<tr><td>' + (i + 1) + '</td>' +
-        '<td>' + (row.date || "-") + '</td>' +
-        '<td>' + (row.place || "-") + '</td>' +
-        '<td><strong>' + (row.donors || "-") + '</strong></td>' +
-        '<td>' + (row.water || "-") + '</td>' +
-        '<td>' + (row.snack || "-") + '</td>' +
-        '<td>' + (row.rice || "-") + '</td>' +
-        '<td>' + (row.note || "-") + '</td></tr>';
-    }).join("");
-  }
-
-  var supplySearchEl = document.getElementById("supplySearch");
-  if (supplySearchEl) supplySearchEl.addEventListener("input", function() { if (supplyData.length) renderSupply(); });
-
   /* ════════════════════════════════════════════
-     OUTREACH — ดึงข้อมูลออกหน่วย
+     OUTREACH — ดึงข้อมูลออกหน่วย (home page stats only)
   ════════════════════════════════════════════ */
-  var outreachData = null;
-
   function loadOutreach() {
-    document.getElementById("outreachLoading").style.display = "";
-    document.getElementById("outreachTable").style.display = "none";
-
     var now = new Date();
     var ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
-
     postAPI(OUTREACH_API, { fn: "apiRoster", args: [ym] })
       .then(function(res) {
         if (res && res.ok && res.data) {
-          outreachData = res.data;
-          renderOutreach();
+          var staffRows = res.data.rows || [];
+          var today = res.data.today || "";
+          setText("outreachCount", staffRows.length);
+          setHtml("homeOutreach", "เจ้าหน้าที่ลงชื่อ: <strong>" + staffRows.length + "</strong> คน");
+          if (today) {
+            setHtml("homeOutreachSummary",
+              '<div style="color:var(--green);font-weight:600">' + today + '</div>' +
+              '<div>เจ้าหน้าที่ ' + staffRows.length + ' คน</div>');
+          } else {
+            setText("homeOutreachSummary", "ไม่มีออกหน่วยวันนี้");
+          }
           trackConn(true);
           return;
         }
         throw new Error("API not ok");
       })
       .catch(function() {
-        loadOutreachCSV();
+        fetchCSV(OUTREACH_SHEET, "เวร")
+          .then(function(rows) {
+            setText("outreachCount", rows.length);
+            setHtml("homeOutreach", "เจ้าหน้าที่ลงชื่อ: <strong>" + rows.length + "</strong> คน");
+            trackConn(true);
+          })
+          .catch(function() {
+            setText("homeOutreach", "เชื่อมต่อไม่ได้");
+            trackConn(false);
+          });
       });
   }
-
-  function loadOutreachCSV() {
-    fetchCSV(OUTREACH_SHEET, "เวร")
-      .then(function(rows) {
-        outreachData = { rows: rows, fromCSV: true };
-        renderOutreach();
-        trackConn(true);
-      })
-      .catch(function() {
-        document.getElementById("outreachLoading").innerHTML = '<div style="color:var(--red)">ไม่สามารถโหลดข้อมูลออกหน่วยได้</div>';
-        document.getElementById("outreachCards").innerHTML = '<div class="card" style="color:var(--red)">ไม่สามารถเชื่อมต่อได้</div>';
-        document.getElementById("homeOutreach").textContent = "เชื่อมต่อไม่ได้";
-        trackConn(false);
-      });
-  }
-
-  function renderOutreach() {
-    document.getElementById("outreachLoading").style.display = "none";
-    document.getElementById("outreachTable").style.display = "";
-
-    if (outreachData.fromCSV) {
-      var rows = outreachData.rows || [];
-      document.getElementById("outStaff").textContent = rows.length + " คน";
-      document.getElementById("outUnit").textContent = "-";
-      document.getElementById("outDonate").textContent = "-";
-      document.getElementById("outreachCount").textContent = rows.length;
-      document.getElementById("homeOutreach").innerHTML = "เจ้าหน้าที่ลงชื่อ: <strong>" + rows.length + "</strong> คน";
-
-      var keys = rows.length > 0 ? Object.keys(rows[0]) : [];
-      document.getElementById("outreachRows").innerHTML = rows.slice(0, 30).map(function(row) {
-        return '<tr>' + keys.slice(0, 4).map(function(k) { return '<td>' + (row[k] || "-") + '</td>'; }).join("") + '</tr>';
-      }).join("");
-
-      document.getElementById("outreachCards").innerHTML =
-        '<div class="card" style="background:var(--surface-soft)"><strong>ข้อมูลจาก Google Sheets</strong>' +
-        '<div style="margin-top:6px;font-size:13px;color:var(--muted)">โหลดผ่าน gviz CSV &middot; ' + rows.length + ' แถว</div></div>';
-      return;
-    }
-
-    var data = outreachData;
-    var staffRows = data.rows || [];
-    var roles = data.roles || [];
-    var nicks = data.nicks || [];
-    var today = data.today || "";
-
-    document.getElementById("outStaff").textContent = staffRows.length + " คน";
-    document.getElementById("outUnit").textContent = today ? "1 แห่ง" : "-";
-    document.getElementById("outDonate").textContent = "-";
-    document.getElementById("outreachCount").textContent = staffRows.length;
-    document.getElementById("homeOutreach").innerHTML = "เจ้าหน้าที่ลงชื่อ: <strong>" + staffRows.length + "</strong> คน";
-
-    if (today) {
-      document.getElementById("outreachCards").innerHTML =
-        '<div class="card" style="background:var(--surface-soft)">' +
-          '<div style="display:flex;justify-content:space-between"><strong>วันนี้: ' + today + '</strong><span class="badge b-ok">ออนไลน์</span></div>' +
-          '<div style="margin-top:6px;font-size:13px;color:var(--muted)">เจ้าหน้าที่ลงชื่อ: ' + staffRows.length + ' คน</div>' +
-        '</div>' +
-        '<div class="card" style="margin-top:12px"><strong>ตำแหน่งที่ต้องการ</strong>' +
-        '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">' +
-          roles.map(function(r) { return '<span class="badge b-done">' + r + '</span>'; }).join("") +
-        '</div></div>';
-      document.getElementById("homeOutreachSummary").innerHTML =
-        '<div style="color:var(--green);font-weight:600">' + today + '</div>' +
-        '<div>เจ้าหน้าที่ ' + staffRows.length + ' คน</div>';
-    } else {
-      document.getElementById("homeOutreachSummary").textContent = "ไม่มีออกหน่วยวันนี้";
-    }
-
-    var tbody = document.getElementById("outreachRows");
-    tbody.innerHTML = "";
-    if (staffRows.length > 0 && Array.isArray(staffRows[0])) {
-      staffRows.forEach(function(row, i) {
-        var tr = '<tr>';
-        tr += '<td>' + (nicks[i] || row[0] || "-") + '</td>';
-        tr += '<td>' + (roles[i] || row[1] || "-") + '</td>';
-        tr += '<td>' + (row[2] || "-") + '</td>';
-        tr += '<td>' + (row[3] || "-") + '</td>';
-        tr += '</tr>';
-        tbody.innerHTML += tr;
-      });
-    } else {
-      var keys = staffRows.length > 0 ? Object.keys(staffRows[0]) : [];
-      staffRows.slice(0, 30).forEach(function(row) {
-        tbody.innerHTML += '<tr>' + keys.slice(0, 4).map(function(k) { return '<td>' + (row[k] || "-") + '</td>'; }).join("") + '</tr>';
-      });
-    }
-  }
-
-  document.getElementById("outreachRefresh").addEventListener("click", loadOutreach);
 
   /* ════════════════════════════════════════════
-     STAFF ROSTER — ดึงข้อมูลเวรเจ้าหน้าที่
-     Sheet structure: row1=title, row2=headers, row3=sub-headers, row4+=data
-     Columns: A=วัน, B=วันที่, C-G=เวรเช้า(5), H-L=ห้องเจาะ(5), M-N=บ่าย(2), O-P=ดึก(2), Q=เพิ่มเติม
+     STAFF ROSTER — ดึงข้อมูลเวรเจ้าหน้าที่ (home page stats only)
   ════════════════════════════════════════════ */
   var staffData = [];
   var staffNames = [];
-  var staffTitle = "";
 
   function fetchRawCSV(sheetId, tab) {
     var url = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(tab);
@@ -1142,49 +626,6 @@
     });
   }
 
-  function loadStaffRoster() {
-    document.getElementById("staffLoading").style.display = "";
-    document.getElementById("staffTable").style.display = "none";
-
-    fetchRawCSV(STAFF_SHEET, "ตารางเวร")
-      .then(function(allRows) {
-        staffTitle = "";
-        var scheduleRows = [];
-        for (var i = 0; i < allRows.length; i++) {
-          var row = allRows[i];
-          if (row[0] && row[0].indexOf("เดือน") >= 0) staffTitle = row[0];
-          var dateNum = parseInt(row[1]);
-          if (!isNaN(dateNum) && dateNum >= 1 && dateNum <= 31) {
-            scheduleRows.push(row);
-          }
-        }
-        staffData = scheduleRows;
-        loadStaffNames();
-      })
-      .catch(function() {
-        document.getElementById("staffLoading").innerHTML = '<div style="color:var(--red)">ไม่สามารถโหลดข้อมูลเวรเจ้าหน้าที่ได้<br><small>กรุณาแชร์ Google Sheet เป็น "ทุกคนที่มีลิงก์"</small></div>';
-        document.getElementById("homeStaff").textContent = "เชื่อมต่อไม่ได้";
-        trackConn(false);
-        document.getElementById("staffUpdated").textContent = "เชื่อมต่อไม่ได้";
-        document.getElementById("staffUpdated").style.color = "var(--red)";
-      });
-  }
-
-  function loadStaffNames() {
-    fetchCSV(STAFF_SHEET, "รายชื่อ")
-      .then(function(rows) {
-        staffNames = rows;
-        renderStaffRoster();
-        trackConn(true);
-        document.getElementById("staffUpdated").textContent = "เชื่อมต่อสำเร็จ";
-      })
-      .catch(function() {
-        renderStaffRoster();
-        trackConn(true);
-        document.getElementById("staffUpdated").textContent = "เชื่อมต่อสำเร็จ (เวร)";
-      });
-  }
-
   function getStaffFromRow(row, start, count) {
     var names = [];
     for (var i = start; i < start + count && i < row.length; i++) {
@@ -1194,69 +635,34 @@
     return names;
   }
 
-  function renderStaffRoster() {
-    document.getElementById("staffLoading").style.display = "none";
-    document.getElementById("staffTable").style.display = "";
+  function loadStaffRoster() {
+    fetchRawCSV(STAFF_SHEET, "ตารางเวร")
+      .then(function(allRows) {
+        var scheduleRows = [];
+        for (var i = 0; i < allRows.length; i++) {
+          var row = allRows[i];
+          var dateNum = parseInt(row[1]);
+          if (!isNaN(dateNum) && dateNum >= 1 && dateNum <= 31) scheduleRows.push(row);
+        }
+        staffData = scheduleRows;
 
-    if (staffTitle) {
-      document.getElementById("staffCalTitle").textContent = staffTitle;
-    } else {
-      var now2 = new Date();
-      var monthTH2 = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
-      document.getElementById("staffCalTitle").textContent = "ตารางเวร " + monthTH2[now2.getMonth()] + " " + (now2.getFullYear() + 543);
-    }
+        fetchCSV(STAFF_SHEET, "รายชื่อ")
+          .then(function(rows) { staffNames = rows; renderStaffHome(); trackConn(true); })
+          .catch(function() { renderStaffHome(); trackConn(true); });
+      })
+      .catch(function() {
+        setText("homeStaff", "เชื่อมต่อไม่ได้");
+        trackConn(false);
+      });
+  }
 
-    document.getElementById("staffTotal").textContent = staffNames.length > 0 ? staffNames.length + " คน" : "-";
-    document.getElementById("staffCount").textContent = staffNames.length || staffData.length || "-";
-    document.getElementById("homeStaff").innerHTML = "เจ้าหน้าที่: <strong>" + (staffNames.length || staffData.length) + "</strong> คน";
+  function renderStaffHome() {
+    setText("staffCount", staffNames.length || staffData.length || "-");
+    setHtml("homeStaff", "เจ้าหน้าที่: <strong>" + (staffNames.length || staffData.length) + "</strong> คน");
 
     if (staffData.length === 0) return;
-
-    var sfEl = document.getElementById("staffFilter");
-    var filterText = sfEl ? sfEl.value.trim().toLowerCase() : "";
-    var ssfEl = document.getElementById("staffShiftFilter");
-    var shiftFilter = ssfEl ? ssfEl.value : "";
     var now = new Date();
     var today = now.getDate();
-
-    document.getElementById("staffHead").innerHTML = '<tr><th>วัน</th><th>วันที่</th><th>เวรเช้า x-match</th><th>ห้องเจาะเลือด</th><th>เวรบ่าย</th><th>เวรดึก</th><th>เพิ่มเติม</th></tr>';
-
-    var filtered = staffData.filter(function(row) {
-      if (filterText) {
-        var all = row.join(" ").toLowerCase();
-        if (all.indexOf(filterText) < 0) return false;
-      }
-      if (shiftFilter) {
-        var morning = getStaffFromRow(row, 2, 5).concat(getStaffFromRow(row, 7, 5));
-        var afternoon = getStaffFromRow(row, 12, 2);
-        var night = getStaffFromRow(row, 14, 2);
-        if (shiftFilter === "เช้า" && morning.length === 0) return false;
-        if (shiftFilter === "บ่าย" && afternoon.length === 0) return false;
-        if (shiftFilter === "ดึก" && night.length === 0) return false;
-      }
-      return true;
-    });
-
-    document.getElementById("staffRows").innerHTML = filtered.map(function(row) {
-      var dateNum = parseInt(row[1]);
-      var isToday = dateNum === today;
-      var trStyle = isToday ? ' style="background:var(--red-soft)"' : '';
-      var morning = getStaffFromRow(row, 2, 5);
-      var jabRoom = getStaffFromRow(row, 7, 5);
-      var afternoon = getStaffFromRow(row, 12, 2);
-      var night = getStaffFromRow(row, 14, 2);
-      var extra = (row[16] || "").trim();
-
-      return '<tr' + trStyle + '>' +
-        '<td>' + (row[0] || "-") + '</td>' +
-        '<td><strong>' + (row[1] || "-") + '</strong></td>' +
-        '<td>' + (morning.length > 0 ? morning.map(function(n) { return '<span class="chip chip-d">' + n.substring(0, 15) + '</span>'; }).join(" ") : '-') + '</td>' +
-        '<td>' + (jabRoom.length > 0 ? jabRoom.map(function(n) { return '<span class="chip chip-c">' + n.substring(0, 15) + '</span>'; }).join(" ") : '-') + '</td>' +
-        '<td>' + (afternoon.length > 0 ? afternoon.map(function(n) { return '<span class="badge b-wait">' + n.substring(0, 15) + '</span>'; }).join(" ") : '-') + '</td>' +
-        '<td>' + (night.length > 0 ? night.map(function(n) { return '<span class="badge b-done">' + n.substring(0, 15) + '</span>'; }).join(" ") : '-') + '</td>' +
-        '<td>' + (extra || '-') + '</td></tr>';
-    }).join("");
-
     var todayRow = staffData.find(function(row) { return parseInt(row[1]) === today; });
     var todayDuties = [];
     if (todayRow) {
@@ -1265,8 +671,6 @@
       getStaffFromRow(todayRow, 12, 2).forEach(function(n) { todayDuties.push({ name: n, shift: "บ่าย" }); });
       getStaffFromRow(todayRow, 14, 2).forEach(function(n) { todayDuties.push({ name: n, shift: "ดึก" }); });
     }
-    document.getElementById("staffToday").textContent = todayDuties.length + " คน";
-    document.getElementById("staffRecent").textContent = staffData.length + " วัน";
 
     var dutyHtml = todayDuties.length === 0
       ? '<div style="color:var(--muted)">ไม่มีข้อมูลเวรวันนี้</div>'
@@ -1274,29 +678,11 @@
           var badge = "b-ok";
           if (d.shift.indexOf("บ่าย") >= 0) badge = "b-wait";
           else if (d.shift.indexOf("ดึก") >= 0) badge = "b-done";
-          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid var(--border);border-radius:10px">' +
-            '<div><strong>' + d.name + '</strong></div>' +
-            '<span class="badge ' + badge + '">' + d.shift + '</span></div>';
+          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid var(--border);border-radius:8px">' +
+            '<span>' + d.name + '</span><span class="badge ' + badge + '">' + d.shift + '</span></div>';
         }).join("");
-    document.getElementById("staffDutyList").innerHTML = dutyHtml;
-    var homeStaffEl = document.getElementById("homeStaffDutyList");
-    if (homeStaffEl) homeStaffEl.innerHTML = dutyHtml;
-
-    var nameEl = document.getElementById("staffNameList");
-    if (staffNames.length > 0) {
-      var nameKey = Object.keys(staffNames[0])[0];
-      var nickKey = Object.keys(staffNames[0])[1];
-      nameEl.innerHTML = staffNames.map(function(row) {
-        var nick = nickKey ? row[nickKey] : "";
-        return '<div style="padding:4px 0;border-bottom:1px solid var(--border)">' + (row[nameKey] || "-") + (nick ? ' <small style="color:var(--muted)">(' + nick + ')</small>' : '') + '</div>';
-      }).join("");
-    }
+    setHtml("homeStaffDutyList", dutyHtml);
   }
-
-  var staffFilterEl = document.getElementById("staffFilter");
-  if (staffFilterEl) staffFilterEl.addEventListener("input", function() { if (staffData.length) renderStaffRoster(); });
-  var staffShiftFilterEl = document.getElementById("staffShiftFilter");
-  if (staffShiftFilterEl) staffShiftFilterEl.addEventListener("change", function() { if (staffData.length) renderStaffRoster(); });
 
   /* ─── INIT ─── */
   loadRoster();
