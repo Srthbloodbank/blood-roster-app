@@ -591,10 +591,10 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
  <button class="sub-tab" data-st="plan">แผน</button>
 </div>
 
-<div class="pg-title" id="pgTitleOutreach" style="display:none"><div class="pg-title-ic">🚐</div><div><div class="pg-title-nm">ออกหน่วยเคลื่อนที่</div><div class="pg-title-desc">ลงชื่อ · เวร · เวรห้อง · สรุป</div></div></div>
+<div class="pg-title" id="pgTitleOutreach" style="display:none"><div class="pg-title-ic">🚐</div><div><div class="pg-title-nm">ออกหน่วยเคลื่อนที่</div><div class="pg-title-desc">ลงชื่อ · จัดเวรพยาบาล · เวรห้อง · สรุป</div></div></div>
 <div class="sub-tabs" id="outreachTabs" style="display:none">
  <button class="sub-tab" data-ot="checkin">ลงชื่อ</button>
- <button class="sub-tab on" data-ot="duty">เวร</button>
+ <button class="sub-tab on" data-ot="duty">จัดเวรพยาบาล</button>
  <button class="sub-tab" data-ot="room">เวรห้อง</button>
  <button class="sub-tab" data-ot="summary">สรุป</button>
 </div>
@@ -628,11 +628,12 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
  <div class="api-status" id="apiOc"><div class="api-dot load"></div>กำลังโหลดข้อมูล...</div>
 </div>
 
-<!-- OUTREACH DUTY (เวร) -->
+<!-- OUTREACH DUTY (จัดเวรพยาบาล) -->
 <div class="sec" id="secDuty" style="display:none">
  <div class="sec-hd">
   <div class="ic">📋</div>
-  <h3>จัดเวรออกหน่วย</h3>
+  <h3>จัดเวรพยาบาลออกหน่วย</h3>
+  <span class="cnt" id="dutyCnt">—</span>
  </div>
 
  <!-- Month nav -->
@@ -660,6 +661,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 
  <!-- Duty calendar grid / table -->
  <div id="dutyBody" style="margin-bottom:16px"></div>
+ <div class="api-status" id="apiNurse"><div class="api-dot load"></div>กำลังโหลดข้อมูลเวรพยาบาล...</div>
 
  <!-- Send link -->
  <div style="background:var(--card2);border-radius:var(--r2);padding:16px;margin-bottom:12px">
@@ -1500,8 +1502,38 @@ function fetchHospital(){
     refreshAll();
   }).catch(function(e){
     console.warn('fetchHospital gviz:',e.message);
-    if(!apiHospOk)setApiStatus('apiHosp','seed');
+    fetchHospitalJSONP();
   });
+}
+function fetchHospitalJSONP(){
+  var cb='_hospCb'+Date.now();
+  window[cb]=function(d){
+    delete window[cb];var s=document.getElementById('hospJsonp');if(s)s.remove();
+    if(d&&d.plan&&d.units){
+      var planMap=d.plan,units=d.units;
+      if(!livePlaces||!livePlaces.length){
+        livePlaces=[];var idx=1;
+        units.forEach(function(u){livePlaces.push({n:idx++,name:u})});
+      }
+      if(!liveEvents||!liveEvents.length){
+        liveEvents=[];
+        Object.keys(planMap).sort().forEach(function(dt){
+          var pName=planMap[dt],pn=0;
+          if(livePlaces)livePlaces.forEach(function(p){if(p.name===pName)pn=p.n});
+          liveEvents.push({id:dt,date:dt,n:pn||1,time:'8.30 น.',codes:[],orig:null,travel:{mode:'',phone:''},tent:false,type:'',vans:''});
+        });
+      }
+      try{localStorage.setItem('bbHospDash',JSON.stringify({docs:liveDocs,places:livePlaces,events:liveEvents,coords:liveCoords,reserve:liveReserve,note:liveNote}))}catch(e){}
+      apiHospOk=true;setApiStatus('apiHosp',true);
+      refreshAll();
+    } else {
+      if(!apiHospOk)setApiStatus('apiHosp','seed');
+    }
+  };
+  var s=document.createElement('script');s.id='hospJsonp';s.src=SUPPLY_API+'?callback='+cb;
+  s.onerror=function(){delete window[cb];s.remove();if(!apiHospOk)setApiStatus('apiHosp','seed')};
+  document.head.appendChild(s);
+  setTimeout(function(){if(window[cb]){delete window[cb];var el=document.getElementById('hospJsonp');if(el)el.remove();if(!apiHospOk)setApiStatus('apiHosp','seed')}},12000);
 }
 
 
@@ -1626,6 +1658,7 @@ function fetchOutreach(){
     var events=r.slice(1).filter(function(x){return g(x,0)}).map(function(x){return{date:g(x,0),n:parseInt(g(x,1),10)||0}});
     if(events.length){apiOcOk=true;setApiStatus('apiOc',true);renderOutreach()}
   }).catch(function(){
+    if(supplyData&&supplyData.length){apiOcOk=true;setApiStatus('apiOc',true);renderOutreach();return}
     if(!apiOcOk)setApiStatus('apiOc','seed');renderOutreach();
   });
 }
@@ -2716,15 +2749,43 @@ function bindAdminEvents(){
 }
 
 /* ===== OUTREACH DUTY SCHEDULING ===== */
-var dutyYear,dutyMonth,dutyLocked=true,dutyMode=1,dutyImg=null;
+var dutyYear,dutyMonth,dutyLocked=false,dutyMode=1,dutyImg=null;
+var nurseRosterData=null,nurseRosterYM='',nurseRosterLoading=false;
 function initDutyYM(){var d=new Date();dutyYear=d.getFullYear()+543;dutyMonth=d.getMonth()}
+function dutyYM(){var g=dutyYear-543;return g+'-'+pad(dutyMonth+1)}
+function fetchNurseRoster(ym,cb){
+  if(nurseRosterLoading)return;
+  nurseRosterLoading=true;
+  var body=JSON.stringify({fn:'apiRoster',args:[ym]});
+  fetch(OUTREACH_API,{method:'POST',body:body,headers:{'Content-Type':'text/plain'}})
+  .then(function(r){if(r.redirected)return fetch(r.url);return r})
+  .then(function(r){return r.json()})
+  .then(function(j){
+    nurseRosterLoading=false;
+    if(j.ok&&j.data){nurseRosterData=j.data;nurseRosterYM=ym;setApiStatus('apiNurse',true);
+      var cnt=document.getElementById('dutyCnt');if(cnt)cnt.textContent=(j.data.rows||[]).length+' วัน';
+      if(cb)cb()}
+    else{nurseRosterData=null;setApiStatus('apiNurse','seed');if(cb)cb()}
+  }).catch(function(e){
+    nurseRosterLoading=false;
+    console.warn('fetchNurseRoster:',e);
+    nurseRosterData=null;setApiStatus('apiNurse','seed');if(cb)cb();
+  });
+}
 function renderDutyMonth(){
   var el=document.getElementById('dutyMonthLabel');
   if(el)el.textContent=M[dutyMonth]+' '+dutyYear;
   var lm=document.getElementById('dutyLinkMonth');
   if(lm)lm.textContent=M[dutyMonth]+' '+dutyYear;
   renderDutyPills();
-  renderDutyBody();
+  var ym=dutyYM();
+  if(nurseRosterYM!==ym){
+    var c=document.getElementById('dutyBody');
+    if(c)c.innerHTML='<div style="text-align:center;padding:24px;color:var(--mute)"><div class="api-dot load" style="display:inline-block;margin-right:6px"></div>กำลังโหลดข้อมูลเวรพยาบาล...</div>';
+    fetchNurseRoster(ym,function(){renderDutyBody()});
+  }else{
+    renderDutyBody();
+  }
 }
 function renderDutyPills(){
   var c=document.getElementById('dutyMonthPills');if(!c)return;
@@ -2745,47 +2806,106 @@ function renderDutyPills(){
     renderDutyMonth();
   };
 }
+function isRoomNurse(n){return/\s*\(ห้อง\)$/.test(n)}
+function noRoomSuffix(n){return String(n).replace(/\s*\(ห้อง\)$/,'')}
 function renderDutyBody(){
   var c=document.getElementById('dutyBody');if(!c)return;
-  var gYear=dutyYear-543,dim=new Date(gYear,dutyMonth+1,0).getDate();
-  if(dutyMode===1){
-    var h='<div style="overflow-x:auto"><table class="rtbl" style="min-width:auto;width:100%"><thead><tr><th>วัน</th><th>วันที่</th><th>ต้องการ</th><th>ลงชื่อ</th><th>ขาด</th></tr></thead><tbody>';
-    for(var d=1;d<=dim;d++){
-      var dt=new Date(gYear,dutyMonth,d);
-      var dow=dt.getDay(),isWE=(dow===0||dow===6);
-      var ev=null;
-      var evs=liveEvents||SEED_EVENTS;
-      if(evs){
+  var rows=(nurseRosterData&&nurseRosterData.rows)||[];
+  var today=nurseRosterData&&nurseRosterData.today||'';
+  if(!rows.length){
+    var gYear=dutyYear-543,dim=new Date(gYear,dutyMonth+1,0).getDate();
+    var evs=liveEvents||SEED_EVENTS;
+    if(evs&&evs.length){
+      rows=[];
+      for(var d=1;d<=dim;d++){
         var key=gYear+'-'+pad(dutyMonth+1)+'-'+pad(d);
-        evs.forEach(function(e){if(e.id===key)ev=e});
+        var ev=null;evs.forEach(function(e){if(e.id===key)ev=e});
+        if(ev)rows.push({date:key,dow:W[new Date(key+'T00:00:00').getDay()],place:ev.place||'—',doctors:ev.docs?ev.docs.map(function(dd){return dd.name||dd.code}):[],free:[],roles:{},need:'',target:''});
       }
-      var need=ev?1:0,signed=0,lack=Math.max(0,need-signed);
-      h+='<tr style="'+(isWE?'background:var(--redBg)':'')+'"><td class="r-day"><div class="dow" style="font-size:11px">'+W[dow]+'</div></td>';
-      h+='<td style="text-align:center;font-weight:700">'+d+'</td>';
-      h+='<td style="text-align:center">'+(need||'—')+'</td>';
-      h+='<td style="text-align:center;color:var(--teal)">'+signed+'</td>';
-      h+='<td style="text-align:center;color:'+(lack?'var(--red)':'var(--teal)')+';font-weight:700">'+(lack||'✓')+'</td></tr>';
     }
-    h+='</tbody></table></div>';
+  }
+  if(!rows.length){c.innerHTML='<div class="card" style="text-align:center;padding:20px;color:var(--mute)">เดือนนี้ยังไม่มีแผนออกหน่วย</div>';return}
+  if(dutyMode===1){
+    var totalFree=0,totalLack=0,noSign=0;
+    rows.forEach(function(r){
+      var goers=(r.free||[]).filter(function(n){return!isRoomNurse(n)});
+      totalFree+=goers.length;
+      var need=Number(r.need)||0;
+      if(need>0)totalLack+=Math.max(0,need-goers.length);
+      if(!goers.length)noSign++;
+    });
+    var futureRows=rows.filter(function(r){return!today||r.date>=today});
+    var h='<div style="background:var(--card);border-radius:var(--r2);padding:14px;margin-bottom:14px">';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">';
+    h+='<div><div style="font-size:22px;font-weight:800;color:var(--teal)">'+futureRows.length+'</div><div style="font-size:11px;color:var(--mute)">วันที่เหลือ</div></div>';
+    h+='<div><div style="font-size:22px;font-weight:800;color:var(--amber)">'+(noSign)+'</div><div style="font-size:11px;color:var(--mute)">ยังไม่มีคนลง</div></div>';
+    h+='<div><div style="font-size:22px;font-weight:800;color:'+(totalLack?'var(--red)':'var(--teal)')+'">'+totalLack+'</div><div style="font-size:11px;color:var(--mute)">ขาดรวม</div></div>';
+    h+='</div></div>';
+    h+='<div style="display:flex;flex-direction:column;gap:10px">';
+    rows.forEach(function(r){
+      var goers=(r.free||[]).filter(function(n){return!isRoomNurse(n)});
+      var roomers=(r.free||[]).filter(isRoomNurse);
+      var need=Number(r.need)||0;
+      var lack=need>0?Math.max(0,need-goers.length):0;
+      var past=today&&r.date<today;
+      var isToday=r.date===today;
+      var dd=Number(r.date.slice(8,10));
+      h+='<div class="card" style="padding:14px;'+(isToday?'border:2px solid var(--red);':'')+(past?'opacity:.5;':'')+'border-radius:var(--r2)">';
+      h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">';
+      h+='<div style="width:42px;height:42px;border-radius:12px;background:var(--redBg);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:18px;font-weight:800;color:var(--red);line-height:1">'+dd+'</span><span style="font-size:9px;color:var(--red)">'+r.dow.substring(0,2)+'</span></div>';
+      h+='<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r.place+'</div>';
+      if(r.doctors&&r.doctors.length)h+='<div style="font-size:12px;color:var(--mute)">🩺 '+r.doctors.join(', ')+'</div>';
+      h+='</div>';
+      h+='<div style="text-align:center;min-width:48px"><div style="font-size:18px;font-weight:800;color:'+(need&&lack<=0?'var(--teal)':lack?'var(--red)':'var(--fg)')+'">'+goers.length+(need?'/'+need:'')+'</div><div style="font-size:9px;color:var(--mute)">คนลงชื่อ</div></div>';
+      h+='</div>';
+      if(goers.length){
+        h+='<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:'+(roomers.length?'6':'0')+'px">';
+        goers.forEach(function(n){h+='<span style="display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--tealBg);color:var(--teal)">'+noRoomSuffix(n)+'</span>'});
+        h+='</div>';
+      }
+      if(roomers.length){
+        h+='<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span style="font-size:11px;color:var(--mute);margin-right:2px">ห้อง:</span>';
+        roomers.forEach(function(n){h+='<span style="display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--amberBg);color:var(--amber)">'+noRoomSuffix(n)+'</span>'});
+        h+='</div>';
+      }
+      if(lack>0)h+='<div style="margin-top:6px;font-size:12px;color:var(--red);font-weight:700">ขาดอีก '+lack+' คน</div>';
+      else if(need>0&&lack<=0)h+='<div style="margin-top:6px;font-size:12px;color:var(--teal);font-weight:700">✓ คนครบแล้ว</div>';
+      h+='</div>';
+    });
+    h+='</div>';
     c.innerHTML=h;
   }else{
-    var h='<div style="overflow-x:auto"><table class="rtbl" style="min-width:auto;width:100%"><thead><tr><th>วันที่</th><th>สถานที่</th><th>แพทย์</th><th>เจ้าหน้าที่</th></tr></thead><tbody>';
-    for(var d=1;d<=dim;d++){
-      var dt=new Date(gYear,dutyMonth,d);
-      var dow=dt.getDay(),isWE=(dow===0||dow===6);
-      var ev=null;
-      var evs2=liveEvents||SEED_EVENTS;
-      if(evs2){
-        var key=gYear+'-'+pad(dutyMonth+1)+'-'+pad(d);
-        evs2.forEach(function(e){if(e.id===key)ev=e});
+    var h='<div style="display:flex;flex-direction:column;gap:10px">';
+    rows.forEach(function(r){
+      var dd=Number(r.date.slice(8,10));
+      var past=today&&r.date<today;
+      var isToday=r.date===today;
+      var roleNames={};
+      if(r.roles)(nurseRosterData&&nurseRosterData.roles||['เจ้าหน้าที่']).forEach(function(k){if(r.roles[k]&&r.roles[k].length)roleNames[k]=r.roles[k]});
+      var hasRoles=Object.keys(roleNames).length>0;
+      h+='<div class="card" style="padding:14px;'+(isToday?'border:2px solid var(--red);':'')+(past?'opacity:.5;':'')+'border-radius:var(--r2)">';
+      h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">';
+      h+='<div style="width:42px;height:42px;border-radius:12px;background:var(--redBg);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:18px;font-weight:800;color:var(--red);line-height:1">'+dd+'</span><span style="font-size:9px;color:var(--red)">'+r.dow.substring(0,2)+'</span></div>';
+      h+='<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r.place+'</div>';
+      if(r.doctors&&r.doctors.length)h+='<div style="font-size:12px;color:var(--mute)">🩺 '+r.doctors.join(', ')+'</div>';
+      if(r.target)h+='<div style="font-size:12px;color:var(--amber)">ยอด: '+r.target+'</div>';
+      h+='</div></div>';
+      if(hasRoles){
+        Object.keys(roleNames).forEach(function(k){
+          h+='<div style="margin-bottom:4px"><span style="font-size:11px;font-weight:700;color:var(--mute)">'+k+'</span>';
+          h+='<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">';
+          roleNames[k].forEach(function(n){
+            var isOff=/ไม่สะดวก/.test(n);
+            h+='<span style="display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;'+(isOff?'background:var(--redBg);color:var(--red);border:1px solid var(--red)':'background:var(--tealBg);color:var(--teal)')+'">'+n.replace(/\s*\(ไม่สะดวก\)/,'')+(isOff?' ❌':'')+'</span>';
+          });
+          h+='</div></div>';
+        });
+      }else{
+        h+='<div style="font-size:12px;color:var(--mute);font-style:italic">ยังไม่ได้จัดเวร</div>';
       }
-      if(!ev)continue;
-      h+='<tr style="'+(isWE?'background:var(--redBg)':'')+'"><td style="text-align:center;font-weight:700">'+d+' '+W[dow]+'</td>';
-      h+='<td style="font-weight:600">'+(ev.place||'—')+'</td>';
-      h+='<td>'+(ev.docs&&ev.docs.length?ev.docs.map(function(dd){return dd.name||dd.code}).join(', '):'—')+'</td>';
-      h+='<td style="font-size:12px;color:var(--mute)">—</td></tr>';
-    }
-    h+='</tbody></table></div>';
+      h+='</div>';
+    });
+    h+='</div>';
     c.innerHTML=h;
   }
 }
@@ -2907,8 +3027,9 @@ tickClock();setInterval(tickClock,1000);applyTheme();
 curShift=detectShift();loadRoom();loadSupply();loadOutreach();loadHospital();
 setApiStatus('apiHosp','seed');setApiStatus('apiSup','seed');setApiStatus('apiOc','seed');
 initPlanYM();initDutyYM();initSupDate();
-refreshAll();renderPlan();renderPlaces();renderSupBill();renderDutyMonth();
+refreshAll();renderPlan();renderPlaces();renderSupBill();
 fetchHospital();fetchSupply();fetchOutreach();
+fetchNurseRoster(dutyYM(),function(){renderDutyMonth()});
 switchPage('home');
 
 try{var cut=new Date();cut.setDate(cut.getDate()-7);var ck=cut.getFullYear()+'-'+pad(cut.getMonth()+1)+'-'+pad(cut.getDate());Object.keys(roomData).forEach(function(k){if(k<ck)delete roomData[k]});saveRoom();Object.keys(ocCheckins).forEach(function(k){if(k<ck)delete ocCheckins[k]});saveOcLocal()}catch(e){}
