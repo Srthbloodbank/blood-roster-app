@@ -274,10 +274,20 @@
         </div>
 
         <!-- มุมมองแอปเต็ม (iframe) — เปลี่ยนหมอ/คอนเฟิร์ม/ส่ง LINE ได้ -->
-        <div id="rosterAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px">
+        <div id="rosterAppView" class="card" style="padding:0;overflow:hidden;border-radius:14px;position:relative">
+          <div id="rosterFrameLoading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;background:var(--card)">
+            <div class="spinner"></div>
+            <div style="font-size:14px;color:var(--muted)">กำลังโหลดแอปจัดเวรแพทย์...</div>
+            <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec"
+              target="_blank" style="text-decoration:none;padding:12px 32px;font-size:16px;margin-top:8px">
+              เปิดแอปจัดเวรแพทย์ &#8599;
+            </a>
+            <div style="font-size:12px;color:var(--muted)">เปลี่ยนหมอ / คอนเฟิร์ม / ส่ง LINE ได้ทันที</div>
+          </div>
           <iframe id="rosterFrame" src="https://script.google.com/macros/s/AKfycbyvp6sZNTHTX5QxVwXlakdIiiq2Aocpde6QOtUnHRYHDYN__9nHuU5MT2TwFkOYf4yV/exec"
-            style="width:100%;height:75vh;min-height:600px;border:none;border-radius:14px" loading="lazy"
-            allow="clipboard-write"></iframe>
+            style="width:100%;height:80vh;min-height:700px;border:none;border-radius:14px"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+            allow="clipboard-write" onload="document.getElementById('rosterFrameLoading').style.display='none'"></iframe>
         </div>
 
         <!-- มุมมองปฏิทิน (ซ่อนเริ่มต้น) -->
@@ -653,7 +663,8 @@
     var daysInMonth = new Date(year, month + 1, 0).getDate();
     var today = now.getDate();
     var daysTH = ["อา","จ","อ","พ","พฤ","ศ","ส"];
-    var filterText = document.getElementById("rosterFilter").value.trim().toLowerCase();
+    var rFilterEl = document.getElementById("rosterFilter");
+    var filterText = rFilterEl ? rFilterEl.value.trim().toLowerCase() : "";
 
     var html = daysTH.map(function(d) { return '<div class="cal-head">' + d + '</div>'; }).join("");
     for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell"></div>';
@@ -719,7 +730,8 @@
     var daysInMonth = new Date(year, month + 1, 0).getDate();
     var today = now.getDate();
     var daysTH = ["อา","จ","อ","พ","พฤ","ศ","ส"];
-    var filterText = document.getElementById("rosterFilter").value.trim().toLowerCase();
+    var rFilterEl2 = document.getElementById("rosterFilter");
+    var filterText = rFilterEl2 ? rFilterEl2.value.trim().toLowerCase() : "";
 
     var html = daysTH.map(function(d) { return '<div class="cal-head">' + d + '</div>'; }).join("");
     for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell"></div>';
@@ -805,13 +817,15 @@
     }).join("");
   }
 
-  document.getElementById("rosterFilter").addEventListener("input", function() {
+  var rosterFilterEl = document.getElementById("rosterFilter");
+  if (rosterFilterEl) rosterFilterEl.addEventListener("input", function() {
     if (rosterData) {
       if (Array.isArray(rosterData[0])) renderCalendarFromAPI();
       else renderRosterFromCSV();
     }
   });
-  document.getElementById("shiftFilter").addEventListener("change", function() {
+  var shiftFilterEl = document.getElementById("shiftFilter");
+  if (shiftFilterEl) shiftFilterEl.addEventListener("change", function() {
     if (rosterData) {
       if (Array.isArray(rosterData[0])) renderCalendarFromAPI();
       else renderRosterFromCSV();
