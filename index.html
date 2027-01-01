@@ -106,12 +106,6 @@
     .pin{position:absolute;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15)}
     .pin-red{background:var(--red);top:38%;left:32%}.pin-blue{background:var(--blue);top:65%;left:58%}.pin-hosp{background:#111827;top:52%;left:46%}
 
-    /* ── Blood Inventory ── */
-    .blood-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-    .drop-num{font-size:26px;font-weight:700;color:var(--red)}
-    .bar{height:7px;border-radius:999px;background:var(--border);overflow:hidden;margin-top:8px}
-    .bar>i{display:block;height:100%;border-radius:999px}
-
     /* ── Loading ── */
     .spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--red);border-radius:999px;animation:spin .7s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
@@ -133,28 +127,27 @@
   <aside>
     <div class="logo">
       <img src="icon-192.png" alt="BBMS"/>
-      <div><strong>BBMS</strong><small>ระบบบริหารคลังเลือด</small></div>
+      <div><strong>BBMS</strong><small>Blood Bank Management System</small></div>
     </div>
     <div class="nav-label">แอปพลิเคชัน</div>
     <button class="nav-btn active" data-page="home">หน้าหลัก</button>
     <button class="nav-btn" data-page="roster">เวรแพทย์ <span class="nav-count" id="rosterCount">-</span></button>
     <button class="nav-btn" data-page="supply">เบิกของ BB <span class="nav-count" id="supplyCount">-</span></button>
     <button class="nav-btn" data-page="outreach">ออกหน่วย <span class="nav-count" id="outreachCount">-</span></button>
-    <button class="nav-btn" data-page="inventory">คลังเลือด <span class="nav-count">Live</span></button>
     <div class="sidebar-footer">
       <div class="nav-label">ระบบ</div>
       <div class="mode-switch">
         <button id="lightBtn" class="active">สว่าง</button>
         <button id="darkBtn">มืด</button>
       </div>
-      <small style="color:var(--muted);padding:0 4px">รพ.สุราษฎร์ธานี<br>Blood Bank Management System</small>
+      <small style="color:var(--muted);padding:0 4px">BBMS<br>Blood Bank Management System</small>
     </div>
   </aside>
 
   <div class="content">
     <topbar>
       <div style="display:flex;align-items:center;gap:12px">
-        <strong id="pageTitle">BBMS — ระบบบริหารคลังเลือด</strong>
+        <strong id="pageTitle">BBMS (Blood Bank Management System)</strong>
         <span class="status-dot online" id="connStatus">&#9679; เชื่อมต่อแล้ว</span>
       </div>
       <div class="user-box">
@@ -172,10 +165,10 @@
       <section class="page active" id="home">
         <div class="hero">
           <div>
-            <h1 style="font-size:22px">BBMS — ระบบบริหารคลังเลือด</h1>
-            <div style="color:var(--muted);font-size:14px">Blood Bank Management System &mdash; รพ.สุราษฎร์ธานี</div>
+            <h1 style="font-size:22px">BBMS (Blood Bank Management System)</h1>
+            <div style="color:var(--muted);font-size:14px">Surat Thani Hospital &mdash; Blood Bank Department</div>
             <div class="hero-metrics">
-              <div><strong>4</strong><span>แอปที่ใช้งาน</span></div>
+              <div><strong>3</strong><span>แอปที่ใช้งาน</span></div>
               <div><strong id="homeViews">-</strong><span>มุมมองเชื่อมต่อ</span></div>
               <div><strong style="color:var(--green)" id="homeStatus">กำลังโหลด</strong><span>สถานะเรียลไทม์</span></div>
             </div>
@@ -199,11 +192,6 @@
             <div style="color:var(--muted);font-size:12px">ลงชื่อพยาบาล / รับบริจาค</div>
             <div style="margin-top:10px;font-size:14px" id="homeOutreach">กำลังโหลด...</div>
           </div>
-          <div class="card quick-card" data-jump="inventory">
-            <strong>คลังเลือดกลาง</strong>
-            <div style="color:var(--muted);font-size:12px">สต็อกเลือด / ควบคุมอุณหภูมิ</div>
-            <div style="margin-top:10px;font-size:14px;color:var(--green)" id="homeInventory">กำลังโหลด...</div>
-          </div>
         </div>
 
         <div class="section-title">ศูนย์กลางแอปพลิเคชัน</div>
@@ -223,17 +211,8 @@
             <h3 style="margin:4px 0">หน่วยเคลื่อนที่</h3>
             <p style="color:var(--muted);font-size:13px">ลงชื่อเจ้าหน้าที่ &middot; GPS &middot; สถิติบริจาค</p>
           </div>
-          <div class="card quick-card" data-jump="inventory">
-            <small style="color:var(--red);font-weight:700">04 | คลังเลือด</small>
-            <h3 style="margin:4px 0">สต็อกเลือดกลาง</h3>
-            <p style="color:var(--muted);font-size:13px">กรุ๊ปเลือด &middot; Cold Chain &middot; ควบคุมวันหมดอายุ</p>
-          </div>
         </div>
 
-        <div class="alert-bar" id="homeAlert" style="display:none">
-          <span id="homeAlertText"></span>
-          <button class="btn" data-jump="inventory">ดูคลังเลือด</button>
-        </div>
       </section>
 
       <!-- ═══ 2. เวรแพทย์ ═══ -->
@@ -352,53 +331,6 @@
         </div>
       </section>
 
-      <!-- ═══ 5. คลังเลือด ═══ -->
-      <section class="page" id="inventory">
-        <div class="alert-bar" style="margin-top:0;margin-bottom:14px" id="invAlert">
-          <span id="invAlertText"><strong>ตรวจสอบ:</strong> กำลังตรวจสอบสต็อกเลือด...</span>
-          <button class="btn" onclick="alert('ส่งแจ้งเตือนขอเลือดเรียบร้อยแล้ว')">ขอเลือดด่วน</button>
-        </div>
-        <div class="grid-4" style="margin-bottom:14px">
-          <div class="card"><small style="color:var(--muted)">สำรองเลือดรวม</small><div style="font-size:24px;font-weight:700" id="invTotal">-</div></div>
-          <div class="card"><small style="color:var(--muted)">รับเข้าวันนี้</small><div style="font-size:24px;font-weight:700" id="invIn">-</div></div>
-          <div class="card"><small style="color:var(--muted)">จ่ายออกวันนี้</small><div style="font-size:24px;font-weight:700" id="invOut">-</div></div>
-          <div class="card"><small style="color:var(--muted)">ใกล้หมดอายุ</small><div style="font-size:24px;font-weight:700;color:var(--red)" id="invExpire">-</div></div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <strong style="display:block;margin-bottom:12px">ระดับสต็อกเลือดตามกรุ๊ป</strong>
-            <div class="blood-grid" id="bloodGrid">
-              <div class="load-msg" style="grid-column:span 2"><div class="spinner"></div><div>กำลังโหลดข้อมูลสต็อก...</div></div>
-            </div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="card">
-              <strong>สถานะ Cold Chain</strong>
-              <div class="card" style="background:var(--surface-soft);margin-top:10px">
-                <small style="color:var(--muted)">ตู้เย็น #1 (PRBC 2-6&deg;C)</small>
-                <div style="font-size:20px;font-weight:700;color:var(--green)">3.8&deg;C (ปกติ)</div>
-              </div>
-              <div class="card" style="background:var(--surface-soft);margin-top:8px">
-                <small style="color:var(--muted)">ตู้แช่แข็ง #2 (FFP -30&deg;C)</small>
-                <div style="font-size:20px;font-weight:700;color:var(--blue)">-28.5&deg;C (ปกติ)</div>
-              </div>
-            </div>
-            <div class="card" style="background:var(--red-soft);border-color:rgba(239,68,68,.25)">
-              <strong style="color:var(--red)">ควบคุมวันหมดอายุ</strong>
-              <div style="font-size:13px;margin-top:4px" id="expiryInfo">กำลังตรวจสอบ...</div>
-              <button class="btn btn-primary" style="margin-top:8px" onclick="alert('เปิดระบบจัดการวันหมดอายุ')">จัดการ</button>
-            </div>
-            <div class="card">
-              <strong>ดำเนินการด่วน</strong>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-                <button class="btn">ตรวจนับสต็อก</button>
-                <button class="btn">รับเลือดเข้า</button>
-                <button class="btn">จ่ายเลือดออก</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
   </div>
 
@@ -487,11 +419,10 @@
 
   /* ─── Navigation ─── */
   var titles = {
-    home: "BBMS — ระบบบริหารคลังเลือด",
+    home: "BBMS (Blood Bank Management System)",
     roster: "จัดการเวรแพทย์",
     supply: "เบิกของ BB Supply",
-    outreach: "ออกหน่วยเคลื่อนที่",
-    inventory: "คลังเลือดกลาง"
+    outreach: "ออกหน่วยเคลื่อนที่"
   };
   var navBtns = document.querySelectorAll(".nav-btn[data-page]");
   var pages = document.querySelectorAll(".page");
@@ -916,47 +847,10 @@
 
   document.getElementById("outreachRefresh").addEventListener("click", loadOutreach);
 
-  /* ════════════════════════════════════════════
-     INVENTORY — คลังเลือด (placeholder + ดึงจากชีต)
-  ════════════════════════════════════════════ */
-  function loadInventory() {
-    var groups = [
-      { name: "กรุ๊ป O", pct: 41, units: 1420, pos: 1380, neg: 40, negStatus: "วิกฤต", color: "var(--green)", negColor: "var(--red)" },
-      { name: "กรุ๊ป A", pct: 24, units: 820, pos: 795, neg: 25, negStatus: "ต่ำ", color: "var(--amber)", negColor: "var(--amber)" },
-      { name: "กรุ๊ป B", pct: 28, units: 980, pos: 950, neg: 30, negStatus: "ปลอดภัย", color: "var(--green)", negColor: "var(--muted)" },
-      { name: "กรุ๊ป AB", pct: 7, units: 230, pos: 222, neg: 8, negStatus: "สำรองต่ำ", color: "var(--red)", negColor: "var(--muted)" }
-    ];
-    var total = groups.reduce(function(s, g) { return s + g.units; }, 0);
-    document.getElementById("invTotal").textContent = total.toLocaleString() + " ยูนิต";
-    document.getElementById("invIn").textContent = "142 ยูนิต";
-    document.getElementById("invOut").textContent = "68 ยูนิต";
-    document.getElementById("invExpire").textContent = "12 ยูนิต";
-    document.getElementById("expiryInfo").textContent = "12 ยูนิตจะหมดอายุภายใน 3 วัน";
-    document.getElementById("invAlertText").innerHTML = '<strong>ด่วน:</strong> กรุ๊ป O Rh- และ A Rh+ สต็อกต่ำกว่า 15%';
-
-    document.getElementById("bloodGrid").innerHTML = groups.map(function(g) {
-      return '<div class="card" style="background:var(--surface-soft)">' +
-        '<strong>' + g.name + '</strong> <small style="color:var(--muted)">(Rh+ / Rh-)</small>' +
-        '<div class="drop-num">' + g.units.toLocaleString() + ' u <small style="font-size:13px;color:var(--muted)">(' + g.pct + '%)</small></div>' +
-        '<small style="color:' + g.negColor + '">Rh+: ' + g.pos.toLocaleString() + ' &middot; Rh-: ' + g.neg + ' (' + g.negStatus + ')</small>' +
-        '<div class="bar"><i style="width:' + Math.round(g.pct * 2.4) + '%;background:' + g.color + '"></i></div></div>';
-    }).join("");
-
-    document.getElementById("homeInventory").innerHTML = "สต็อกรวม: <strong>" + total.toLocaleString() + "</strong> ยูนิต";
-
-    var lowGroups = groups.filter(function(g) { return g.neg < 30; });
-    if (lowGroups.length > 0) {
-      document.getElementById("homeAlert").style.display = "";
-      document.getElementById("homeAlertText").innerHTML = '<strong>ด่วน:</strong> ' + lowGroups.map(function(g) { return g.name + ' Rh- (' + g.neg + ' ยูนิต)'; }).join(" &middot; ") + ' — สต็อกต่ำ';
-    }
-    trackConn(true);
-  }
-
   /* ─── INIT ─── */
   loadRoster();
   loadSupply();
   loadOutreach();
-  loadInventory();
 
   setInterval(function() { loadRoster(); loadSupply(); loadOutreach(); }, 5 * 60 * 1000);
 
