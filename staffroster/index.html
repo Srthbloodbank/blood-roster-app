@@ -119,6 +119,76 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
 .footer{text-align:center;padding:20px 16px;font-size:12px;color:var(--muted)}
 .footer .credit{margin-top:4px}
 
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;
+  align-items:flex-end;justify-content:center;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:500px;
+  max-height:85vh;overflow-y:auto;padding:0;
+  animation:slideUp .3s ease;-webkit-overflow-scrolling:touch;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0}
+.modal-header{
+  padding:16px 20px;display:flex;align-items:center;gap:12px;
+}
+.modal-header-icon{
+  width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:24px;color:#fff;flex-shrink:0;
+}
+.modal-header-icon.opd{background:linear-gradient(135deg,#8b5cf6,#a78bfa)}
+.modal-header-icon.donor{background:linear-gradient(135deg,#0d9488,#2dd4bf)}
+.modal-header-icon.xmatch{background:linear-gradient(135deg,#f43f5e,#fb7185)}
+.modal-header h2{font-size:17px;font-weight:700;line-height:1.3}
+.modal-header p{font-size:13px;color:var(--muted)}
+.modal-close{
+  margin-left:auto;width:36px;height:36px;border:none;background:var(--bg);
+  border-radius:50%;font-size:18px;cursor:pointer;color:var(--text);
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation;flex-shrink:0;
+}
+
+.modal-body{padding:0 20px 20px}
+
+.modal-section{margin-bottom:16px}
+.modal-section-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+
+.shift-list{display:flex;flex-direction:column;gap:8px}
+.shift-row{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--bg);border-radius:12px;font-size:14px;
+}
+.shift-label{
+  font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;
+  color:#fff;white-space:nowrap;
+}
+.shift-label.morning{background:#f59e0b}
+.shift-label.afternoon{background:#3b82f6}
+.shift-label.night{background:#6366f1}
+.shift-label.other{background:#64748b}
+.shift-name{font-size:14px;color:var(--text)}
+.shift-empty{font-size:13px;color:var(--muted);font-style:italic}
+
+.modal-actions{display:flex;flex-direction:column;gap:10px;padding:0 20px 24px}
+.btn-signup{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:16px;border:none;border-radius:var(--radius);
+  font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation;
+  color:#fff;min-height:56px;transition:transform .1s;
+}
+.btn-signup:active{transform:scale(.97)}
+.btn-signup.opd{background:linear-gradient(135deg,#8b5cf6,#a78bfa)}
+.btn-signup.donor{background:linear-gradient(135deg,#0d9488,#2dd4bf)}
+.btn-signup.xmatch{background:linear-gradient(135deg,#f43f5e,#fb7185)}
+.btn-close-modal{
+  width:100%;padding:14px;border:2px solid var(--border);border-radius:var(--radius);
+  background:var(--card);color:var(--text);font-size:15px;font-weight:600;
+  cursor:pointer;touch-action:manipulation;min-height:50px;
+}
+.btn-close-modal:active{background:var(--bg)}
+
 .loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:12px}
 .spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--header-from);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -188,19 +258,19 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
   <!-- ลงเวร Page -->
   <div class="page active" id="pageSignup">
     <div class="room-cards">
-      <div class="room-card opd" onclick="showPage('schedule')">
+      <div class="room-card opd" onclick="openRoomModal('opd')">
         <div class="room-badge" id="opdBadge">กำลังโหลด...</div>
         <svg class="room-icon" viewBox="0 0 64 64"><circle cx="32" cy="28" r="16" fill="rgba(255,255,255,.3)"/><rect x="24" y="44" width="16" height="8" rx="4" fill="rgba(255,255,255,.3)"/><circle cx="32" cy="28" r="8" fill="rgba(255,255,255,.5)"/><rect x="30" y="36" width="4" height="12" rx="2" fill="rgba(255,255,255,.4)"/></svg>
         <h3>เวรเช้าเจาะเลือด OPD</h3>
         <p>แตะเพื่อลงเวร &#8250;</p>
       </div>
-      <div class="room-card donor" onclick="showPage('schedule')">
+      <div class="room-card donor" onclick="openRoomModal('donor')">
         <div class="room-badge" id="donorBadge">กำลังโหลด...</div>
         <svg class="room-icon" viewBox="0 0 64 64"><path d="M32 10C32 10,24 0,18 12C10 28,24 36,32 48C40 36,54 28,46 12C40 0,32 10,32 10Z" fill="rgba(255,255,255,.4)"/></svg>
         <h3>ห้อง Donor</h3>
         <p>แตะเพื่อลงเวร &#8250;</p>
       </div>
-      <div class="room-card xmatch" onclick="showPage('schedule')">
+      <div class="room-card xmatch" onclick="openRoomModal('xmatch')">
         <div class="room-badge" id="xmatchBadge">กำลังโหลด...</div>
         <svg class="room-icon" viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="24" rx="4" fill="rgba(255,255,255,.3)"/><rect x="22" y="26" width="8" height="3" rx="1" fill="rgba(255,255,255,.5)"/><rect x="22" y="32" width="14" height="3" rx="1" fill="rgba(255,255,255,.5)"/><circle cx="48" cy="22" r="9" fill="rgba(255,255,255,.3)"/><rect x="45.5" y="16" width="5" height="12" rx="1" fill="rgba(255,255,255,.5)"/><rect x="42" y="19.5" width="12" height="5" rx="1" fill="rgba(255,255,255,.5)"/></svg>
         <h3>ห้องจ่ายเลือด / x-match</h3>
@@ -230,6 +300,30 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
   </div>
 </div>
 
+<div class="modal-overlay" id="roomModal" onclick="closeModalOverlay(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-header-icon" id="modalIcon"></div>
+      <div>
+        <h2 id="modalTitle"></h2>
+        <p id="modalDate"></p>
+      </div>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-title" id="modalSectionTitle">เวรวันนี้</div>
+        <div class="shift-list" id="modalShiftList"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-signup" id="modalSignupBtn" onclick="openSignupApp()">&#9997; ลงเวร / แก้ไขเวร</button>
+      <button class="btn-close-modal" onclick="closeModal()">ปิด</button>
+    </div>
+  </div>
+</div>
+
 <div class="footer">
   <div>&copy; <span id="yearFooter"></span> งานธนาคารเลือด โรงพยาบาลสุราษฎร์ธานี</div>
   <div class="credit">นางสาวปวันรัตน์ นุ้ยพิน</div>
@@ -237,9 +331,11 @@ body.dark .search-match{background:#854d0e;color:#fef08a}
 
 <script>
 var SHEET_ID='1kdDjVhxe9eheuTTEd87hXEcODFujkIZr0UZPLUHL8J0';
+var STAFF_APP='https://script.google.com/macros/s/AKfycbwPDB2wT_JsJReueV3DKhyEdk-I_lcRTbtC00fCGOliBKrDalHoyr7VT6zH4LNjVf9G/exec';
 var allEntries=[];
 var nickMap={};
 var currentYear,currentMonth;
+var currentModalRoom='';
 
 var thaiMonths=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
   'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -472,6 +568,83 @@ function changeMonth(delta){
   if(currentMonth>11){currentMonth=0;currentYear++;}
   if(currentMonth<0){currentMonth=11;currentYear--;}
   renderSchedule();
+}
+
+var roomInfo={
+  opd:{title:'เวรเช้าเจาะเลือด OPD',icon:'&#128137;',rooms:['เจาะเลือด','หน้าห้อง']},
+  donor:{title:'ห้อง Donor',icon:'&#10084;',rooms:['Donor']},
+  xmatch:{title:'ห้องจ่ายเลือด / x-match',icon:'&#128203;',rooms:['ห้องจ่ายเลือด']}
+};
+
+function shiftLabel(shift){
+  if(!shift) return 'other';
+  var s=shift.toLowerCase();
+  if(s.indexOf('เช้า')>=0||s.indexOf('opd')>=0||s.indexOf('เจาะ')>=0) return 'morning';
+  if(s.indexOf('บ่าย')>=0||s.indexOf('ปั่น')>=0) return 'afternoon';
+  if(s.indexOf('ดึก')>=0) return 'night';
+  return 'other';
+}
+function shiftLabelText(cls){
+  if(cls==='morning') return 'เช้า';
+  if(cls==='afternoon') return 'บ่าย';
+  if(cls==='night') return 'ดึก';
+  return 'อื่นๆ';
+}
+
+function openRoomModal(cat){
+  currentModalRoom=cat;
+  var info=roomInfo[cat];
+  $('modalIcon').className='modal-header-icon '+cat;
+  $('modalIcon').innerHTML=info.icon;
+  $('modalTitle').textContent=info.title;
+  $('modalSignupBtn').className='btn-signup '+cat;
+
+  var now=new Date();
+  var y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+  var todayStr=y+'-'+(m<9?'0':'')+(m+1)+'-'+(d<10?'0':'')+d;
+  var dn=thaiDays[now.getDay()];
+  $('modalDate').textContent='วัน'+dn+'ที่ '+d+' '+thaiMonths[m]+' '+toBE(y);
+
+  var todayEntries=allEntries.filter(function(e){
+    if(e.date!==todayStr) return false;
+    return roomCategory(e.room)===cat;
+  });
+
+  var list=$('modalShiftList');
+  if(todayEntries.length===0){
+    list.innerHTML='<div class="shift-row"><span class="shift-empty">ยังไม่มีเจ้าหน้าที่ลงเวรวันนี้</span></div>';
+    $('modalSectionTitle').textContent='เวรวันนี้ (0 คน)';
+  } else {
+    $('modalSectionTitle').textContent='เวรวันนี้ ('+todayEntries.length+' คน)';
+    var html='';
+    todayEntries.forEach(function(e){
+      var cls=shiftLabel(e.shift);
+      var lbl=e.shift||shiftLabelText(cls);
+      var name=getShortName(e.name)||e.name;
+      html+='<div class="shift-row">';
+      html+='<span class="shift-label '+cls+'">'+escH(lbl)+'</span>';
+      html+='<span class="shift-name">'+escH(name)+'</span>';
+      html+='</div>';
+    });
+    list.innerHTML=html;
+  }
+
+  $('roomModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  $('roomModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function closeModalOverlay(e){
+  if(e.target===$('roomModal')) closeModal();
+}
+
+function openSignupApp(){
+  window.open(STAFF_APP,'_blank');
+  closeModal();
 }
 
 function init(){
